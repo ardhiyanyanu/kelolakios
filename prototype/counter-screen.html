@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTIPE - KelolaKios Kasir</title>
+<!--
+  THROWAWAY PROTOTYPE. Fake data and fake prices, nothing is saved.
+  Question: what should the counter screen look like, on PC and phone?
+  Three variants, switchable with ?variant=A|B|C or the bar at the bottom.
+-->
+<style>
+  :root { --blue:#2563eb; --blue-soft:#eff6ff; --line:#e4e4e7; --muted:#71717a; --bg:#fafafa; --ink:#18181b; --red:#dc2626; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  button,input,select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 14px; min-height:40px; }
+  button:hover { border-color:var(--blue); }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+  button.primary:disabled { opacity:.45; cursor:not-allowed; }
+  button.on { background:var(--blue-soft); border-color:var(--blue); color:var(--blue); font-weight:600; }
+  button.ghost { border:0; background:none; }
+  input,select { border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:40px; background:#fff; width:100%; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .muted { color:var(--muted); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .between { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .total { font-size:28px; font-weight:700; }
+  .err { color:var(--red); font-size:13px; }
+  .only-phone { display:none; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:10px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  .brand { font-weight:700; color:var(--blue); }
+  .session { margin-left:auto; font-size:13px; color:var(--muted); text-align:right; }
+  .line { display:grid; grid-template-columns:1fr auto; gap:6px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .qty button { min-height:32px; padding:2px 11px; }
+
+  /* A: left menu, picker, order */
+  .A { display:grid; grid-template-columns:200px 1fr 340px; min-height:100vh; }
+  .A .side { background:#fff; border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:4px; }
+  .A .side button { text-align:left; border:0; }
+  .A .main { padding:16px; min-width:0; }
+  .A .order { background:#fff; border-left:1px solid var(--line); padding:16px; padding-bottom:90px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin:12px 0; }
+  .tiles button { min-height:64px; text-align:left; }
+
+  /* B: top menu, quick entry, table */
+  .B .nav { display:flex; gap:2px; overflow-x:auto; }
+  .B .nav button { border:0; border-radius:0; border-bottom:2px solid transparent; white-space:nowrap; }
+  .B .nav button.on { background:none; border-bottom-color:var(--blue); }
+  .B .wrap { display:grid; grid-template-columns:1fr 300px; gap:16px; padding:16px; padding-bottom:90px; max-width:1200px; margin:auto; }
+  .B .cmd { font-size:18px; padding:14px; }
+  .B .sug { border:1px solid var(--line); border-radius:8px; background:#fff; margin-top:4px; }
+  .B .sug button { display:flex; width:100%; justify-content:space-between; border:0; border-radius:0; }
+  .B .sug button:first-child { background:var(--blue-soft); }
+  .B table { width:100%; border-collapse:collapse; margin-top:12px; }
+  .B th,.B td { padding:8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  .B td select { width:auto; min-height:32px; padding:2px 6px; }
+  .B td input { width:80px; min-height:32px; }
+
+  /* C: icon rail, big tiles, sheets */
+  .C { padding-left:92px; padding-bottom:150px; min-height:100vh; }
+  .C .rail { position:fixed; left:0; top:0; bottom:0; width:92px; background:#fff; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:4px; padding:8px; z-index:3; overflow:auto; }
+  .C .rail button { border:0; font-size:12px; padding:8px 2px; min-height:58px; }
+  .C .rail span { display:block; font-size:20px; }
+  .C .big { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; padding:16px; }
+  .C .big button { min-height:120px; font-size:16px; font-weight:600; border-radius:16px; }
+  .C .big span { display:block; font-size:34px; }
+  .C .cartbar { position:fixed; left:108px; right:16px; bottom:62px; z-index:2; }
+  .C .cartbar button { width:100%; min-height:60px; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
+  .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .pad button { min-height:54px; font-size:20px; }
+  .opts button { min-height:52px; flex:1; }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:10; padding:12px; }
+  .modal { background:#fff; border-radius:14px; padding:18px; width:100%; max-width:420px; max-height:92vh; overflow:auto; }
+  .receipt { width:58mm; margin:0 auto 14px; font:11px/1.35 ui-monospace,Menlo,Consolas,monospace; border:1px dashed var(--muted); padding:3mm; }
+  .receipt hr { border:0; border-top:1px dashed #000; }
+  .switcher { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:20; background:#18181b; color:#fff; border-radius:999px; display:flex; align-items:center; gap:6px; padding:4px 8px; box-shadow:0 6px 20px rgba(0,0,0,.35); white-space:nowrap; font-size:13px; }
+  .switcher button { background:none; border:0; color:#fff; min-height:32px; }
+
+  @media (max-width:800px) {
+    .only-phone { display:block; }
+    .A { display:block; padding-bottom:140px; }
+    .A .side { display:none; }
+    .A .main { padding:10px; }
+    .A .tiles { grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; }
+    .A .tiles button { min-height:52px; padding:4px 8px; font-size:13px; }
+    .A .card { padding:10px; }
+    .A .card .opts button { min-height:44px; }
+    .A .side.open { display:flex; position:fixed; inset:0 30% 0 0; z-index:8; box-shadow:0 0 30px rgba(0,0,0,.3); }
+    .A .order { display:none; }
+    .A .order.open { display:block; position:fixed; inset:60px 0 0 0; z-index:7; overflow:auto; padding-bottom:140px; border-radius:16px 16px 0 0; box-shadow:0 0 30px rgba(0,0,0,.3); }
+    .A .cartbar { position:fixed; left:12px; right:12px; bottom:60px; z-index:6; }
+    .A .cartbar button { width:100%; min-height:54px; }
+    .B .wrap { grid-template-columns:1fr; }
+    .B thead { display:none; }
+    .B tr { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--line); padding:8px 0; }
+    .B td { border:0; padding:4px; }
+    .B td:first-child { width:100%; font-weight:600; }
+    .session { font-size:11px; }
+    .C { padding-left:0; }
+    .C .rail { top:auto; right:0; width:auto; height:64px; bottom:0; flex-direction:row; border:0; border-top:1px solid var(--line); }
+    .C .rail button { flex:1 0 62px; min-height:48px; padding:2px; }
+    .C .rail span { font-size:16px; }
+    .C .cartbar { left:12px; right:12px; bottom:118px; }
+    .C .big { grid-template-columns:1fr 1fr; }
+    .C .switcher-space { height:60px; }
+    body.vC .switcher { bottom:72px; }
+  }
+  @media print {
+    body * { visibility:hidden; }
+    .receipt, .receipt * { visibility:visible; }
+    .receipt { position:absolute; left:0; top:0; border:0; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const MENU = [['Kasir','🧾'],['Sesi Kas','💵'],['Desain','🎨'],['Stok','📦'],['Harga','🏷️'],['Biaya','💸'],['Laporan','📊']];
+const CATALOG = [
+  { id:'fotokopi', name:'Fotokopi', icon:'📄', opts:{ Kertas:['A4','F4','A3'], Warna:['Hitam','Warna'], Sisi:['1 sisi','2 sisi'] } },
+  { id:'print', name:'Print', icon:'🖨️', opts:{ Kertas:['A4','F4','A3'], Warna:['Hitam','Warna'], Sisi:['1 sisi','2 sisi'] } },
+  { id:'jilid', name:'Jilid', icon:'📚', opts:{ Jenis:['Lakban','Spiral'] } },
+  { id:'laminating', name:'Laminating', icon:'✨', opts:{ Ukuran:['KTP','A4','F4'] } },
+  { id:'pulpen', name:'Pulpen', icon:'🖊️', price:3000 },
+  { id:'map', name:'Map plastik', icon:'📁', price:2500 },
+  { id:'buku', name:'Buku tulis', icon:'📓', price:5000 },
+  { id:'amplop', name:'Amplop', icon:'✉️', price:500 },
+];
+const byId = id => CATALOG.find(p => p.id === id);
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const defaults = p => Object.fromEntries(Object.entries(p.opts || {}).map(([k,v]) => [k, v[0]]));
+
+// Fake prices. A tier price applies to every unit in the line.
+function unitPrice(p, o, qty) {
+  if (p.price) return p.price;
+  if (p.id === 'jilid') return o.Jenis === 'Spiral' ? 10000 : 5000;
+  if (p.id === 'laminating') return { KTP:3000, A4:5000, F4:6000 }[o.Ukuran];
+  let u = { A4:300, F4:350, A3:700 }[o.Kertas];
+  if (p.id === 'print') u += 200;
+  if (o.Warna === 'Warna') u *= 4;
+  if (o.Sisi === '2 sisi') u *= 1.8;
+  if (qty >= 100) u -= 50;
+  return Math.round(u / 10) * 10;
+}
+
+const S = {
+  lines:[], discount:0, cash:0, drawer:100000, sale:1,
+  page:'Kasir', search:'', cmd:'', menu:false, cart:false,
+  pick:'fotokopi', pickOpts:defaults(byId('fotokopi')), pickQty:1,
+  sheet:null, checkout:false, receipt:null,
+};
+let variant = new URLSearchParams(location.search).get('variant') || 'A';
+if (!'ABC'.includes(variant)) variant = 'A';
+
+const lineTotal = l => unitPrice(byId(l.id), l.opts, l.qty) * l.qty;
+const subtotal = () => S.lines.reduce((a,l) => a + lineTotal(l), 0);
+const discount = () => Math.min(S.discount, subtotal());
+const total = () => subtotal() - discount();
+const desc = l => Object.values(l.opts).join(' · ');
+
+function add(id, opts, qty) {
+  qty = Math.max(1, Math.floor(qty) || 1);
+  const key = id + JSON.stringify(opts);
+  const found = S.lines.find(l => l.id + JSON.stringify(l.opts) === key);
+  if (found) found.qty += qty; else S.lines.push({ id, opts:{ ...opts }, qty });
+}
+
+// ---------- shared pieces ----------
+const sessionBadge = () => `<div class="session">Sesi kas: <b>Buka</b><br>Kas seharusnya ${rp(S.drawer)}</div>`;
+const notBuilt = () => `<div class="card" style="margin:16px"><h3>${S.page}</h3><p class="muted">Belum dibuat di prototipe ini. Hanya layar Kasir.</p></div>`;
+
+function orderLines() {
+  if (!S.lines.length) return '<p class="muted">Belum ada barang atau layanan.</p>';
+  return S.lines.map((l,i) => `
+    <div class="line">
+      <div><b>${byId(l.id).name}</b><div class="muted">${desc(l)} ${desc(l) ? '·' : ''} @${rp(unitPrice(byId(l.id), l.opts, l.qty))}</div></div>
+      <div class="num"><b>${rp(lineTotal(l))}</b></div>
+      <div class="row qty">
+        <button data-act="dec" data-i="${i}" aria-label="Kurangi">−</button><span>${l.qty}</span>
+        <button data-act="inc" data-i="${i}" aria-label="Tambah">+</button>
+      </div>
+      <div class="num"><button class="ghost" data-act="del" data-i="${i}">Hapus</button></div>
+    </div>`).join('');
+}
+
+function payBlock() {
+  const t = total(), short = t - S.cash;
+  return `
+    <div style="margin-top:12px">
+      <div class="between"><span>Subtotal</span><span class="num">${rp(subtotal())}</span></div>
+      <div class="between" style="margin-top:6px"><span>Diskon (Rp)</span>
+        <input class="num" style="width:130px" inputmode="numeric" id="disc" data-input="discount" value="${S.discount || ''}" placeholder="0"></div>
+      ${S.discount > subtotal() ? '<div class="err">Diskon melebihi subtotal.</div>' : ''}
+      <div class="between" style="margin:8px 0"><b>TOTAL</b><span class="total">${rp(t)}</span></div>
+      <label class="muted" for="cash">Tunai diterima</label>
+      <input class="num" id="cash" inputmode="numeric" data-input="cash" value="${S.cash || ''}" placeholder="0">
+      <div class="row" style="margin:8px 0">
+        <button data-act="exact">Uang pas</button>
+        ${[20000,50000,100000].map(v => `<button data-act="cash" data-v="${v}">${rp(v)}</button>`).join('')}
+      </div>
+      <div class="between"><span>${short > 0 ? 'Kurang' : 'Kembali'}</span><b class="num">${rp(Math.abs(short))}</b></div>
+      <button class="primary" style="width:100%;margin-top:10px;min-height:52px" data-act="pay"
+        ${!S.lines.length || short > 0 || S.discount > subtotal() ? 'disabled' : ''}>Bayar &amp; Cetak</button>
+    </div>`;
+}
+
+const optionButtons = (p, chosen) => Object.entries(p.opts || {}).map(([k,vals]) => `
+  <div style="margin:10px 0"><div class="muted">${k}</div><div class="row opts">
+    ${vals.map(v => `<button class="${chosen[k] === v ? 'on' : ''}" data-act="opt" data-k="${k}" data-v="${v}">${v}</button>`).join('')}
+  </div></div>`).join('');
+
+// ---------- A: three columns (the agreed sketch) ----------
+function variantA() {
+  const p = byId(S.pick);
+  const list = CATALOG.filter(x => x.name.toLowerCase().includes(S.search.toLowerCase()));
+  const u = unitPrice(p, S.pickOpts, S.pickQty);
+  return `<div class="A">
+    <nav class="side ${S.menu ? 'open' : ''}">
+      <div class="brand" style="padding:8px">KelolaKios</div>
+      ${MENU.map(([m,i]) => `<button class="${S.page === m ? 'on' : ''}" data-act="page" data-v="${m}">${i} ${m}</button>`).join('')}
+    </nav>
+    <div style="min-width:0">
+      <div class="topbar"><button class="only-phone" data-act="menu" aria-label="Menu">☰</button><b>${S.page}</b>${sessionBadge()}</div>
+      ${S.page !== 'Kasir' ? notBuilt() : `<div class="main">
+        <input id="search" data-input="search" value="${S.search}" placeholder="Cari layanan / barang…  (tekan /)">
+        <div class="tiles">${list.map(x => `<button class="${x.id === S.pick ? 'on' : ''}" data-act="pick" data-v="${x.id}">${x.icon} ${x.name}</button>`).join('')}</div>
+        <div class="card">
+          <b>${p.name}</b>
+          ${optionButtons(p, S.pickOpts)}
+          <div class="row">
+            <span>Jumlah</span><input id="qty" style="width:100px" inputmode="numeric" data-input="pickQty" value="${S.pickQty}">
+            <button class="primary" data-act="addPick">Tambah ${rp(u * S.pickQty)}</button>
+          </div>
+          <div class="muted" style="margin-top:6px">Harga satuan ${rp(u)}${S.pickQty >= 100 && !p.price && p.opts.Kertas ? ' (harga 100+)' : ''}</div>
+        </div>
+      </div>`}
+    </div>
+    <aside class="order ${S.cart ? 'open' : ''}">
+      <div class="between"><b>Pesanan</b><button class="only-phone" data-act="cart">Tutup</button></div>
+      ${orderLines()}${payBlock()}
+    </aside>
+    ${S.page === 'Kasir' && !S.cart ? `<div class="only-phone cartbar"><button class="primary" data-act="cart">Lihat pesanan (${S.lines.length}) · ${rp(total())}</button></div>` : ''}
+  </div>`;
+}
+
+// ---------- B: keyboard-first quick entry and table ----------
+function parseCmd() {
+  const m = S.cmd.trim().match(/^(\d+)?\s*(.*)$/);
+  const q = (m[2] || '').toLowerCase();
+  return { qty:Number(m[1]) || 1, list: q ? CATALOG.filter(p => p.name.toLowerCase().includes(q)) : [] };
+}
+function variantB() {
+  const { qty, list } = parseCmd();
+  return `<div class="B">
+    <div class="topbar"><span class="brand">KelolaKios</span>${sessionBadge()}</div>
+    <div class="topbar nav" style="padding:0 8px">${MENU.map(([m]) => `<button class="${S.page === m ? 'on' : ''}" data-act="page" data-v="${m}">${m}</button>`).join('')}</div>
+    ${S.page !== 'Kasir' ? notBuilt() : `<div class="wrap">
+      <div>
+        <input class="cmd" id="cmd" data-input="cmd" value="${S.cmd}" placeholder="Ketik: 150 fotokopi, lalu Enter" autocomplete="off">
+        ${list.length ? `<div class="sug">${list.map(p => `<button data-act="quick" data-v="${p.id}"><span>${p.icon} ${p.name}</span><span class="muted">${qty} × ${rp(unitPrice(p, defaults(p), qty))}</span></button>`).join('')}</div>` : ''}
+        <div class="row" style="margin-top:8px">${CATALOG.map(p => `<button data-act="quick" data-v="${p.id}">${p.name}</button>`).join('')}</div>
+        ${S.lines.length ? `<table><thead><tr><th>Item</th><th>Pilihan</th><th>Jumlah</th><th class="num">Harga</th><th class="num">Total</th><th></th></tr></thead><tbody>
+          ${S.lines.map((l,i) => { const p = byId(l.id); return `<tr>
+            <td>${p.name}</td>
+            <td>${Object.entries(p.opts || {}).map(([k,vals]) => `<select aria-label="${k}" id="o${i}${k}" data-change="lineOpt" data-i="${i}" data-k="${k}">${vals.map(v => `<option ${l.opts[k] === v ? 'selected' : ''}>${v}</option>`).join('')}</select>`).join(' ') || '<span class="muted">-</span>'}</td>
+            <td><input id="q${i}" aria-label="Jumlah" inputmode="numeric" data-change="lineQty" data-i="${i}" value="${l.qty}"></td>
+            <td class="num">${rp(unitPrice(p, l.opts, l.qty))}</td>
+            <td class="num"><b>${rp(lineTotal(l))}</b></td>
+            <td><button class="ghost" data-act="del" data-i="${i}">Hapus</button></td></tr>`; }).join('')}
+        </tbody></table>` : '<p class="muted">Belum ada barang atau layanan.</p>'}
+      </div>
+      <div class="card" style="align-self:start">${payBlock()}</div>
+    </div>`}
+  </div>`;
+}
+
+// ---------- C: touch-first tiles and sheets ----------
+function variantC() {
+  let overlay = '';
+  if (S.sheet) {
+    const p = byId(S.sheet), u = unitPrice(p, S.pickOpts, S.pickQty || 1);
+    overlay = `<div class="overlay"><div class="modal">
+      <div class="between"><h3 style="margin:0">${p.icon} ${p.name}</h3><button data-act="closeSheet">Batal</button></div>
+      ${optionButtons(p, S.pickOpts)}
+      <div class="between" style="margin:8px 0"><span>Jumlah</span><span class="total">${S.pickQty}</span></div>
+      <div class="pad">${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `<button data-act="key" data-v="${k}">${k}</button>`).join('')}</div>
+      <button class="primary" style="width:100%;margin-top:10px;min-height:52px" data-act="addSheet" ${S.pickQty ? '' : 'disabled'}>Tambah ${rp(u * S.pickQty)}</button>
+    </div></div>`;
+  } else if (S.checkout) {
+    overlay = `<div class="overlay"><div class="modal">
+      <div class="between"><h3 style="margin:0">Pesanan</h3><button data-act="checkout">Tutup</button></div>
+      ${orderLines()}${payBlock()}
+    </div></div>`;
+  }
+  return `<div class="C">
+    <nav class="rail">${MENU.map(([m,i]) => `<button class="${S.page === m ? 'on' : ''}" data-act="page" data-v="${m}"><span>${i}</span>${m}</button>`).join('')}</nav>
+    <div class="topbar"><span class="brand">KelolaKios</span>${sessionBadge()}</div>
+    ${S.page !== 'Kasir' ? notBuilt() : `<div class="big">${CATALOG.map(p => `<button data-act="sheet" data-v="${p.id}"><span>${p.icon}</span>${p.name}${p.price ? `<div class="muted">${rp(p.price)}</div>` : ''}</button>`).join('')}</div>
+    <div class="cartbar"><button class="primary" data-act="checkout"><span>Pesanan (${S.lines.length})</span><span>${rp(total())}</span></button></div>`}
+    ${overlay}
+  </div>`;
+}
+
+function receiptModal() {
+  const r = S.receipt;
+  return `<div class="overlay"><div class="modal">
+    <div class="receipt">
+      <div style="text-align:center"><b>NAMA TOKO</b><br>Alamat toko<br>08xx-xxxx-xxxx</div><hr>
+      ${r.lines.map(l => `<div>${l.name} ${l.desc}</div><div class="between"><span>${l.qty} x ${l.unit.toLocaleString('id-ID')}</span><span>${l.total.toLocaleString('id-ID')}</span></div>`).join('')}
+      <hr>
+      ${r.discount ? `<div class="between"><span>Diskon</span><span>-${r.discount.toLocaleString('id-ID')}</span></div>` : ''}
+      <div class="between"><b>TOTAL</b><b>${rp(r.total)}</b></div>
+      <div class="between"><span>Tunai</span><span>${rp(r.cash)}</span></div>
+      <div class="between"><span>Kembali</span><span>${rp(r.cash - r.total)}</span></div>
+      <hr><div style="text-align:center">No. ${r.no}<br>Terima kasih</div>
+    </div>
+    <div class="row" style="justify-content:center"><button data-act="print">Cetak</button><button class="primary" data-act="newSale">Transaksi baru</button></div>
+  </div></div>`;
+}
+
+const VARIANTS = { A:['Tiga kolom', variantA], B:['Ketik cepat', variantB], C:['Ubin besar', variantC] };
+
+function render() {
+  const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
+  document.body.className = 'v' + variant;
+  document.getElementById('app').innerHTML = VARIANTS[variant][1]() + (S.receipt ? receiptModal() : '') +
+    `<div class="switcher"><button data-act="prev" aria-label="Varian sebelumnya">◀</button><span>${variant} · ${VARIANTS[variant][0]}</span><button data-act="next" aria-label="Varian berikutnya">▶</button></div>`;
+  if (id) { const el = document.getElementById(id); if (el) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } }
+}
+
+function switchVariant(step) {
+  const keys = Object.keys(VARIANTS);
+  variant = keys[(keys.indexOf(variant) + step + keys.length) % keys.length];
+  Object.assign(S, { menu:false, cart:false, sheet:null, checkout:false });
+  try { history.replaceState(null, '', '?variant=' + variant); } catch (e) {}
+  render();
+}
+
+function quickAdd(id) {
+  add(id, defaults(byId(id)), parseCmd().qty);
+  S.cmd = '';
+}
+
+const ACTIONS = {
+  prev: () => switchVariant(-1),
+  next: () => switchVariant(1),
+  page: d => { S.page = d.v; S.menu = false; S.cart = false; },
+  menu: () => { S.menu = !S.menu; },
+  cart: () => { S.cart = !S.cart; },
+  checkout: () => { S.checkout = !S.checkout; },
+  pick: d => { S.pick = d.v; S.pickOpts = defaults(byId(d.v)); S.pickQty = 1; },
+  opt: d => { S.pickOpts[d.k] = d.v; },
+  addPick: () => { add(S.pick, S.pickOpts, S.pickQty); S.pickQty = 1; },
+  quick: d => { quickAdd(d.v); },
+  sheet: d => { S.sheet = d.v; S.pickOpts = defaults(byId(d.v)); S.pickQty = 1; S.fresh = true; },
+  closeSheet: () => { S.sheet = null; },
+  key: d => {
+    if (d.v === 'C') S.pickQty = 0;
+    else if (d.v === '⌫') S.pickQty = Math.floor(S.pickQty / 10);
+    else S.pickQty = Math.min(99999, S.fresh ? Number(d.v) : S.pickQty * 10 + Number(d.v));
+    S.fresh = false;
+  },
+  addSheet: () => { add(S.sheet, S.pickOpts, S.pickQty); S.sheet = null; },
+  inc: d => { S.lines[d.i].qty++; },
+  dec: d => { if (--S.lines[d.i].qty < 1) S.lines.splice(d.i, 1); },
+  del: d => { S.lines.splice(d.i, 1); },
+  exact: () => { S.cash = total(); },
+  cash: d => { S.cash = Number(d.v); },
+  pay: () => {
+    S.receipt = {
+      no: 'PROTO-' + String(S.sale).padStart(3, '0'), total: total(), cash: S.cash, discount: discount(),
+      lines: S.lines.map(l => ({ name:byId(l.id).name, desc:desc(l), qty:l.qty, unit:unitPrice(byId(l.id), l.opts, l.qty), total:lineTotal(l) })),
+    };
+    S.drawer += total(); S.sale++;
+    Object.assign(S, { lines:[], discount:0, cash:0, cart:false, checkout:false });
+  },
+  print: () => window.print(),
+  newSale: () => { S.receipt = null; },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  ACTIONS[el.dataset.act](el.dataset);
+  if (!['prev','next','print'].includes(el.dataset.act)) render();
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.input;
+  if (!k) return;
+  const v = e.target.value;
+  if (k === 'search' || k === 'cmd') S[k] = v;
+  else S[k] = Number(v.replace(/\D/g, '')) || (k === 'pickQty' ? 1 : 0);
+  if (k !== 'pickQty') render();
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.input === 'pickQty') { render(); return; }
+  if (d.change === 'lineQty') S.lines[d.i].qty = Math.max(1, parseInt(e.target.value, 10) || 1);
+  else if (d.change === 'lineOpt') S.lines[d.i].opts[d.k] = e.target.value;
+  else return;
+  render();
+});
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if (e.key === 'Enter' && e.target.id === 'cmd') { const p = parseCmd().list[0]; if (p) { quickAdd(p.id); render(); } }
+  else if (e.key === 'Enter' && e.target.id === 'qty') { ACTIONS.addPick(); render(); }
+  else if (e.key === 'Enter' && e.target.id === 'cash' && S.lines.length && S.cash >= total() && S.discount <= subtotal()) { e.preventDefault(); ACTIONS.pay(); render(); }
+  else if (e.key === '/' && !typing) { const el = document.getElementById('search') || document.getElementById('cmd'); if (el) { e.preventDefault(); el.focus(); } }
+  else if (!typing && e.key === 'ArrowLeft') switchVariant(-1);
+  else if (!typing && e.key === 'ArrowRight') switchVariant(1);
+});
+
+render();
+</script>
+</body>
+</html>
