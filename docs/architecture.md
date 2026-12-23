@@ -1,0 +1,106 @@
+# Code structure
+
+Code is grouped by module first, then split by layer inside each module.
+
+## Repository
+
+One repository using pnpm workspaces.
+
+```
+kelolakios/
+├── apps/
+│   ├── api/                      NestJS
+│   │   ├── src/
+│   │   │   ├── modules/          one folder per module
+│   │   │   ├── db/               connection, transaction helper, migrations
+│   │   │   └── common/           code with no business meaning
+│   │   └── test/                 end-to-end tests
+│   └── web/                      React + Vite PWA
+│       └── src/
+│           ├── features/         one folder per module
+│           ├── components/       UI with no business meaning
+│           └── lib/              HTTP client, Clerk setup
+├── packages/
+│   └── shared/                   request and response schemas, price calculation
+├── docs/
+└── docker-compose.yml            local PostgreSQL
+```
+
+## API modules
+
+```
+modules/sales/
+├── sales.module.ts               wiring, exports SalesService only
+├── sales.controller.ts
+├── sales.service.ts
+├── sales.repository.ts
+├── sales.schema.ts               Drizzle tables owned by this module
+├── domain/                       pure calculations, when needed
+└── sales.service.spec.ts         tests sit beside the file they test
+```
+
+### Layers
+
+| Layer | Does | May import |
+|---|---|---|
+| Controller | HTTP: validates the request, reads the Tenant ID, calls the service | its own service, `shared`, `common` |
+| Service | business rules and transactions | its own repository and `domain`, other modules' services, `shared`, `common`, `db/transaction` |
+| Repository | the only layer that queries the database, always filtered by Tenant ID | schema files, `db`, `common` |
+| Domain | calculations with no database, HTTP or NestJS | other `domain` files, `shared` |
+
+Calls go one way: controller → service → repository.
+
+Calculations that the web app also needs, such as price calculation, go in `packages/shared`.
+
+### Between modules
+
+- A module imports only the `*.module.ts` and `*.service.ts` of another module.
+- A module reads and writes only its own tables. A schema file may import another schema file to declare a foreign key.
+- Dependencies never form a cycle.
+- When one action spans modules, such as a Sale that also reduces stock, the service that starts it opens one transaction and passes it to the other services.
+
+| Module | Owns | May use |
+|---|---|---|
+| `auth` | users, Tenants, sign-in guard | none |
+| `cash-session` | Cash Sessions and cash entries | none |
+| `expenses` | Expenses | `cash-session` |
+| `stock` | Goods and Material items, quantities, adjustments | `expenses` |
+| `price-list` | Services, selling prices, Material used | `stock` |
+| `sales` | Sales, Voids, Discounts | `price-list`, `stock`, `cash-session` |
+| `design-jobs` | Design Jobs, Down Payments, statuses | `cash-session` |
+| `reports` | no tables | `sales`, `design-jobs`, `expenses`, `stock`, `cash-session` |
+
+A new dependency between modules is added to this table in the same change.
+
+The `auth` guard is registered for the whole app, so controllers do not import it. They read the Tenant ID through a decorator in `common`.
+
+## Web features
+
+```
+features/sales/
+├── index.ts                      what other features may import
+├── pages/
+├── components/
+├── hooks/                        state and behaviour
+└── api/                          the only folder that calls the API
+```
+
+- Calls go one way: pages and components → hooks → `api`.
+- A feature imports another feature only through its `index.ts`.
+- `components/` and `lib/` do not import from `features/`.
+
+## Shared package
+
+`packages/shared` imports nothing from `apps/`.
+
+## File names
+
+Kebab-case, with the role as a suffix: `cash-session.service.ts`. Module and feature folders use the same names in both apps.
+
+## Enforcement
+
+[dependency-cruiser](https://github.com/sverweij/dependency-cruiser) checks the import rules on this page, including cycles. `pnpm lint` and CI run it, and a violation fails the build.
+
+The check is set up when the project is scaffolded, before the first feature. It is proven by adding a forbidden import and seeing it fail.
+
+Imports cannot show some rules, so code review covers them: the Tenant filter in queries, and keeping business rules out of controllers and repositories.
