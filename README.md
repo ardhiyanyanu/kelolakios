@@ -4,12 +4,44 @@ A web app that runs the business side of a photocopy and creative design shop: p
 
 ## Status
 
-Planning. There is no application code yet.
+Version 1 is being built. The [implementation plan](docs/plan/README.md) shows what is done.
+
+## Setup
+
+You need Node 24 (24.15 or newer), pnpm 12 and Docker.
+
+```bash
+pnpm install
+cp .env.example .env
+docker compose up -d --wait
+pnpm db:migrate
+pnpm dev
+```
+
+Open the `Local` address that Vite prints, normally http://localhost:5173. The API runs on http://localhost:3000; change `PORT` in `.env` if that port is taken. http://localhost:3000/health shows whether the API can reach the database.
+
+If the database is running but does not answer, check your VPN. Some VPNs block connections to Docker containers.
+
+## Commands
+
+Run these in the repository root.
+
+| Command | Does |
+|---|---|
+| `pnpm dev` | starts the API and the web app, and reloads on changes |
+| `pnpm build` | builds everything into `dist/` folders |
+| `pnpm test` | runs all tests; the database must be running |
+| `pnpm lint` | checks the code with oxlint and the import rules with dependency-cruiser |
+| `pnpm typecheck` | checks the types |
+| `pnpm db:generate` | writes a migration from changes in the `*.schema.ts` files |
+| `pnpm db:migrate` | applies new migrations to the database |
+
+The tests use their own database, `kelolakios_test`, and create it when it is missing.
 
 ## Stack
 
 - API: NestJS, TypeScript, PostgreSQL, Drizzle
-- Web: React, Vite, installable as a PWA
+- Web: React, Vite, Tailwind CSS, shadcn/ui, installable as a PWA
 - Sign-in: Clerk with Google
 - Hosting: Railway
 

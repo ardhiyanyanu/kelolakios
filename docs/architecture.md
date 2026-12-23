@@ -19,7 +19,7 @@ kelolakios/
 │       └── src/
 │           ├── features/         one folder per module
 │           ├── components/       UI with no business meaning
-│           └── lib/              HTTP client, Clerk setup
+│           └── lib/              HTTP client (http-client.ts), Clerk setup
 ├── packages/
 │   └── shared/                   request and response schemas, price calculation
 ├── docs/
@@ -47,8 +47,11 @@ modules/sales/
 | Service | business rules and transactions | its own repository and `domain`, other modules' services, `shared`, `common`, `db/transaction` |
 | Repository | the only layer that queries the database, always filtered by Tenant ID | schema files, `db`, `common` |
 | Domain | calculations with no database, HTTP or NestJS | other `domain` files, `shared` |
+| Schema | Drizzle tables | schema files, `shared`, `common` |
 
 Calls go one way: controller → service → repository.
+
+`common` does not import modules or `db`, and `db` does not import modules.
 
 Calculations that the web app also needs, such as price calculation, go in `packages/shared`.
 
@@ -69,8 +72,9 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 | `sales` | Sales, Voids, Discounts | `price-list`, `stock`, `cash-session` |
 | `design-jobs` | Design Jobs, Down Payments, statuses | `cash-session` |
 | `reports` | no tables | `sales`, `design-jobs`, `expenses`, `stock`, `cash-session` |
+| `health` | no tables | none |
 
-A new dependency between modules is added to this table in the same change.
+A new module or dependency between modules is added to this table, and to `.dependency-cruiser.mjs`, in the same change.
 
 The `auth` guard is registered for the whole app, so controllers do not import it. They read the Tenant ID through a decorator in `common`.
 

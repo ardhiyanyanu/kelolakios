@@ -1,0 +1,21 @@
+# PostgreSQL for local development and tests. Not used in production.
+services:
+  db:
+    image: postgres:18
+    ports:
+      - '127.0.0.1:5432:5432'
+    environment:
+      POSTGRES_USER: kelolakios
+      POSTGRES_PASSWORD: kelolakios
+      POSTGRES_DB: kelolakios
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Uses TCP, because the server that runs during first setup has no TCP port.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'kelolakios']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:
