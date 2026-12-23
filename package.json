@@ -1,0 +1,26 @@
+{
+  "name": "kelolakios",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:shared": "pnpm --filter @kelolakios/shared build",
+    "dev": "pnpm build:shared && pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm build:shared && pnpm -r test",
+    "lint": "pnpm build:shared && oxlint --type-aware --deny-warnings && pnpm lint:imports",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck",
+    "db:generate": "pnpm --filter @kelolakios/api db:generate",
+    "db:migrate": "pnpm --filter @kelolakios/api db:migrate",
+    "lint:imports": "depcruise --config .dependency-cruiser.mjs apps/api/src apps/api/test apps/web/src packages/shared/src"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "^6.0.3"
+  }
+}

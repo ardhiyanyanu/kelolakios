@@ -1,6 +1,6 @@
 # KelolaKios
 
-Business app for one photocopy and creative design shop: sales, design jobs, stock, simple finance. No application code yet.
+Business app for one photocopy and creative design shop: sales, design jobs, stock, simple finance. Setup and commands are in `README.md`.
 
 ## Read first
 
