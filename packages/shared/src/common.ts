@@ -33,6 +33,22 @@ export const nameSchema = z
   .min(1, 'Nama harus diisi.')
   .max(100, 'Nama terlalu panjang.');
 
+/** Why something is corrected. Required. */
+export const reasonSchema = z
+  .string()
+  .trim()
+  .min(1, 'Alasan harus diisi.')
+  .max(200, 'Alasan terlalu panjang.');
+
+/** Cancels a wrong record. `id` is the ID of the Void itself. */
+export const voidSchema = z.object({ id: idSchema, reason: reasonSchema });
+export type VoidInput = z.infer<typeof voidSchema>;
+
+export interface VoidInfo {
+  reason: string;
+  createdAt: string;
+}
+
 export const noteSchema = z
   .string()
   .trim()

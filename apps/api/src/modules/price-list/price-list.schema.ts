@@ -10,7 +10,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { createdAt, rupiah } from '../../db/columns.js';
 import { tenants } from '../auth/auth.schema.js';
-import { goods } from '../stock/stock.schema.js';
+import { goods, materials } from '../stock/stock.schema.js';
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -53,6 +53,22 @@ export const serviceVariants = pgTable(
     sides: smallint().$type<1 | 2>(),
   },
   (table) => [index('service_variants_service_id_idx').on(table.serviceId)],
+);
+
+/** Material that one unit of this variant uses up. */
+export const serviceVariantMaterials = pgTable(
+  'service_variant_materials',
+  {
+    variantId: uuid('variant_id')
+      .notNull()
+      .references(() => serviceVariants.id, { onDelete: 'cascade' }),
+    materialId: uuid('material_id')
+      .notNull()
+      .references(() => materials.id),
+    tenantId: tenantId(),
+    quantity: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.variantId, table.materialId] })],
 );
 
 export const servicePriceTiers = pgTable(

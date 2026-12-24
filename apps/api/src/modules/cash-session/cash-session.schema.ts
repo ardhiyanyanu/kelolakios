@@ -1,3 +1,4 @@
+import type { CashEntryKind } from '@kelolakios/shared';
 import { sql } from 'drizzle-orm';
 import {
   index,
@@ -44,7 +45,7 @@ export const cashEntries = pgTable(
     cashSessionId: uuid('cash_session_id')
       .notNull()
       .references(() => cashSessions.id),
-    kind: text({ enum: ['cash-in', 'cash-out', 'sale', 'void'] }).notNull(),
+    kind: text().$type<CashEntryKind>().notNull(),
     /** Negative when the cash leaves the drawer. */
     amount: rupiah('amount').notNull(),
     note: text().notNull(),

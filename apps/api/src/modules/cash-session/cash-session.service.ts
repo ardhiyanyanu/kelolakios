@@ -1,10 +1,13 @@
-import type {
-  CashEntryKind,
-  CashSession,
-  CashSessionPage,
-  CreateCashEntry,
-  CurrentCashSession,
-  OpenCashSession,
+import {
+  type CashEntryKind,
+  type CashSession,
+  type CashSessionPage,
+  type CreateCashEntry,
+  type CurrentCashSession,
+  type DayRange,
+  type OpenCashSession,
+  SHOP_TIME_ZONE,
+  shopDay,
 } from '@kelolakios/shared';
 import {
   ConflictException,
@@ -120,11 +123,37 @@ export class CashSessionService {
    * Refused when no session is open.
    */
   async lockOpen(tx: Transaction, tenantId: string): Promise<string> {
-    const session = await this.repository.lockOpen(tx, tenantId);
-    if (!session) {
+    const id = await this.lockOpenIfAny(tx, tenantId);
+    if (id === undefined) {
       throw new ConflictException('Sesi kas belum dibuka.');
     }
-    return session.id;
+    return id;
+  }
+
+  /** The same, but `undefined` when no session is open. */
+  async lockOpenIfAny(
+    tx: Transaction,
+    tenantId: string,
+  ): Promise<string | undefined> {
+    return (await this.repository.lockOpen(tx, tenantId))?.id;
+  }
+
+  /** Counted minus expected, of the closed sessions opened on each day. */
+  async differencesByDay(
+    tenantId: string,
+    range: DayRange,
+  ): Promise<Map<string, number>> {
+    const rows = await this.repository.listClosedInRange(
+      tenantId,
+      range,
+      SHOP_TIME_ZONE,
+    );
+    const byDay = new Map<string, number>();
+    for (const row of rows.map(toCashSession)) {
+      const day = shopDay(row.openedAt);
+      byDay.set(day, (byDay.get(day) ?? 0) + (row.closed?.difference ?? 0));
+    }
+    return byDay;
   }
 
   /** Call `lockOpen` first, in the same transaction. */

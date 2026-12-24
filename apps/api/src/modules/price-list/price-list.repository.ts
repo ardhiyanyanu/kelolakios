@@ -7,6 +7,7 @@ import {
   goodsPrices,
   servicePriceTiers,
   services,
+  serviceVariantMaterials,
   serviceVariants,
 } from './price-list.schema.js';
 
@@ -15,6 +16,10 @@ type Variant = Pick<
   typeof serviceVariants.$inferSelect,
   'id' | 'paperSize' | 'colour' | 'sides'
 > & {
+  materials: Pick<
+    typeof serviceVariantMaterials.$inferSelect,
+    'materialId' | 'quantity'
+  >[];
   tiers: Pick<
     typeof servicePriceTiers.$inferSelect,
     'minQuantity' | 'unitPrice'
@@ -56,7 +61,6 @@ export class PriceListRepository {
     tenantId: string,
     tx: Database | Transaction = this.db,
   ): Promise<(ServiceRow & { variants: Variant[] })[]> {
-    // One statement, so a change made meanwhile is seen whole or not at all.
     const rows = await tx
       .select({
         service: {
@@ -89,6 +93,17 @@ export class PriceListRepository {
         asc(servicePriceTiers.minQuantity),
       );
 
+    const uses = await tx
+      .select({
+        variantId: serviceVariantMaterials.variantId,
+        materialId: serviceVariantMaterials.materialId,
+        quantity: serviceVariantMaterials.quantity,
+      })
+      .from(serviceVariantMaterials)
+      .where(eq(serviceVariantMaterials.tenantId, tenantId))
+      .orderBy(asc(serviceVariantMaterials.materialId));
+    const usesByVariant = Map.groupBy(uses, (use) => use.variantId);
+
     const found = new Map<string, ServiceRow & { variants: Variant[] }>();
     for (const { service, variant, tier } of rows) {
       let entry = found.get(service.id);
@@ -98,7 +113,15 @@ export class PriceListRepository {
       }
       let last = entry.variants.at(-1);
       if (last?.id !== variant.id) {
-        last = { ...variant, tiers: [] };
+        const materials = usesByVariant.get(variant.id) ?? [];
+        last = {
+          ...variant,
+          materials: materials.map(({ materialId, quantity }) => ({
+            materialId,
+            quantity,
+          })),
+          tiers: [],
+        };
         entry.variants.push(last);
       }
       last.tiers.push(tier);
@@ -151,7 +174,10 @@ export class PriceListRepository {
         ),
       );
 
-    for (const [position, { id, tiers, ...options }] of variants.entries()) {
+    for (const [
+      position,
+      { id, tiers, materials, ...options },
+    ] of variants.entries()) {
       const saved = await tx
         .insert(serviceVariants)
         .values({ id, tenantId, serviceId, position, ...options })
@@ -178,6 +204,19 @@ export class PriceListRepository {
       await tx
         .insert(servicePriceTiers)
         .values(tiers.map((tier) => ({ ...tier, tenantId, variantId: id })));
+      await tx
+        .delete(serviceVariantMaterials)
+        .where(
+          and(
+            eq(serviceVariantMaterials.tenantId, tenantId),
+            eq(serviceVariantMaterials.variantId, id),
+          ),
+        );
+      if (materials.length > 0) {
+        await tx
+          .insert(serviceVariantMaterials)
+          .values(materials.map((use) => ({ ...use, tenantId, variantId: id })));
+      }
     }
     return true;
   }

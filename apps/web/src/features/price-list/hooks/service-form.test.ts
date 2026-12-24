@@ -17,6 +17,7 @@ const service: Service = {
       paperSize: 'A4',
       colour: null,
       sides: 1,
+      materials: [{ materialId: 'a4-paper', quantity: 1 }],
       tiers: [
         { minQuantity: 1, unitPrice: 300 },
         { minQuantity: 100, unitPrice: 250 },
@@ -27,6 +28,7 @@ const service: Service = {
       paperSize: 'F4',
       colour: null,
       sides: 2,
+      materials: [],
       tiers: [{ minQuantity: 1, unitPrice: 500 }],
     },
   ],

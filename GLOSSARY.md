@@ -39,7 +39,7 @@ A counter transaction for Services or Goods, paid in full in cash.
 _Avoid_: Transaction, order
 
 **Void**:
-Cancelling a wrongly entered Sale, with a reason. A Sale is never edited or deleted.
+Cancelling a wrongly entered Sale, Expense or Design Job Payment, with a reason. None of these is ever edited or deleted.
 _Avoid_: Delete, edit
 
 **Discount**:
@@ -50,7 +50,7 @@ One day's use of the cash drawer, from opening cash to the closing count.
 _Avoid_: Shift
 
 **Cash Entry**:
-One change to the cash in a Cash Session: a Sale, a Void, or cash put in or taken out for another reason.
+One change to the cash in a Cash Session: a Sale, a Design Job Payment or refund, an Expense paid from the drawer, a Void, or cash put in or taken out for another reason.
 _Avoid_: Mutation
 
 **Expense**:
@@ -63,3 +63,20 @@ The step a Design Job is in: Ordered, Designing, Waiting for Approval, Productio
 **Material**:
 Stocked items that Services use up and that are not sold on their own, such as paper.
 _Avoid_: Supplies
+
+**Starting Stock**:
+The first count of an item, entered once. Stock is tracked from then on.
+
+**Purchase**:
+Stock that was bought and received. It raises the quantity and is also an Expense.
+_Avoid_: Order, restock
+
+**Adjustment**:
+A correction of a stock quantity by the Owner, with a reason.
+
+**Stock Movement**:
+One change of a stock quantity: Starting Stock, a Purchase, a Sale, an Adjustment or a Void.
+_Avoid_: Mutation
+
+**Refund**:
+Cash returned to the customer when a Design Job is cancelled: what was paid above the Down Payment.

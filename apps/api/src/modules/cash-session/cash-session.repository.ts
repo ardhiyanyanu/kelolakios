@@ -4,13 +4,16 @@ import {
   and,
   desc,
   eq,
+  gte,
   inArray,
   isNotNull,
   isNull,
   lt,
+  lte,
   type SQL,
   sql,
 } from 'drizzle-orm';
+import { dayIn } from '../../db/columns.js';
 import type { Database } from '../../db/database.js';
 import type { Transaction } from '../../db/transaction.js';
 import { cashEntries, cashSessions } from './cash-session.schema.js';
@@ -65,6 +68,24 @@ export class CashSessionRepository {
       .limit(limit);
   }
 
+  /** Closed sessions by the day at the shop on which they were opened. */
+  listClosedInRange(
+    tenantId: string,
+    range: { from: string; to: string },
+    timeZone: string,
+  ) {
+    const day = dayIn(cashSessions.openedAt, timeZone);
+    return this.select(
+      this.db,
+      and(
+        eq(cashSessions.tenantId, tenantId),
+        isNotNull(cashSessions.closedAt),
+        gte(day, range.from),
+        lte(day, range.to),
+      ),
+    );
+  }
+
   /** `false`: the ID exists, or another session is open. */
   async insertSession(
     tx: Transaction,
@@ -114,7 +135,7 @@ export class CashSessionRepository {
     return found.length > 0;
   }
 
-  /** Newest first, without Sales and Voids. */
+  /** Newest first, only cash-in and cash-out. */
   listManualEntries(tenantId: string, cashSessionId: string) {
     return this.db
       .select({

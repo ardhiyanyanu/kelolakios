@@ -1,3 +1,4 @@
+import type { StockItem } from '@kelolakios/shared';
 import { Trash2Icon } from 'lucide-react';
 import {
   type ReactNode,
@@ -20,7 +21,14 @@ import { ItemOptions } from './item-options';
 const NOTES = [20_000, 50_000, 100_000];
 
 /** The lines, the totals and the payment. */
-export function OrderPanel({ order }: { order: Order }) {
+export function OrderPanel({
+  order,
+  short,
+}: {
+  order: Order;
+  /** What there is too little of. It is a warning: the Sale can be made. */
+  short: StockItem[];
+}) {
   const [editing, setEditing] = useState<string>();
   const edited = order.lines.find((line) => line.key === editing);
 
@@ -130,6 +138,15 @@ export function OrderPanel({ order }: { order: Order }) {
         </strong>
       </Row>
 
+      {short.length > 0 && (
+        <p role="status" className="rounded-lg bg-amber-100 p-2 text-xs">
+          Stok tidak cukup:{' '}
+          {short
+            .map((item) => `${item.name} (sisa ${formatNumber(item.quantity)})`)
+            .join(', ')}
+          . Transaksi tetap bisa disimpan.
+        </p>
+      )}
       <ErrorText error={order.error} />
       <Button
         type="submit"

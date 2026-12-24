@@ -93,6 +93,13 @@ export class PriceListService {
     serviceId: string,
     variants: Service['variants'],
   ) {
+    const items = await this.stock.listItems(tenantId, tx);
+    const known = new Set(
+      items.filter((item) => item.kind === 'material').map((item) => item.id),
+    );
+    if (variants.some((v) => v.materials.some((m) => !known.has(m.materialId)))) {
+      throw new NotFoundException('Bahan tidak ditemukan.');
+    }
     const saved = await this.repository.replaceVariants(
       tx,
       tenantId,

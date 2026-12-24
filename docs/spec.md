@@ -54,24 +54,31 @@ Each step is usable before the next one starts. The shop can start using the app
 - The app tracks quantities of Goods and of Material such as paper. Toner is recorded only as an Expense.
 - Each Service option states the Material it uses, for example one A4 sheet.
 - A Sale reduces stock of the Goods sold and the Material used. A Void puts it back.
-- Receiving purchased stock raises the quantity and records the amount paid as an Expense on that day.
-- The Owner corrects stock with an adjustment and a reason, for example for spoiled sheets.
+- A Sale may take stock below zero. The app warns, but does not refuse the Sale.
+- Receiving purchased stock raises the quantity and records the amount paid as an Expense on that day. A Void reverses both.
+- The Owner corrects stock with an adjustment and a reason, for example for spoiled sheets or for Material used by a Design Job.
 - Each item has a low-stock level, and the app warns when stock reaches it.
-- The Owner enters starting stock by hand.
+- The Owner enters starting stock by hand, once for each item. Until then the app gives no stock warnings for it.
 
 ### 4. Design Jobs
 
 - A Design Job has a customer name, phone number, agreed price, due date and an optional link to the design files. The files stay outside the app.
 - The Owner sets the price for each job and moves its status by hand: Ordered, Designing, Waiting for Approval, Production, Ready for Pickup, Completed, or Cancelled.
-- A Down Payment of at least 50% is required before a job leaves Ordered. The Owner can change the percentage.
+- A Down Payment of at least 50% is required before a job leaves Ordered. The Owner can change the percentage for new jobs.
+- A job can move back to an earlier status, for example for a revision, any time before Completed or Cancelled.
+- The price can change after the Down Payment, but not below what is already paid. The payment rules then use the new price.
 - A job must be paid in full before it is Completed.
-- Cancelling a job keeps the Down Payment.
+- Cancelling a job keeps the Down Payment. What was paid above it is refunded from the open Cash Session. If less than the Down Payment was paid, all of it is kept.
 - Each Payment is added to the open Cash Session and can have a receipt.
+- A wrong Payment is corrected by a Void with a reason, through the open Cash Session. A Completed job then returns to Ready for Pickup.
 
 ### 5. Expenses and reports
 
-- The Owner records an Expense with an amount and a description.
-- Profit and loss for a date range: Payments received minus Expenses paid. A stock purchase counts in full on the day it is paid.
+- The Owner records an Expense with a category, an amount and a description.
+- Each Expense, including a stock purchase, states whether it was paid from the cash drawer. Only those lower the expected cash, and they need an open Cash Session.
+- A wrong Expense is corrected by a Void with a reason. Drawer money returns through the Cash Session that is open at that moment, and the Void counts on the day it is made.
+- The Owner can add, rename and retire Expense categories. The category for stock purchases cannot be retired.
+- Profit and loss for a date range: Payments received minus Expenses paid. A stock purchase counts in full on the day it is paid. Expenses are grouped by category.
 - Daily sales and cash differences.
 - Unfinished Design Jobs.
 - Stock on hand with low-stock warnings.
@@ -98,15 +105,4 @@ Offline use, pay-later, non-cash payments, more than one Outlet, a cashier role,
 
 ## Open questions
 
-These are not decided. Each has a proposed answer. Settle a question before building the step it affects, then move the answer into the sections above.
-
-| # | Step | Question | Proposed answer |
-|---|---|---|---|
-| 7 | 3 | Are Expenses, including stock purchases, always paid from the cash drawer? | No. Each Expense states whether it came from the drawer |
-| 8 | 3 | Can a Sale take stock below zero? | Yes, with a warning |
-| 9 | 4 | What if a customer cancels after paying more than the Down Payment? | Refund the amount above the Down Payment |
-| 10 | 4 | Do materials used by a Design Job reduce stock? | Yes, through a manual stock adjustment |
-| 11 | 4, 5 | How is a wrongly entered Design Job Payment or Expense corrected? | By a Void, the same as a Sale |
-| 12 | 5 | Are Expenses grouped by category in profit and loss? | Yes, with categories the Owner can edit |
-| 16 | 4 | Can a Design Job's price change after the Down Payment? | Yes. The payment rules use the new price |
-| 17 | 4 | Can a Design Job move back to an earlier status, for example for a revision? | Yes, any time before Completed or Cancelled |
+None. When one comes up, write it here with a proposed answer, and settle it before building the step it affects.

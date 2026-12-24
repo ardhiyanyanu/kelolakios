@@ -15,11 +15,13 @@ vi.mock('@clerk/react', () => ({
   ClerkFailed: () => null,
 }));
 
+const PAPER = '6a1f6c1e-6f0e-4d57-9a53-0d1d0c4f3b11';
 const variant = (id: string, paperSize: string) => ({
   id,
   paperSize,
   colour: null,
   sides: null,
+  materials: [{ materialId: PAPER, quantity: 1 }],
   tiers: [
     { minQuantity: 1, unitPrice: 300 },
     { minQuantity: 100, unitPrice: 250 },
@@ -33,6 +35,17 @@ const openSession = {
   closed: null,
 };
 
+const stockItem = (id: string, kind: string, name: string, quantity: number) => ({
+  id,
+  kind,
+  name,
+  unit: kind === 'goods' ? 'pcs' : 'lembar',
+  retired: false,
+  quantity,
+  started: true,
+  lowStockLevel: null as number | null,
+});
+
 type Answer = { status?: number; body?: unknown };
 let answers: Record<string, Answer | (() => Promise<Answer>)>;
 const sent: { route: string; body: Record<string, unknown> }[] = [];
@@ -45,6 +58,9 @@ beforeEach(() => {
     'GET /shop': { body: { name: 'Toko Maju', address: '', phone: '' } },
     'GET /cash-sessions/current': {
       body: { session: openSession, entries: [] },
+    },
+    'GET /stock': {
+      body: [stockItem('pen', 'goods', 'Pulpen', 5), stockItem(PAPER, 'material', 'Kertas A4', 1_000)],
     },
     'GET /price-list': {
       body: {
@@ -194,6 +210,25 @@ describe('the counter', () => {
         },
       },
     ]);
+  });
+
+  it('warns about too little stock, and still sells', async () => {
+    const user = renderApp();
+    await screen.findByRole('heading', { name: 'Kasir' });
+
+    await user.keyboard('/5 pul{Enter}');
+    expect(screen.queryByText(/^Stok tidak cukup/)).toBeNull();
+    await user.keyboard('1 pul{Enter}1001 foto{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Uang pas' }));
+
+    expect(screen.getByText(/^Stok tidak cukup/).textContent).toContain(
+      'Pulpen (sisa 5), Kertas A4 (sisa 1.000)',
+    );
+    expect(
+      screen
+        .getByRole('button', { name: 'Bayar & Cetak' })
+        .hasAttribute('disabled'),
+    ).toBe(false);
   });
 
   it('sends one Sale on a double click, and the same ID after an error', async () => {
@@ -393,4 +428,91 @@ it('says how much is missing after a Cash Session is closed', async () => {
 
   expect(await screen.findByText('Sesi kas ditutup.')).toBeDefined();
   expect(screen.getByText('Kurang Rp5.000')).toBeDefined();
+});
+
+it('receives a purchase only when it says where the money came from', async () => {
+  answers['POST /stock/purchases'] = {};
+  const user = renderApp('/stok');
+  await user.click(await screen.findByRole('button', { name: 'Terima barang' }));
+  const form = within(await screen.findByRole('dialog'));
+  await user.selectOptions(form.getByRole('combobox'), 'Kertas A4');
+  await user.type(form.getByLabelText('Jumlah, baris 1'), '500');
+  await user.type(form.getByLabelText('Total yang dibayar (Rp)'), '30000');
+
+  await user.click(form.getByRole('button', { name: 'Simpan' }));
+  expect(form.getByRole('alert').textContent).toBe('Pilih uangnya dari mana.');
+  expect(sent).toEqual([]);
+  await user.click(form.getByRole('button', { name: 'Bukan dari laci' }));
+  await user.click(form.getByRole('button', { name: 'Simpan' }));
+
+  expect(sent[0]!.body).toMatchObject({
+    lines: [{ itemId: PAPER, quantity: 500 }],
+    amount: 30_000,
+    fromDrawer: false,
+  });
+});
+
+it('warns on every screen when stock is low', async () => {
+  answers['GET /stock'] = {
+    body: [
+      { ...stockItem('pen', 'goods', 'Pulpen', 5), lowStockLevel: 5 },
+      { ...stockItem('map', 'goods', 'Map', 0), started: false, lowStockLevel: 5 },
+    ],
+  };
+
+  renderApp('/data-toko');
+
+  // At the top of the screen, for a PC and for a phone.
+  expect(await screen.findAllByText('1 stok menipis')).toHaveLength(2);
+});
+
+describe('a Design Job', () => {
+  const job = (paid: number) => ({
+    id: 'job',
+    customerName: 'Budi',
+    phone: '0812',
+    description: 'Banner',
+    price: 200_000,
+    dueDate: '2020-01-01',
+    fileLink: '',
+    status: 'ordered',
+    downPaymentPercent: 50,
+    createdAt: new Date().toISOString(),
+    payments: [
+      { id: 'p1', amount: paid, createdAt: new Date().toISOString(), void: null },
+    ],
+    refund: 0,
+    finishedAt: null,
+  });
+
+  it.each([
+    [50_000, true],
+    [100_000, false],
+  ])('with %i paid, starting is blocked: %s', async (paid, blocked) => {
+    answers['GET /design-jobs'] = { body: [job(paid)] };
+    const user = renderApp('/desain');
+    await user.click(await screen.findByRole('button', { name: /^Budi/ }));
+
+    const start = await screen.findByRole('button', { name: 'Didesain' });
+
+    expect(start.hasAttribute('disabled')).toBe(blocked);
+    expect(screen.getByText('(terlambat)')).toBeDefined();
+  });
+
+  it('is cancelled with the refund that was shown', async () => {
+    answers['GET /design-jobs'] = { body: [job(150_000)] };
+    answers['POST /design-jobs/job/cancel'] = {};
+    const user = renderApp('/desain');
+    await user.click(await screen.findByRole('button', { name: /^Budi/ }));
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Batalkan pesanan' }),
+    );
+    expect(await screen.findByText('Rp50.000', { selector: 'strong' })).toBeDefined();
+    await user.click(
+      screen.getByRole('button', { name: 'Batalkan pesanan ini' }),
+    );
+
+    expect(sent[0]!.body).toMatchObject({ refund: 50_000 });
+  });
 });

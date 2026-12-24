@@ -23,7 +23,7 @@ On a PC, a button at the top of the menu shrinks it to icons and expands it agai
 
 Below the menu: the account and Keluar.
 
-The top of the screen shows whether a Cash Session is open and the cash expected in the drawer.
+The top of the screen shows whether a Cash Session is open and the cash expected in the drawer. When stock is low, a notice beside it opens Stok.
 
 ## Counter screen (Kasir)
 
@@ -65,6 +65,8 @@ Phone: one column with search, tiles (three across) and options. A bar fixed at 
 - **Changing a line:** each line is one row with minus, plus and the price. At quantity 1, minus becomes a bin that removes the line. Pressing the name opens the options and quantity, where the line can also be removed.
 - Adding the same item with the same options increases the existing line, and the tier price follows the new quantity.
 
+When the order takes more than there is in stock, a warning above Bayar & Cetak names the items. The Sale can still be made.
+
 ### Keyboard
 
 | Key | Does |
@@ -89,7 +91,34 @@ The whole Sale can be done with the keyboard.
 
 - Two tabs: Layanan and Barang.
 - The prices of a Service are a table: a row for each combination of options, a column for each quantity tier. An empty row is not for sale.
+- Below it, a second table says how much of each Material one unit uses.
 - **Cek harga** shows the price for a Service, options and quantity without making a Sale.
+
+## Stock (Stok)
+
+- Two lists: Barang and Bahan. Goods are added in Harga, Material here.
+- **Isi stok awal** is the main button of an item until its Starting Stock is entered. After that it is **Sesuaikan**.
+- **Riwayat** shows every movement: when, how much, why and who.
+- **Terima barang** takes several items with one total, and asks whether the money came from the drawer. Neither answer is chosen beforehand.
+
+## Design Jobs (Desain)
+
+- Three tabs: Belum selesai (by due date, late ones marked Terlambat), Selesai, and Pengaturan (the Down Payment percentage).
+- Pressing a job opens it: its money, status, Payments and buttons to change or cancel it.
+- A status that the payment rules do not allow yet is disabled, and a sentence says how much is missing.
+- After a Payment, its receipt opens.
+
+## Expenses (Biaya)
+
+- Two tabs: Pengeluaran (by day, for a range of dates) and Kategori.
+- Stock purchases are in the same list. They are made in Stok, and voided here.
+
+## Reports (Laporan)
+
+- Four tabs: Laba rugi, Penjualan harian, Pesanan desain and Stok.
+- A range of dates starts as this month, with shortcuts: Hari ini, 7 hari, Bulan ini.
+- **Unduh Excel** saves what is on the screen. Amounts are numbers and days are dates.
+- Money that was given back is shown as a negative amount. On a phone, wide tables scroll sideways.
 
 ## Other screens
 
@@ -116,4 +145,15 @@ Use these for [Glossary](../GLOSSARY.md) terms.
 | Down Payment | Uang Muka (DP) |
 | Void | Batalkan |
 | Cash-in, cash-out | Kas masuk, Kas keluar |
-| Retired | Tidak dijual |
+| Retired | Tidak dijual (Goods, Services), Tidak dipakai (Material, categories) |
+| Starting Stock | Stok awal |
+| Purchase | Terima barang |
+| Adjustment | Sesuaikan |
+| Payment | Pembayaran |
+| Ordered | Dipesan |
+| Designing | Didesain |
+| Waiting for Approval | Menunggu persetujuan |
+| Production | Diproduksi |
+| Ready for Pickup | Siap diambil |
+| Completed | Selesai |
+| Cancelled | Dibatalkan |

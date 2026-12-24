@@ -66,7 +66,7 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 |---|---|---|
 | `auth` | users, Tenants with their shop details, sign-in guard | none |
 | `cash-session` | Cash Sessions and cash entries | none |
-| `expenses` | Expenses | `cash-session` |
+| `expenses` | Expenses and their categories | `cash-session` |
 | `stock` | Goods and Material items, quantities, adjustments | `expenses` |
 | `price-list` | Services, selling prices, Material used | `stock` |
 | `sales` | Sales, Voids, Discounts | `price-list`, `stock`, `cash-session` |

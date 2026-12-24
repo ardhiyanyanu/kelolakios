@@ -19,6 +19,7 @@ const variant = (
   colour: null,
   sides: null,
   ...options,
+  materials: [],
   tiers: tiers.map(([minQuantity, unitPrice]) => ({ minQuantity, unitPrice })),
 });
 

@@ -74,6 +74,7 @@ export const photocopy = () => ({
       paperSize: 'A4',
       colour: 'black-and-white',
       sides: null,
+      materials: [] as { materialId: string; quantity: number }[],
       tiers: [
         { minQuantity: 1, unitPrice: 300 },
         { minQuantity: 100, unitPrice: 250 },
@@ -84,6 +85,7 @@ export const photocopy = () => ({
       paperSize: 'A4',
       colour: 'colour',
       sides: null,
+      materials: [],
       tiers: [{ minQuantity: 1, unitPrice: 1_500 }],
     },
   ],

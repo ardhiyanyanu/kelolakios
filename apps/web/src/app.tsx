@@ -8,16 +8,24 @@ import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
 import { ShopDetailsPage, SignInPage, useMe } from '@/features/auth';
 import { CashSessionStatus, SessionHistoryPage } from '@/features/cash-session';
+import { DesignJobsPage } from '@/features/design-jobs';
+import { ExpensesPage } from '@/features/expenses';
 import { PriceListPage } from '@/features/price-list';
+import { ReportsPage } from '@/features/reports';
 import { CounterPage, SalesPage } from '@/features/sales';
+import { LowStockNotice, StockPage } from '@/features/stock';
 import { errorMessage } from '@/lib/error-message';
 import { createQueryClient } from '@/lib/query-client';
 import { MENU } from './menu';
 
-/** Menu entries without a page here are not built yet. */
+/** The page of every entry in the menu. */
 const PAGES: Record<string, ReactNode> = {
   '/': <CounterPage />,
+  '/desain': <DesignJobsPage />,
+  '/stok': <StockPage />,
   '/harga': <PriceListPage />,
+  '/biaya': <ExpensesPage />,
+  '/laporan': <ReportsPage />,
   '/riwayat-kas': <SessionHistoryPage />,
   '/data-toko': <ShopDetailsPage />,
 };
@@ -82,7 +90,12 @@ function SignedInApp() {
     <AppShell
       title={APP_NAME}
       groups={MENU}
-      status={<CashSessionStatus />}
+      status={
+        <div className="flex items-center gap-3">
+          <LowStockNotice />
+          <CashSessionStatus />
+        </div>
+      }
       footer={
         <div className="flex flex-col gap-2">
           <p className="truncate text-sm text-muted-foreground">
@@ -97,22 +110,12 @@ function SignedInApp() {
           <Route
             key={item.path}
             path={item.path}
-            element={PAGES[item.path] ?? <EmptyScreen title={item.label} />}
+            element={PAGES[item.path]}
           />
         ))}
         <Route path="/transaksi" element={<SalesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
-  );
-}
-
-/** Stands in until the feature of this menu entry is built. */
-function EmptyScreen({ title }: { title: string }) {
-  return (
-    <>
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-2 text-muted-foreground">Halaman ini sedang disiapkan.</p>
-    </>
   );
 }
