@@ -12,15 +12,17 @@
     "build": "pnpm -r build",
     "test": "pnpm build:shared && pnpm -r test",
     "lint": "pnpm build:shared && oxlint --type-aware --deny-warnings && pnpm lint:imports",
-    "typecheck": "pnpm build:shared && pnpm -r typecheck",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck && tsc -p .railway",
     "db:generate": "pnpm --filter @kelolakios/api db:generate",
     "db:migrate": "pnpm --filter @kelolakios/api db:migrate",
-    "lint:imports": "depcruise --config .dependency-cruiser.mjs apps/api/src apps/api/test apps/web/src packages/shared/src"
+    "lint:imports": "depcruise --config .dependency-cruiser.mjs apps/api/src apps/api/test apps/web/src packages/shared/src",
+    "seed:owner": "pnpm build:shared && pnpm --filter @kelolakios/api seed:owner"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.1",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2001",
+    "railway": "^3.26.0",
     "typescript": "^6.0.3"
   }
 }
