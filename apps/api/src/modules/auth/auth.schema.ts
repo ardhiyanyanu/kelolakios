@@ -2,7 +2,10 @@ import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const tenants = pgTable('tenants', {
   id: uuid().primaryKey(),
+  /** The shop name, printed on receipts. */
   name: text().notNull(),
+  address: text().notNull().default(''),
+  phone: text().notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -25,3 +28,8 @@ export const users = pgTable(
   },
   (table) => [index('users_tenant_id_idx').on(table.tenantId)],
 );
+
+export type ShopDetails = Pick<
+  typeof tenants.$inferSelect,
+  'name' | 'address' | 'phone'
+>;

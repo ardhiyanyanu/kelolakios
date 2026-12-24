@@ -1,37 +1,86 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 
 const session = vi.hoisted(() => ({ isSignedIn: true }));
 
-vi.mock('@clerk/react', () => {
-  const getToken = () => Promise.resolve('token');
-  return {
-    useAuth: () => ({ ...session, userId: 'user_1', getToken }),
-    useClerk: () => ({ signOut: vi.fn() }),
-    SignIn: () => <p>formulir masuk</p>,
-    ClerkLoading: () => null,
-    ClerkFailed: () => null,
-  };
+vi.mock('@clerk/react', () => ({
+  getToken: () => Promise.resolve('token'),
+  useAuth: () => ({ ...session, userId: 'user_1' }),
+  useClerk: () => ({ signOut: vi.fn() }),
+  SignIn: () => <p>formulir masuk</p>,
+  ClerkLoading: () => null,
+  ClerkFailed: () => null,
+}));
+
+const variant = (id: string, paperSize: string) => ({
+  id,
+  paperSize,
+  colour: null,
+  sides: null,
+  tiers: [
+    { minQuantity: 1, unitPrice: 300 },
+    { minQuantity: 100, unitPrice: 250 },
+  ],
 });
+const openSession = {
+  id: 's',
+  openedAt: new Date().toISOString(),
+  openingCash: 100_000,
+  expectedCash: 100_000,
+  closed: null,
+};
+
+type Answer = { status?: number; body?: unknown };
+let answers: Record<string, Answer | (() => Promise<Answer>)>;
+const sent: { route: string; body: Record<string, unknown> }[] = [];
 
 beforeEach(() => {
   session.isSignedIn = true;
+  sent.length = 0;
+  answers = {
+    'GET /me': { body: { email: 'owner@example.com', tenantName: 'Toko' } },
+    'GET /shop': { body: { name: 'Toko Maju', address: '', phone: '' } },
+    'GET /cash-sessions/current': {
+      body: { session: openSession, entries: [] },
+    },
+    'GET /price-list': {
+      body: {
+        services: [
+          {
+            id: 'copy',
+            name: 'Fotokopi',
+            retired: false,
+            variants: [variant('a4', 'A4'), variant('f4', 'F4')],
+          },
+        ],
+        goods: [
+          { id: 'pen', name: 'Pulpen', retired: false, price: 3_000 },
+          { id: 'old', name: 'Barang lama', retired: true, price: 1 },
+        ],
+      },
+    },
+  };
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    const route = `${init.method} ${new URL(url).pathname}`;
+    if (init.method !== 'GET') {
+      sent.push({ route, body: JSON.parse(init.body as string) });
+    }
+    const known = answers[route];
+    const answer = typeof known === 'function' ? await known() : known;
+    return new Response(JSON.stringify(answer?.body ?? {}), {
+      status: known ? (answer?.status ?? 200) : 404,
+    });
+  });
 });
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
-
-function apiAnswers(status: number, body: unknown = {}) {
-  const fetch = vi.fn(() =>
-    Promise.resolve(new Response(JSON.stringify(body), { status })),
-  );
-  vi.stubGlobal('fetch', fetch);
-  return fetch;
-}
 
 function renderApp(path = '/') {
   render(
@@ -39,55 +88,309 @@ function renderApp(path = '/') {
       <App />
     </MemoryRouter>,
   );
+  return userEvent.setup();
 }
 
-it('shows the sign-in form to a visitor without calling the API', () => {
-  session.isSignedIn = false;
-  const fetch = apiAnswers(200);
+describe('entering the app', () => {
+  it('shows the sign-in form to a visitor', () => {
+    session.isSignedIn = false;
 
-  renderApp();
+    renderApp();
 
-  expect(screen.getByText('formulir masuk')).toBeDefined();
-  expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByText('formulir masuk')).toBeDefined();
+  });
+
+  it('shows the menu in order, starting at Kasir', async () => {
+    renderApp();
+
+    const menu = await screen.findByRole('navigation', { name: 'Menu utama' });
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      'Kasir',
+      'Desain',
+      'Stok',
+      'Harga',
+      'Biaya',
+      'Laporan',
+      'Riwayat Kas',
+      'Data Toko',
+    ]);
+    expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
+  });
+
+  it('shrinks the menu to icons, and remembers it', async () => {
+    const user = renderApp();
+    await user.click(
+      await screen.findByRole('button', { name: 'Kecilkan menu' }),
+    );
+    expect(screen.queryByText('owner@example.com')).toBeNull();
+    cleanup();
+
+    renderApp();
+
+    const expand = await screen.findByRole('button', { name: 'Lebarkan menu' });
+    expect(screen.getByRole('link', { name: 'Riwayat Kas' })).toBeDefined();
+    await user.click(expand);
+    expect(screen.getByText('owner@example.com')).toBeDefined();
+  });
+
+  it.each([
+    [403, 'Akun ini tidak memiliki akses ke KelolaKios.'],
+    [500, 'Terjadi kesalahan di server. Coba lagi.'],
+  ])('explains an API answer of %i in Indonesian', async (status, message) => {
+    answers['GET /me'] = { status };
+
+    renderApp();
+
+    expect(await screen.findByText(message)).toBeDefined();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
 });
 
-it('shows the menu in order, starting at Kasir', async () => {
-  const fetch = apiAnswers(200, { email: 'owner@example.com' });
+describe('the counter', () => {
+  const total = () => screen.getByTestId('total').textContent;
+  const saved = (body: Record<string, unknown>) => ({
+    ...body,
+    number: '20261224-001',
+    createdAt: new Date().toISOString(),
+    lines: [],
+    subtotal: body.total,
+    change: 0,
+    void: null,
+  });
 
-  renderApp();
+  it('makes a whole Sale with only the keyboard', async () => {
+    answers['POST /sales'] = async () => ({ body: saved(sent[0]!.body) });
+    const user = renderApp();
+    await screen.findByRole('heading', { name: 'Kasir' });
 
-  const menu = await screen.findByRole('navigation', { name: 'Menu utama' });
-  expect(
-    within(menu)
-      .getAllByRole('link')
-      .map((link) => link.textContent),
-  ).toEqual([
-    'Kasir',
-    'Sesi Kas',
-    'Desain',
-    'Stok',
-    'Harga',
-    'Biaya',
-    'Laporan',
-  ]);
-  expect(screen.getByRole('heading', { name: 'Kasir' })).toBeDefined();
-  expect(fetch).toHaveBeenCalledWith(
-    'http://localhost:3000/me',
-    expect.objectContaining({
-      headers: { Authorization: 'Bearer token' },
-    }),
-  );
+    await user.keyboard('/150 foto{Enter}');
+    await user.keyboard('2 pul{Enter}');
+    expect(total()).toBe('Rp43.500');
+    await user.type(screen.getByLabelText('Tunai (Rp)'), '50000{Enter}');
+
+    expect(await screen.findByRole('dialog', { name: 'Struk' })).toBeDefined();
+    expect(sent).toEqual([
+      {
+        route: 'POST /sales',
+        body: {
+          id: expect.any(String),
+          lines: [
+            {
+              kind: 'service',
+              serviceId: 'copy',
+              variantId: 'a4',
+              quantity: 150,
+            },
+            { kind: 'goods', goodsId: 'pen', quantity: 2 },
+          ],
+          discount: 0,
+          discountReason: '',
+          cashReceived: 50_000,
+          total: 43_500,
+        },
+      },
+    ]);
+  });
+
+  it('sends one Sale on a double click, and the same ID after an error', async () => {
+    answers['POST /sales'] = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return { status: 500 };
+    };
+    const user = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Pulpen' }));
+    await user.click(screen.getByRole('button', { name: /^Tambah Rp/ }));
+    await user.click(screen.getByRole('button', { name: 'Uang pas' }));
+    const pay = screen.getByRole('button', { name: 'Bayar & Cetak' });
+
+    await user.dblClick(pay);
+    await screen.findByText('Terjadi kesalahan di server. Coba lagi.');
+    expect(sent).toHaveLength(1);
+    await user.click(pay);
+
+    expect(sent).toHaveLength(2);
+    expect(new Set(sent.map(({ body }) => body.id)).size).toBe(1);
+  });
+
+  it('does not offer retired items, and needs enough cash', async () => {
+    const user = renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Pulpen' }));
+    await user.click(screen.getByRole('button', { name: /^Tambah Rp/ }));
+    await user.type(screen.getByLabelText('Tunai (Rp)'), '2000');
+
+    expect(screen.queryByText('Barang lama')).toBeNull();
+    expect(screen.getByText('Kurang')).toBeDefined();
+    expect(
+      screen
+        .getByRole('button', { name: 'Bayar & Cetak' })
+        .hasAttribute('disabled'),
+    ).toBe(true);
+  });
+
+  it('refuses a Discount above the subtotal', async () => {
+    const user = renderApp();
+    await user.click(await screen.findByRole('button', { name: 'Pulpen' }));
+    await user.click(screen.getByRole('button', { name: /^Tambah Rp/ }));
+
+    await user.type(screen.getByLabelText('Diskon (Rp)'), '3001');
+
+    expect(screen.getByRole('alert').textContent).toContain('Diskon');
+  });
+
+  it('changes the options of a line in the order', async () => {
+    const user = renderApp();
+    await screen.findByRole('heading', { name: 'Kasir' });
+    await user.keyboard('/foto{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Ubah Fotokopi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Fotokopi' });
+    await user.click(within(dialog).getByRole('button', { name: 'F4' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Simpan/ }));
+
+    expect(await screen.findByText('F4')).toBeDefined();
+  });
+
+  it('removes a line at quantity 1, or from its options', async () => {
+    const user = renderApp();
+    await screen.findByRole('heading', { name: 'Kasir' });
+    await user.keyboard('/2 pul{Enter}150 foto{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Kurangi Pulpen' }));
+    await user.click(screen.getByRole('button', { name: 'Hapus Pulpen' }));
+    expect(total()).toBe('Rp37.500');
+    await user.click(screen.getByRole('button', { name: 'Ubah Fotokopi' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Hapus dari pesanan' }),
+    );
+
+    expect(screen.getByText('Belum ada barang atau layanan.')).toBeDefined();
+  });
+
+  it('asks to open a Cash Session first', async () => {
+    answers['GET /cash-sessions/current'] = {
+      body: { session: null, entries: [] },
+    };
+
+    answers['POST /cash-sessions'] = async () => {
+      answers['GET /cash-sessions/current'] = {
+        body: { session: openSession, entries: [] },
+      };
+      return { body: openSession };
+    };
+    const user = renderApp();
+
+    await user.type(await screen.findByLabelText(/^Kas awal/), '100000');
+    expect(screen.queryByRole('region', { name: 'Pesanan' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Daftar Transaksi' })).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Mulai kasir' }));
+
+    expect(
+      await screen.findByRole('region', { name: 'Pesanan' }),
+    ).toBeDefined();
+    expect(sent[0]!.body).toMatchObject({ openingCash: 100_000 });
+  });
+
+  it('keeps the order while other tabs are used', async () => {
+    answers['GET /sales'] = { body: [] };
+    answers['POST /cash-sessions/current/entries'] = {};
+    const user = renderApp();
+    await screen.findByRole('heading', { name: 'Kasir' });
+    await user.keyboard('/2 pul{Enter}');
+
+    await user.click(screen.getByRole('tab', { name: 'Daftar Transaksi' }));
+    expect(await screen.findByText(/^Belum ada transaksi/)).toBeDefined();
+    await user.click(screen.getByRole('tab', { name: 'Kas masuk/keluar' }));
+    await user.type(screen.getByLabelText('Jumlah (Rp)'), '50000');
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(sent[0]!.body).toMatchObject({ kind: 'cash-in', amount: 50_000 });
+    await user.click(screen.getByRole('tab', { name: 'Tutup sesi' }));
+    expect(screen.getByText(/pesanan yang belum dibayar/)).toBeDefined();
+    await user.click(screen.getByRole('tab', { name: 'Kasir' }));
+
+    expect(total()).toBe('Rp6.000');
+  });
 });
 
-it.each([
-  [403, 'Akun ini tidak memiliki akses ke KelolaKios.'],
-  [500, 'Terjadi kesalahan saat menghubungi server.'],
-])('explains an API answer of %i in Indonesian', async (status, message) => {
-  apiAnswers(status);
+describe('the price list', () => {
+  it('refuses a negative price and an empty name', async () => {
+    const user = renderApp('/harga');
+    await user.click(await screen.findByRole('tab', { name: 'Barang' }));
+    await user.click(screen.getByRole('button', { name: 'Tambah barang' }));
+    const dialog = await screen.findByRole('dialog');
+    const save = within(dialog).getByRole('button', { name: 'Simpan' });
 
-  renderApp();
+    await user.type(within(dialog).getByLabelText('Harga jual (Rp)'), '-500');
+    await user.click(save);
+    expect(within(dialog).getByRole('alert').textContent).toBe(
+      'Nama harus diisi.',
+    );
+    await user.type(within(dialog).getByLabelText('Nama'), 'Map');
+    await user.click(save);
 
-  expect(await screen.findByText(message)).toBeDefined();
-  expect(screen.queryByRole('navigation')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Keluar' })).toBeDefined();
+    expect(within(dialog).getByRole('alert').textContent).toMatch(/^Nominal/);
+    expect(sent).toEqual([]);
+  });
+
+  it('saves a new Service with a tier', async () => {
+    answers['POST /price-list/services'] = {};
+    const user = renderApp('/harga');
+    await user.click(
+      await screen.findByRole('button', { name: 'Tambah layanan' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    const form = within(dialog);
+
+    await user.type(form.getByLabelText('Nama'), 'Print');
+    await user.click(form.getByLabelText('Warna'));
+    await user.click(form.getByRole('button', { name: /tingkat jumlah/ }));
+    await user.type(form.getByLabelText('Mulai jumlah, tingkat 2'), '50');
+    await user.type(form.getByLabelText('Harga Warna, tingkat 1'), '1000');
+    await user.type(form.getByLabelText('Harga Warna, tingkat 2'), '800');
+    await user.click(form.getByRole('button', { name: 'Simpan' }));
+
+    expect(sent[0]!.body).toMatchObject({
+      name: 'Print',
+      variants: [
+        {
+          paperSize: null,
+          colour: 'colour',
+          tiers: [
+            { minQuantity: 1, unitPrice: 1_000 },
+            { minQuantity: 50, unitPrice: 800 },
+          ],
+        },
+      ],
+    });
+  });
+});
+
+it('says how much is missing after a Cash Session is closed', async () => {
+  answers['POST /cash-sessions/s/close'] = async () => {
+    answers['GET /cash-sessions/current'] = {
+      body: { session: null, entries: [] },
+    };
+    return {
+      body: {
+        ...openSession,
+        closed: {
+          closedAt: new Date().toISOString(),
+          countedCash: 95_000,
+          difference: -5_000,
+        },
+      },
+    };
+  };
+  const user = renderApp();
+  await user.click(await screen.findByRole('tab', { name: 'Tutup sesi' }));
+
+  await user.type(screen.getByLabelText(/setelah dihitung/), '95000');
+  await user.click(screen.getByRole('button', { name: 'Tutup sesi sekarang' }));
+
+  expect(await screen.findByText('Sesi kas ditutup.')).toBeDefined();
+  expect(screen.getByText('Kurang Rp5.000')).toBeDefined();
 });

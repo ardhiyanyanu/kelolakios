@@ -98,11 +98,15 @@ export default {
     ),
     error(
       'schema-layer',
-      'A schema file imports only schema files, shared and common.',
+      'A schema file imports only schema files, shared, common and db/columns.',
       layer('schema'),
       {
         path: api,
-        pathNot: [`${modules}[^/]+/[^/]+\\.schema\\.ts$`, `${api}common/`],
+        pathNot: [
+          `${modules}[^/]+/[^/]+\\.schema\\.ts$`,
+          `${api}common/`,
+          `${api}db/columns\\.ts$`,
+        ],
       },
     ),
     error(
@@ -134,8 +138,8 @@ export default {
     ),
     error(
       'only-repositories-use-db',
-      'Inside modules, only repositories import db. Services may import db/transaction.',
-      { path: modules, pathNot: ['\\.(repository|service)\\.ts$', tests] },
+      'Inside modules, only repositories import db. Services may import db/transaction, and schema files db/columns.',
+      { path: modules, pathNot: ['\\.(repository|service|schema)\\.ts$', tests] },
       { path: `${api}db/` },
     ),
 

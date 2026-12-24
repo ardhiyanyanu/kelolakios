@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { APP_NAME, type Me, type TenantUser } from '@kelolakios/shared';
+import {
+  APP_NAME,
+  type Me,
+  type ShopDetails,
+  type TenantUser,
+} from '@kelolakios/shared';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { SignedInUser } from '../../common/signed-in-user.js';
 import { TransactionRunner } from '../../db/transaction.js';
@@ -35,6 +40,22 @@ export class AuthService {
       throw new NotFoundException('Pengguna tidak ditemukan.');
     }
     return me;
+  }
+
+  async getShopDetails(tenantId: string): Promise<ShopDetails> {
+    const details = await this.repository.findShopDetails(tenantId);
+    if (!details) {
+      throw new NotFoundException('Data toko tidak ditemukan.');
+    }
+    return details;
+  }
+
+  async saveShopDetails(
+    tenantId: string,
+    details: ShopDetails,
+  ): Promise<ShopDetails> {
+    await this.repository.saveShopDetails(tenantId, details);
+    return details;
   }
 
   listUsers(tenantId: string): Promise<TenantUser[]> {

@@ -23,6 +23,7 @@ Each step is usable before the next one starts. The shop can start using the app
 
 - Only an invited Google account can sign in.
 - The Owner adds, changes and retires Services and Goods.
+- Goods and Services that are retired stay in the list, marked, and can be sold again later.
 - A Service price can depend on paper size, colour or black-and-white, one or two sides, and quantity tiers. A Service uses only the options that apply to it.
 - A quantity tier price applies to every unit in the line.
 - Goods have a selling price.
@@ -31,13 +32,20 @@ Each step is usable before the next one starts. The shop can start using the app
 ### 2. Sales, Cash Session and receipts
 
 - The Owner opens a Cash Session by entering the opening cash.
+- Only one Cash Session is open at a time. Yesterday's session must be closed before a new one opens.
+- A Sale needs an open Cash Session.
+- Cash that is added or taken for another reason is a cash-in or cash-out entry in the Cash Session. It is left out of profit and loss.
+- A day begins and ends in WIB (Asia/Jakarta).
 - A Sale has one or more lines of Services or Goods, each with a quantity.
 - Line prices come from the price list. The price cannot be typed by hand.
 - The Owner can give a Discount as a rupiah amount, with an optional reason.
 - A Sale is paid in full. The app shows the change to give back.
 - A Sale keeps the prices used at the time, so later price list changes do not alter it.
 - A wrong Sale is corrected by a Void with a reason, then entered again.
+- The refund of a Void leaves the Cash Session that is open at that moment, and counts on the day of the Void. A closed session never changes.
+- Sales are numbered with the date and a daily running number given by the server, such as `20261224-001`.
 - Typing a quantity and a name, such as `150 fotokopi`, and pressing Enter adds a line.
+- A receipt shows the shop name, address and phone number, which the Owner can edit.
 - A receipt prints on a 58 mm thermal printer through the browser print dialog, from the PC. A Sale made on a phone can be printed later from the PC.
 - The Owner closes the Cash Session by entering the counted cash. The app shows the difference from the expected amount.
 
@@ -94,18 +102,11 @@ These are not decided. Each has a proposed answer. Settle a question before buil
 
 | # | Step | Question | Proposed answer |
 |---|---|---|---|
-| 3 | 2 | Can a Sale be recorded with no open Cash Session? | No |
-| 4 | 2 | How is cash recorded when the Owner adds or takes money that is not a Sale or Expense? | A cash-in or cash-out entry in the Cash Session, left out of profit and loss |
-| 5 | 2 | What happens on a Void after the Cash Session is closed? | The closed session stays as it is. The refund and its effect on profit and loss are recorded on the day of the Void |
-| 6 | 2 | Which time zone defines a day? | WIB (Asia/Jakarta) |
 | 7 | 3 | Are Expenses, including stock purchases, always paid from the cash drawer? | No. Each Expense states whether it came from the drawer |
 | 8 | 3 | Can a Sale take stock below zero? | Yes, with a warning |
 | 9 | 4 | What if a customer cancels after paying more than the Down Payment? | Refund the amount above the Down Payment |
 | 10 | 4 | Do materials used by a Design Job reduce stock? | Yes, through a manual stock adjustment |
 | 11 | 4, 5 | How is a wrongly entered Design Job Payment or Expense corrected? | By a Void, the same as a Sale |
 | 12 | 5 | Are Expenses grouped by category in profit and loss? | Yes, with categories the Owner can edit |
-| 13 | 2 | What shop details are printed on a receipt? | Shop name, address and phone number, which the Owner can edit |
-| 14 | 2 | How are Sales numbered on receipts? | The date plus a daily running number, given by the server |
-| 15 | 2 | What if the previous day's Cash Session was not closed? | It must be closed before a new one opens |
 | 16 | 4 | Can a Design Job's price change after the Down Payment? | Yes. The payment rules use the new price |
 | 17 | 4 | Can a Design Job move back to an earlier status, for example for a revision? | Yes, any time before Completed or Cancelled |

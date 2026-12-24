@@ -47,7 +47,7 @@ modules/sales/
 | Service | business rules and transactions | its own repository and `domain`, other modules' services, `shared`, `common`, `db/transaction` |
 | Repository | the only layer that queries the database, always filtered by Tenant ID | schema files, `db`, `common` |
 | Domain | calculations with no database, HTTP or NestJS | other `domain` files, `shared` |
-| Schema | Drizzle tables | schema files, `shared`, `common` |
+| Schema | Drizzle tables | schema files, `shared`, `common`, `db/columns` |
 
 Calls go one way: controller → service → repository.
 
@@ -64,7 +64,7 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 
 | Module | Owns | May use |
 |---|---|---|
-| `auth` | users, Tenants, sign-in guard | none |
+| `auth` | users, Tenants with their shop details, sign-in guard | none |
 | `cash-session` | Cash Sessions and cash entries | none |
 | `expenses` | Expenses | `cash-session` |
 | `stock` | Goods and Material items, quantities, adjustments | `expenses` |

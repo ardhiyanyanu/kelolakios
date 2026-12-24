@@ -6,9 +6,9 @@ The V numbers give the order of work. All of them together deliver version 1 of 
 |---|---|---|---|
 | [V1 - Project scaffold](V1%20-%20Project%20scaffold.md) | Both apps run, layer rules are enforced | none | Done |
 | [V2 - Sign-in and first deploy](V2%20-%20Sign-in%20and%20first%20deploy.md) | The Owner signs in on Railway | none | Done |
-| [V3 - Price list](V3%20-%20Price%20list.md) | Services, Goods and prices | none | Not started |
-| [V4 - Cash Session](V4%20-%20Cash%20Session.md) | Open and close the cash drawer | 3, 4, 6, 15 | Not started |
-| [V5 - Sales and receipts](V5%20-%20Sales%20and%20receipts.md) | Sell, Void and print | 5, 13, 14 | Not started |
+| [V3 - Price list](V3%20-%20Price%20list.md) | Services, Goods and prices | none | In progress |
+| [V4 - Cash Session](V4%20-%20Cash%20Session.md) | Open and close the cash drawer | settled | In progress |
+| [V5 - Sales and receipts](V5%20-%20Sales%20and%20receipts.md) | Sell, Void and print | settled | In progress |
 | [V6 - Go live at the counter](V6%20-%20Go%20live%20at%20the%20counter.md) | The shop uses the app | none | Not started |
 | [V7 - Stock](V7%20-%20Stock.md) | Stock follows sales and purchases | 7, 8, 11 | Not started |
 | [V8 - Design Jobs](V8%20-%20Design%20Jobs.md) | Design work tracked and paid | 9, 10, 11, 16, 17 | Not started |
