@@ -5,7 +5,7 @@ The V numbers give the order of work. All of them together deliver version 1 of 
 | Plan | Result | Open questions to settle first | Status |
 |---|---|---|---|
 | [V1 - Project scaffold](V1%20-%20Project%20scaffold.md) | Both apps run, layer rules are enforced | none | Done |
-| [V2 - Sign-in and first deploy](V2%20-%20Sign-in%20and%20first%20deploy.md) | The Owner signs in on Railway | none | In progress |
+| [V2 - Sign-in and first deploy](V2%20-%20Sign-in%20and%20first%20deploy.md) | The Owner signs in on Railway | none | Done |
 | [V3 - Price list](V3%20-%20Price%20list.md) | Services, Goods and prices | none | Not started |
 | [V4 - Cash Session](V4%20-%20Cash%20Session.md) | Open and close the cash drawer | 3, 4, 6, 15 | Not started |
 | [V5 - Sales and receipts](V5%20-%20Sales%20and%20receipts.md) | Sell, Void and print | 5, 13, 14 | Not started |
