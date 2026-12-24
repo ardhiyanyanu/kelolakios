@@ -1,6 +1,10 @@
 name: Checks
 
-on: pull_request
+# Also on main: Railway deploys a merge only after these checks pass.
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read

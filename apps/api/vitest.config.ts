@@ -15,7 +15,12 @@ testDatabase.pathname += '_test';
 export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
-    env: { DATABASE_URL: testDatabase.href },
+    env: {
+      DATABASE_URL: testDatabase.href,
+      // Tests replace ClerkGateway, so these are never sent to Clerk.
+      CLERK_SECRET_KEY: 'sk_test_unused',
+      WEB_ORIGIN: 'http://localhost:5173',
+    },
     globalSetup: './test/create-test-database.ts',
   },
 });
