@@ -29,19 +29,36 @@ The `VITE_` values are written into the web app when it is built, so redeploy `w
 The code must be on `main` first. You need a Railway account on the Hobby plan, and the [Railway CLI](https://docs.railway.com/cli).
 
 1. Give the [Railway GitHub App](https://github.com/apps/railway-app) access to this repository.
-2. In the Railway dashboard, create an empty project named `kelolakios`.
+2. In the Railway dashboard, create an **empty** project named `kelolakios`. Do not use **Deploy from GitHub repo**: it creates one service that cannot build this repository.
 3. In the repository folder, run `railway login`, then `railway link` and choose that project.
 4. Run `railway config plan` and read the changes. Then run `railway config apply`.
-5. In the settings of `api` and of `web`, under **Networking**, generate a domain.
+5. In the settings of `api` and of `web`, under **Networking**, generate a domain with port **8080**. Both listen on that port.
 6. Set the two keys under **Variables**.
-7. Redeploy `api`, then `web`.
-8. Create the Owner:
+7. Build both again, so that they get the new addresses and keys:
+
+   ```bash
+   railway redeploy --service api --from-source
+   railway redeploy --service web --from-source
+   ```
+
+   A plain redeploy, such as the **Redeploy** button, reuses the old build.
+8. In the settings of `api` and of `web`, check that **Wait for CI** is on. If it cannot be turned on, accept Railway's pending permission request in [GitHub](https://github.com/settings/installations).
+9. Create the Owner:
 
    ```bash
    railway ssh --service api node dist/seed-owner.js owner@example.com
    ```
 
 The first deployments in step 4 fail, because the domains and keys do not exist yet. Step 7 fixes that.
+
+## Troubleshooting
+
+| Problem | Cause and fix |
+|---|---|
+| A domain answers 502, "Application failed to respond" | The domain has the wrong port. Set it to 8080. |
+| The web app calls `https://me/` | `web` was built before `api` had a domain. Build it again with `railway redeploy --service web --from-source`. |
+| The browser blocks calls to the API (CORS) | `api` started before `web` had a domain. Deploy `api` again. |
+| "Akun ini tidak memiliki akses" for the Owner | The Owner is not in the production database. Run step 9. |
 
 ## Changing the setup
 

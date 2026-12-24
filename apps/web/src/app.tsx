@@ -89,7 +89,7 @@ function EmptyScreen({ title }: { title: string }) {
   return (
     <>
       <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-2 text-muted-foreground">Halaman ini belum tersedia.</p>
+      <p className="mt-2 text-muted-foreground">Halaman ini sedang disiapkan.</p>
     </>
   );
 }
