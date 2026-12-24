@@ -58,6 +58,7 @@ The first deployments in step 4 fail, because the domains and keys do not exist 
 | A domain answers 502, "Application failed to respond" | The domain has the wrong port. Set it to 8080. |
 | The web app calls `https://me/` | `web` was built before `api` had a domain. Build it again with `railway redeploy --service web --from-source`. |
 | The browser blocks calls to the API (CORS) | `api` started before `web` had a domain. Deploy `api` again. |
+| A merge does not deploy | The service has no deployment trigger, for example because the repository was connected before the Railway GitHub App was installed. Run `railway service source connect --service api --repo <owner>/kelolakios --branch main`, the same for `web`, then `railway config apply` to turn on Wait for CI. |
 | "Akun ini tidak memiliki akses" for the Owner | The Owner is not in the production database. Run step 9. |
 
 ## Changing the setup
