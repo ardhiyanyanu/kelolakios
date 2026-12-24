@@ -10,23 +10,41 @@ A throwaway mockup of the counter layouts is on the `prototype/counter-screen` b
 - Light theme only, compact, with blue (`#2563eb`) as the one accent colour.
 - All text is in Indonesian. Money looks like `Rp48.000`, and dates use the Indonesian format.
 - Every screen works from phone width to PC width. Phone layout applies below 800 px.
+- Tabs are text on a line, with a blue underline on the chosen one, so that they do not look like buttons or inputs.
 - Buttons used at the counter are at least 44 px high.
 
 ## Navigation
 
 The menu is on the left on a PC, and behind a menu button on a phone. The first screen after sign-in is **Kasir**.
 
-Menu, in order: Kasir, Sesi Kas, Desain, Stok, Harga, Biaya, Laporan.
+Menu, in order: Kasir and Desain, then a line and the group Admin: Stok, Harga, Biaya, Laporan, Riwayat Kas (closed Cash Sessions) and Data Toko (the shop details on receipts).
+
+On a PC, a button at the top of the menu shrinks it to icons and expands it again. The small menu hides what is below the menu.
+
+Below the menu: the account and Keluar.
 
 The top of the screen shows whether a Cash Session is open and the cash expected in the drawer.
 
 ## Counter screen (Kasir)
 
+Selling starts with opening a Cash Session: while none is open, Kasir shows only the form for the opening cash.
+
+While a session is open, Kasir has four tabs, above all its columns. The order stays when the tab changes.
+
+| Tab | Does |
+|---|---|
+| Kasir | sells |
+| Daftar Transaksi | lists the Sales of a day, with Struk (print again) and Batalkan (Void) |
+| Kas masuk/keluar | records a cash-in or cash-out, and lists those of the session |
+| Tutup sesi | closes the session with the counted cash, and warns about an unpaid order |
+
 PC: three columns.
 
 ```
-┌────────┬──────────────────────────┬──────────────────┐
-│ Menu   │ Search and quick typing  │ Pesanan (order)  │
+┌────────┬─────────────────────────────────────────────┐
+│ Menu   │ Tabs                                        │
+│        ├──────────────────────────┬──────────────────┤
+│        │ Search and quick typing  │ Pesanan (order)  │
 │        │ Item tiles               │ lines            │
 │        │ Options of the picked    │ Diskon, TOTAL    │
 │        │ item, quantity, Tambah   │ Tunai, Kembali   │
@@ -34,13 +52,17 @@ PC: three columns.
 └────────┴──────────────────────────┴──────────────────┘
 ```
 
+Dragging the divider between the items and the order changes their widths. The arrow keys move it too, and a double click restores the first size.
+
+The device remembers the size of the menu and of the order.
+
 Phone: one column with search, tiles (three across) and options. A bar fixed at the bottom shows the line count and total, and opens the order over the screen.
 
 ### Adding lines
 
 - **Touch or mouse:** pick a tile, choose its options, enter the quantity, press Tambah.
 - **Quick typing:** `150 fotokopi` then Enter adds 150 of the first match with its default options. Without a number the quantity is 1. Typing also filters the tiles.
-- **Changing a line:** the order offers plus, minus and remove. Pressing a line opens its options and quantity.
+- **Changing a line:** each line is one row with minus, plus and the price. At quantity 1, minus becomes a bin that removes the line. Pressing the name opens the options and quantity, where the line can also be removed.
 - Adding the same item with the same options increases the existing line, and the tier price follows the new quantity.
 
 ### Keyboard
@@ -61,6 +83,13 @@ The whole Sale can be done with the keyboard.
 - **Bayar & Cetak** is disabled until there is a line and enough cash.
 - After payment, a receipt preview offers Cetak and Transaksi baru.
 - Printing works from the PC. Version 1 does not print from a phone.
+- While no session is open, a link on the start screen opens Daftar Transaksi as its own page.
+
+## Price list (Harga)
+
+- Two tabs: Layanan and Barang.
+- The prices of a Service are a table: a row for each combination of options, a column for each quantity tier. An empty row is not for sale.
+- **Cek harga** shows the price for a Service, options and quantity without making a Sale.
 
 ## Other screens
 
@@ -86,3 +115,5 @@ Use these for [Glossary](../GLOSSARY.md) terms.
 | Expense | Pengeluaran (menu: Biaya) |
 | Down Payment | Uang Muka (DP) |
 | Void | Batalkan |
+| Cash-in, cash-out | Kas masuk, Kas keluar |
+| Retired | Tidak dijual |

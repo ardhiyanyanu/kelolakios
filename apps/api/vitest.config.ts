@@ -21,6 +21,8 @@ export default defineConfig({
       CLERK_SECRET_KEY: 'sk_test_unused',
       WEB_ORIGIN: 'http://localhost:5173',
     },
+    // The end-to-end tests share one database.
+    fileParallelism: false,
     globalSetup: './test/create-test-database.ts',
   },
 });

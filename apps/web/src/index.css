@@ -8,8 +8,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    /* The phone layout applies below 800 px (docs/design.md). */
-    --breakpoint-md: 800px;
+    /* The phone layout applies below 800 px (docs/design.md). In rem, because
+       Tailwind only orders breakpoints correctly when they share a unit. */
+    --breakpoint-md: 50rem;
 }
 
 @theme inline {
@@ -100,5 +101,26 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Receipts: see features/sales/components/print-area.tsx. */
+.print-area {
+  position: absolute;
+  top: 0;
+  left: -100vw;
+  box-sizing: border-box;
+  width: 58mm;
+  /* The printer cannot reach the edges of the paper. */
+  padding: 0 5mm;
+  visibility: hidden;
+}
+@media print {
+  body > :not(.print-area) {
+    display: none !important;
+  }
+  .print-area {
+    position: static;
+    visibility: visible;
   }
 }

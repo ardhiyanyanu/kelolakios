@@ -49,6 +49,10 @@ A rupiah amount the Owner takes off a Sale, separate from quantity tiers in the 
 One day's use of the cash drawer, from opening cash to the closing count.
 _Avoid_: Shift
 
+**Cash Entry**:
+One change to the cash in a Cash Session: a Sale, a Void, or cash put in or taken out for another reason.
+_Avoid_: Mutation
+
 **Expense**:
 Cash the shop pays out, including purchases of paper and Goods, counted on the day it is paid.
 _Avoid_: Cost

@@ -36,7 +36,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.execute(sql`truncate ${users}, ${tenants}`);
+  await db.execute(sql`truncate ${users}, ${tenants} cascade`);
   verifiedEmails.clear();
 });
 
