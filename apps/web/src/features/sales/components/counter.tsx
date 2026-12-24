@@ -10,10 +10,11 @@ import { ColumnDivider } from '@/components/column-divider';
 import { TabBar } from '@/components/tab-bar';
 import { Button } from '@/components/ui/button';
 import { CashEntries, CloseSession } from '@/features/cash-session';
+import { useStock } from '@/features/stock';
 import { formatRupiah } from '@/lib/format';
 import { useStoredState } from '@/lib/use-stored-state';
 import { cn } from '@/lib/utils';
-import { sellableItems } from '../hooks/order';
+import { sellableItems, shortages } from '../hooks/order';
 import { useOrder } from '../hooks/use-order';
 import { ItemChooser } from './item-chooser';
 import { OrderPanel } from './order-panel';
@@ -51,6 +52,8 @@ export function Counter({ priceList, session, entries, onClosed }: Props) {
   const isSelling = tab === 'sell';
   const items = sellableItems(priceList);
   const order = useOrder(items);
+  // Selling goes on when the stock cannot be loaded.
+  const stock = useStock().data ?? [];
   const [orderIsOpen, setOrderIsOpen] = useState(false);
   const [orderWidth, setOrderWidth] = useStoredState(
     'counter-order-width',
@@ -155,7 +158,11 @@ export function Counter({ priceList, session, entries, onClosed }: Props) {
                   Tutup
                 </Button>
               </div>
-              <OrderPanel order={order} />
+              <OrderPanel
+                order={order}
+                // The stock of a saved Sale is already taken off.
+                short={order.saved ? [] : shortages(order.lines, stock)}
+              />
             </section>
           </>
         )}

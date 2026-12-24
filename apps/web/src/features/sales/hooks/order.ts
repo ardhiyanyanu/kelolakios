@@ -7,6 +7,7 @@ import {
   type SaleLineInput,
   type Service,
   type ServiceVariant,
+  type StockItem,
 } from '@kelolakios/shared';
 
 /** Something that can be sold at the counter. */
@@ -130,6 +131,28 @@ export function priceLine(item: Item, line: OrderLine): PricedLine['sold'] {
       variant,
       price: calculatePrice(variant.tiers, line.quantity),
     }
+  );
+}
+
+/** What the order takes from the stock, by item. */
+function stockNeeded(lines: PricedLine[]): Map<string, number> {
+  const needed = new Map<string, number>();
+  const take = (id: string, quantity: number) =>
+    needed.set(id, (needed.get(id) ?? 0) + quantity);
+  for (const { line, sold } of lines) {
+    if (sold?.item.kind === 'goods') take(sold.item.id, line.quantity);
+    for (const { materialId, quantity } of sold?.variant?.materials ?? []) {
+      take(materialId, quantity * line.quantity);
+    }
+  }
+  return needed;
+}
+
+/** Items of which the order takes more than there is. */
+export function shortages(lines: PricedLine[], stock: StockItem[]) {
+  const needed = stockNeeded(lines);
+  return stock.filter(
+    (item) => item.started && (needed.get(item.id) ?? -Infinity) > item.quantity,
   );
 }
 

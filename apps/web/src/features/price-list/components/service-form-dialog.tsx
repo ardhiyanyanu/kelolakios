@@ -18,6 +18,7 @@ import {
   toServiceForm,
 } from '../hooks/service-form';
 import { useSaveService } from '../hooks/use-price-list';
+import { MaterialTable } from './material-table';
 import { describeOptions } from './option-labels';
 
 /** Without `service`, adds a new one. */
@@ -97,6 +98,7 @@ export function ServiceFormDialog({
         )}
 
         <PriceTable form={form} onChange={change} />
+        <MaterialTable form={form} onChange={change} />
 
         <ErrorText error={invalid ?? save.error} />
         <Button type="submit" className="h-11" disabled={save.isPending}>

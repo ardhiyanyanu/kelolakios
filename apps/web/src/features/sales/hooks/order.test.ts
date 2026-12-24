@@ -8,6 +8,7 @@ import {
   priceLines,
   search,
   sellableItems,
+  shortages,
 } from './order';
 
 const variant = (id: string, paperSize: string, unitPrice: number) => ({
@@ -15,6 +16,7 @@ const variant = (id: string, paperSize: string, unitPrice: number) => ({
   paperSize,
   colour: null,
   sides: null,
+  materials: [{ materialId: `${paperSize} paper`, quantity: 2 }],
   tiers: [
     { minQuantity: 1, unitPrice },
     { minQuantity: 100, unitPrice: unitPrice - 50 },
@@ -87,4 +89,25 @@ it('keeps a line that is no longer for sale, without a price', () => {
   ]);
 
   expect(line!.sold).toBeUndefined();
+});
+
+it('adds up what the lines take before it compares with the stock', () => {
+  const paper = (id: string, quantity: number, started = true) => ({
+    id: `${id} paper`,
+    kind: 'material' as const,
+    name: id,
+    unit: 'lembar',
+    retired: false,
+    quantity,
+    started,
+    lowStockLevel: null,
+  });
+  // Two sheets for each copy.
+  const order = priceLines(items, [copies('a4', 60), copies('f4', 1)]);
+  const short = (...stock: ReturnType<typeof paper>[]) =>
+    shortages(order, stock).map((item) => item.name);
+
+  expect(short(paper('A4', 120), paper('F4', 1))).toEqual(['F4']);
+  // Not counted yet, or not used by this order.
+  expect(short(paper('A4', 0, false), paper('A3', -1))).toEqual([]);
 });

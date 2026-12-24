@@ -21,10 +21,29 @@ const priceTierSchema = z.object({
 });
 export type PriceTier = z.infer<typeof priceTierSchema>;
 
+/** Material that one unit of a Service uses up, such as one A4 sheet. */
+const materialUseSchema = z.object({
+  materialId: idSchema,
+  quantity: z
+    .number()
+    .int('Jumlah bahan harus bilangan bulat.')
+    .min(1, 'Jumlah bahan minimal 1.')
+    .max(100, 'Jumlah bahan terlalu besar.'),
+});
+export type MaterialUse = z.infer<typeof materialUseSchema>;
+
 /** One combination of options that is for sale, with its prices. */
 export const serviceVariantSchema = z.object({
   id: idSchema,
   ...serviceOptionsSchema.shape,
+  materials: z
+    .array(materialUseSchema)
+    .max(10)
+    .refine(
+      (uses) => new Set(uses.map((u) => u.materialId)).size === uses.length,
+      { message: 'Ada bahan yang sama pada satu harga.' },
+    )
+    .default([]),
   tiers: z
     .array(priceTierSchema)
     .min(1, 'Harga harus diisi.')

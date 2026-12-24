@@ -1,18 +1,15 @@
 import type { Sale, ShopDetails } from '@kelolakios/shared';
-import type { ReactNode } from 'react';
+import {
+  ReceiptPaper,
+  ReceiptRow as Row,
+  ReceiptRule as Rule,
+} from '@/components/receipt-paper';
 import { describeOptions } from '@/features/price-list';
 import { formatDateTime, formatNumber, formatRupiah } from '@/lib/format';
 
-/** As wide as a 58 mm printer can print, which is 48 mm. */
 export function Receipt({ sale, shop }: { sale: Sale; shop: ShopDetails }) {
   return (
-    <div className="w-[48mm] bg-white text-[11px] leading-tight break-words text-black">
-      <div className="text-center">
-        <p className="text-sm font-bold">{shop.name}</p>
-        <p>{shop.address}</p>
-        <p>{shop.phone}</p>
-      </div>
-      <Rule />
+    <ReceiptPaper shop={shop}>
       <p>No. {sale.number}</p>
       <p>{formatDateTime(sale.createdAt)}</p>
       {sale.void && <p className="font-bold">DIBATALKAN</p>}
@@ -40,19 +37,6 @@ export function Receipt({ sale, shop }: { sale: Sale; shop: ShopDetails }) {
       </div>
       <Row label="Tunai">{formatRupiah(sale.cashReceived)}</Row>
       <Row label="Kembali">{formatRupiah(sale.change)}</Row>
-      <Rule />
-      <p className="text-center">Terima kasih</p>
-    </div>
+    </ReceiptPaper>
   );
 }
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <p className="flex justify-between gap-2">
-      <span>{label}</span>
-      <span>{children}</span>
-    </p>
-  );
-}
-
-const Rule = () => <hr className="my-1 border-t border-dashed border-black" />;

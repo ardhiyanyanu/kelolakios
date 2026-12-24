@@ -104,7 +104,7 @@
   }
 }
 
-/* Receipts: see features/sales/components/print-area.tsx. */
+/* Receipts: see components/print-area.tsx. */
 .print-area {
   position: absolute;
   top: 0;

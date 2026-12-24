@@ -41,3 +41,13 @@ const dateTimeFormat = new Intl.DateTimeFormat('id-ID', {
 /** Such as 24/12/2026, 14.05. */
 export const formatDateTime = (time: string) =>
   dateTimeFormat.format(new Date(time));
+
+const dateFormat = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'UTC',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+/** 2026-12-24 → 24/12/2026, for tables. */
+export const formatDate = (day: string) => dateFormat.format(new Date(day));

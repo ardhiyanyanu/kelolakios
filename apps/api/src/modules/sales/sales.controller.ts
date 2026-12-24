@@ -3,8 +3,8 @@ import {
   createSaleSchema,
   daySchema,
   idSchema,
-  type VoidSale,
-  voidSaleSchema,
+  type VoidInput,
+  voidSchema,
 } from '@kelolakios/shared';
 import {
   Body,
@@ -43,7 +43,7 @@ export class SalesController {
   void(
     @TenantId() tenantId: string,
     @Param('id', { schema: idSchema }) id: string,
-    @Body({ schema: voidSaleSchema }) body: VoidSale,
+    @Body({ schema: voidSchema }) body: VoidInput,
   ) {
     return this.service.void(tenantId, id, body);
   }

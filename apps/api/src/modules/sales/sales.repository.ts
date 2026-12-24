@@ -1,6 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, inArray, max, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  lte,
+  max,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
+import { dayIn, sumOf } from '../../db/columns.js';
 import type { Database } from '../../db/database.js';
 import type { Transaction } from '../../db/transaction.js';
 import { saleLines, sales, saleVoids } from './sales.schema.js';
@@ -31,6 +44,40 @@ export class SalesRepository {
       tenantId,
       and(eq(sales.tenantId, tenantId), eq(sales.day, day)),
     );
+  }
+
+  totalsByDay(tenantId: string, range: { from: string; to: string }) {
+    return this.db
+      .select({ day: sales.day, count: count(), amount: sumOf(sales.total) })
+      .from(sales)
+      .where(
+        and(
+          eq(sales.tenantId, tenantId),
+          gte(sales.day, range.from),
+          lte(sales.day, range.to),
+        ),
+      )
+      .groupBy(sales.day);
+  }
+
+  voidsByDay(
+    tenantId: string,
+    range: { from: string; to: string },
+    timeZone: string,
+  ) {
+    const day = dayIn(saleVoids.createdAt, timeZone);
+    return this.db
+      .select({ day, amount: sumOf(sales.total) })
+      .from(saleVoids)
+      .innerJoin(sales, eq(sales.id, saleVoids.saleId))
+      .where(
+        and(
+          eq(saleVoids.tenantId, tenantId),
+          gte(day, range.from),
+          lte(day, range.to),
+        ),
+      )
+      .groupBy(sql`1`);
   }
 
   /** Call only while the open Cash Session is locked, so no number repeats. */

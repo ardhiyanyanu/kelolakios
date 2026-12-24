@@ -3,12 +3,14 @@ import {
   calculatePrice,
   calculateSaleTotals,
   type CreateSale,
+  type DayRange,
   type PriceList,
   type Sale,
   type SaleLine,
   type SaleLineInput,
+  SHOP_TIME_ZONE,
   shopToday,
-  type VoidSale,
+  type VoidInput,
 } from '@kelolakios/shared';
 import {
   BadRequestException,
@@ -19,6 +21,7 @@ import {
 import { TransactionRunner } from '../../db/transaction.js';
 import { CashSessionService } from '../cash-session/cash-session.service.js';
 import { PriceListService } from '../price-list/price-list.service.js';
+import { StockService } from '../stock/stock.service.js';
 import { SalesRepository } from './sales.repository.js';
 
 type StoredSale = Awaited<ReturnType<SalesRepository['listByDay']>>[number];
@@ -28,6 +31,7 @@ export class SalesService {
   constructor(
     private readonly repository: SalesRepository,
     private readonly priceList: PriceListService,
+    private readonly stock: StockService,
     private readonly cashSession: CashSessionService,
     private readonly transactions: TransactionRunner,
   ) {}
@@ -35,6 +39,16 @@ export class SalesService {
   async listByDay(tenantId: string, day: string): Promise<Sale[]> {
     const stored = await this.repository.listByDay(tenantId, day);
     return stored.map(toSale);
+  }
+
+  /** Sales by day, with those that were voided later. */
+  totalsByDay(tenantId: string, range: DayRange) {
+    return this.repository.totalsByDay(tenantId, range);
+  }
+
+  /** What was given back, by the day of the Void. */
+  voidsByDay(tenantId: string, range: DayRange) {
+    return this.repository.voidsByDay(tenantId, range, SHOP_TIME_ZONE);
   }
 
   create(tenantId: string, input: CreateSale): Promise<Sale> {
@@ -97,6 +111,12 @@ export class SalesService {
         amount: total,
         note: '',
       });
+      await this.stock.takeForSale(
+        tx,
+        tenantId,
+        input.id,
+        stockUsed(priceList, input.lines),
+      );
       return toSale((await this.repository.findById(tx, tenantId, input.id))!);
     });
   }
@@ -105,7 +125,7 @@ export class SalesService {
    * The refund leaves the drawer of the session that is open now, also when
    * the Sale belongs to a closed one. A closed session never changes.
    */
-  void(tenantId: string, saleId: string, input: VoidSale): Promise<Sale> {
+  void(tenantId: string, saleId: string, input: VoidInput): Promise<Sale> {
     return this.transactions.run(async (tx) => {
       // A repeated request is answered even when no session is open any more.
       const before = await this.repository.findById(tx, tenantId, saleId);
@@ -137,9 +157,34 @@ export class SalesService {
         amount: -sale.total,
         note: input.reason,
       });
+      await this.stock.returnFromSale(tx, tenantId, saleId, input.reason);
       return toSale((await this.repository.findById(tx, tenantId, saleId))!);
     });
   }
+}
+
+/** Goods that were sold, and Material that the Services used, by item. */
+function stockUsed(
+  priceList: PriceList,
+  lines: SaleLineInput[],
+): Map<string, number> {
+  const used = new Map<string, number>();
+  const add = (id: string, quantity: number) =>
+    used.set(id, (used.get(id) ?? 0) + quantity);
+
+  for (const line of lines) {
+    if (line.kind === 'goods') {
+      add(line.goodsId, line.quantity);
+      continue;
+    }
+    const variant = priceList.services
+      .find((service) => service.id === line.serviceId)
+      ?.variants.find(({ id }) => id === line.variantId);
+    for (const { materialId, quantity } of variant?.materials ?? []) {
+      add(materialId, quantity * line.quantity);
+    }
+  }
+  return used;
 }
 
 /** Takes the price from the price list. The request only says what is sold. */

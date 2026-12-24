@@ -1,0 +1,3598 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bc2841b0-fa71-402a-933e-dd30cea90806",
+  "prevIds": [
+    "ab0d40a7-183c-484d-a921-4a6739f853cc"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payment_voids"
+      ],
+      "writes": [
+        "s|tbl|public.design_job_payment_voids",
+        "n|tbl|public.design_job_payment_voids",
+        "e|tbl|public.design_job_payment_voids",
+        "n|rel|public.design_job_payment_voids",
+        "n|type|public.design_job_payment_voids",
+        "n|rel|public.design_job_payment_voids_pkey",
+        "n|rel|public.design_job_payment_voids_payment_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payments"
+      ],
+      "writes": [
+        "s|tbl|public.design_job_payments",
+        "n|tbl|public.design_job_payments",
+        "e|tbl|public.design_job_payments",
+        "n|rel|public.design_job_payments",
+        "n|type|public.design_job_payments",
+        "n|rel|public.design_job_payments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_refunds"
+      ],
+      "writes": [
+        "s|tbl|public.design_job_refunds",
+        "n|tbl|public.design_job_refunds",
+        "e|tbl|public.design_job_refunds",
+        "n|rel|public.design_job_refunds",
+        "n|type|public.design_job_refunds",
+        "n|rel|public.design_job_refunds_pkey",
+        "n|rel|public.design_job_refunds_job_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_settings"
+      ],
+      "writes": [
+        "s|tbl|public.design_job_settings",
+        "n|tbl|public.design_job_settings",
+        "e|tbl|public.design_job_settings",
+        "n|rel|public.design_job_settings",
+        "n|type|public.design_job_settings",
+        "n|rel|public.design_job_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_jobs"
+      ],
+      "writes": [
+        "s|tbl|public.design_jobs",
+        "n|tbl|public.design_jobs",
+        "e|tbl|public.design_jobs",
+        "n|rel|public.design_jobs",
+        "n|type|public.design_jobs",
+        "n|rel|public.design_jobs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_categories"
+      ],
+      "writes": [
+        "s|tbl|public.expense_categories",
+        "n|tbl|public.expense_categories",
+        "e|tbl|public.expense_categories",
+        "n|rel|public.expense_categories",
+        "n|type|public.expense_categories",
+        "n|rel|public.expense_categories_pkey",
+        "n|rel|public.expense_categories_name_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_voids"
+      ],
+      "writes": [
+        "s|tbl|public.expense_voids",
+        "n|tbl|public.expense_voids",
+        "e|tbl|public.expense_voids",
+        "n|rel|public.expense_voids",
+        "n|type|public.expense_voids",
+        "n|rel|public.expense_voids_pkey",
+        "n|rel|public.expense_voids_expense_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|tbl|public.expenses",
+        "n|tbl|public.expenses",
+        "e|tbl|public.expenses",
+        "n|rel|public.expenses",
+        "n|type|public.expenses",
+        "n|rel|public.expenses_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_variant_materials"
+      ],
+      "writes": [
+        "s|tbl|public.service_variant_materials",
+        "n|tbl|public.service_variant_materials",
+        "e|tbl|public.service_variant_materials",
+        "n|rel|public.service_variant_materials",
+        "n|type|public.service_variant_materials",
+        "n|rel|public.service_variant_materials_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "materials"
+      ],
+      "writes": [
+        "s|tbl|public.materials",
+        "n|tbl|public.materials",
+        "e|tbl|public.materials",
+        "n|rel|public.materials",
+        "n|type|public.materials",
+        "n|rel|public.materials_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|tbl|public.stock_movements",
+        "n|tbl|public.stock_movements",
+        "e|tbl|public.stock_movements",
+        "n|rel|public.stock_movements",
+        "n|type|public.stock_movements",
+        "n|rel|public.stock_movements_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "goods",
+        "quantity"
+      ],
+      "writes": [
+        "s|col|public.goods.quantity",
+        "n|col|public.goods.quantity",
+        "e|col|public.goods.quantity"
+      ],
+      "reads": [
+        "n|tbl|public.goods",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "goods",
+        "started"
+      ],
+      "writes": [
+        "s|col|public.goods.started",
+        "n|col|public.goods.started",
+        "e|col|public.goods.started"
+      ],
+      "reads": [
+        "n|tbl|public.goods",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "goods",
+        "low_stock_level"
+      ],
+      "writes": [
+        "s|col|public.goods.low_stock_level",
+        "n|col|public.goods.low_stock_level",
+        "e|col|public.goods.low_stock_level"
+      ],
+      "reads": [
+        "n|tbl|public.goods",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_job_payment_voids",
+        "design_job_payment_voids_tenant_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_job_payment_voids_tenant_day_idx",
+        "n|idx|public.design_job_payment_voids_tenant_day_idx",
+        "e|idx|public.design_job_payment_voids_tenant_day_idx",
+        "n|rel|public.design_job_payment_voids_tenant_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payment_voids",
+        "n|sch|public",
+        "n|col|public.design_job_payment_voids.tenant_id",
+        "n|col|public.design_job_payment_voids.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_job_payments",
+        "design_job_payments_job_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_job_payments_job_id_idx",
+        "n|idx|public.design_job_payments_job_id_idx",
+        "e|idx|public.design_job_payments_job_id_idx",
+        "n|rel|public.design_job_payments_job_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|col|public.design_job_payments.job_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_job_payments",
+        "design_job_payments_tenant_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_job_payments_tenant_day_idx",
+        "n|idx|public.design_job_payments_tenant_day_idx",
+        "e|idx|public.design_job_payments_tenant_day_idx",
+        "n|rel|public.design_job_payments_tenant_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|col|public.design_job_payments.tenant_id",
+        "n|col|public.design_job_payments.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_job_refunds",
+        "design_job_refunds_tenant_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_job_refunds_tenant_day_idx",
+        "n|idx|public.design_job_refunds_tenant_day_idx",
+        "e|idx|public.design_job_refunds_tenant_day_idx",
+        "n|rel|public.design_job_refunds_tenant_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_refunds",
+        "n|sch|public",
+        "n|col|public.design_job_refunds.tenant_id",
+        "n|col|public.design_job_refunds.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_jobs",
+        "design_jobs_tenant_finished_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_jobs_tenant_finished_idx",
+        "n|idx|public.design_jobs_tenant_finished_idx",
+        "e|idx|public.design_jobs_tenant_finished_idx",
+        "n|rel|public.design_jobs_tenant_finished_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_jobs",
+        "n|sch|public",
+        "n|col|public.design_jobs.tenant_id",
+        "n|col|public.design_jobs.finished_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "expense_categories",
+        "expense_categories_one_for_purchases_idx"
+      ],
+      "writes": [
+        "s|idx|public.expense_categories_one_for_purchases_idx",
+        "n|idx|public.expense_categories_one_for_purchases_idx",
+        "e|idx|public.expense_categories_one_for_purchases_idx",
+        "n|rel|public.expense_categories_one_for_purchases_idx"
+      ],
+      "reads": [
+        "n|tbl|public.expense_categories",
+        "n|sch|public",
+        "n|col|public.expense_categories.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "expense_voids",
+        "expense_voids_tenant_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.expense_voids_tenant_day_idx",
+        "n|idx|public.expense_voids_tenant_day_idx",
+        "e|idx|public.expense_voids_tenant_day_idx",
+        "n|rel|public.expense_voids_tenant_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.expense_voids",
+        "n|sch|public",
+        "n|col|public.expense_voids.tenant_id",
+        "n|col|public.expense_voids.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "expenses",
+        "expenses_tenant_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.expenses_tenant_day_idx",
+        "n|idx|public.expenses_tenant_day_idx",
+        "e|idx|public.expenses_tenant_day_idx",
+        "n|rel|public.expenses_tenant_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|col|public.expenses.tenant_id",
+        "n|col|public.expenses.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "materials",
+        "materials_tenant_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.materials_tenant_id_idx",
+        "n|idx|public.materials_tenant_id_idx",
+        "e|idx|public.materials_tenant_id_idx",
+        "n|rel|public.materials_tenant_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|col|public.materials.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_goods_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_goods_idx",
+        "n|idx|public.stock_movements_goods_idx",
+        "e|idx|public.stock_movements_goods_idx",
+        "n|rel|public.stock_movements_goods_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.goods_id",
+        "n|col|public.stock_movements.seq"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_material_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_material_idx",
+        "n|idx|public.stock_movements_material_idx",
+        "e|idx|public.stock_movements_material_idx",
+        "n|rel|public.stock_movements_material_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.material_id",
+        "n|col|public.stock_movements.seq"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_source_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_source_idx",
+        "n|idx|public.stock_movements_source_idx",
+        "e|idx|public.stock_movements_source_idx",
+        "n|rel|public.stock_movements_source_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.source_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payment_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payment_voids.design_job_payment_voids_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_job_payment_voids.design_job_payment_voids_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_job_payment_voids.design_job_payment_voids_tenant_id_tenants_id_fkey",
+        "n|con|public.design_job_payment_voids.design_job_payment_voids_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payment_voids",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_job_payment_voids.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payment_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payment_voids.design_job_payment_voids_payment_id_design_job_payments_id_fkey",
+        "n|fk|public.design_job_payment_voids.design_job_payment_voids_payment_id_design_job_payments_id_fkey",
+        "e|fk|public.design_job_payment_voids.design_job_payment_voids_payment_id_design_job_payments_id_fkey",
+        "n|con|public.design_job_payment_voids.design_job_payment_voids_payment_id_design_job_payments_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payment_voids",
+        "n|sch|public",
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|col|public.design_job_payment_voids.payment_id",
+        "n|col|public.design_job_payments.id",
+        "e|uniqueness|public.design_job_payments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payment_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payment_voids.design_job_payment_voids_cash_session_id_cash_sessions_id_fkey",
+        "n|fk|public.design_job_payment_voids.design_job_payment_voids_cash_session_id_cash_sessions_id_fkey",
+        "e|fk|public.design_job_payment_voids.design_job_payment_voids_cash_session_id_cash_sessions_id_fkey",
+        "n|con|public.design_job_payment_voids.design_job_payment_voids_cash_session_id_cash_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payment_voids",
+        "n|sch|public",
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|col|public.design_job_payment_voids.cash_session_id",
+        "n|col|public.cash_sessions.id",
+        "e|uniqueness|public.cash_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payments"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payments.design_job_payments_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_job_payments.design_job_payments_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_job_payments.design_job_payments_tenant_id_tenants_id_fkey",
+        "n|con|public.design_job_payments.design_job_payments_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_job_payments.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payments"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payments.design_job_payments_job_id_design_jobs_id_fkey",
+        "n|fk|public.design_job_payments.design_job_payments_job_id_design_jobs_id_fkey",
+        "e|fk|public.design_job_payments.design_job_payments_job_id_design_jobs_id_fkey",
+        "n|con|public.design_job_payments.design_job_payments_job_id_design_jobs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|tbl|public.design_jobs",
+        "n|sch|public",
+        "n|col|public.design_job_payments.job_id",
+        "n|col|public.design_jobs.id",
+        "e|uniqueness|public.design_jobs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payments"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payments.design_job_payments_cash_session_id_cash_sessions_id_fkey",
+        "n|fk|public.design_job_payments.design_job_payments_cash_session_id_cash_sessions_id_fkey",
+        "e|fk|public.design_job_payments.design_job_payments_cash_session_id_cash_sessions_id_fkey",
+        "n|con|public.design_job_payments.design_job_payments_cash_session_id_cash_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|col|public.design_job_payments.cash_session_id",
+        "n|col|public.cash_sessions.id",
+        "e|uniqueness|public.cash_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_refunds"
+      ],
+      "writes": [
+        "s|fk|public.design_job_refunds.design_job_refunds_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_job_refunds.design_job_refunds_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_job_refunds.design_job_refunds_tenant_id_tenants_id_fkey",
+        "n|con|public.design_job_refunds.design_job_refunds_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_refunds",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_job_refunds.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_refunds"
+      ],
+      "writes": [
+        "s|fk|public.design_job_refunds.design_job_refunds_job_id_design_jobs_id_fkey",
+        "n|fk|public.design_job_refunds.design_job_refunds_job_id_design_jobs_id_fkey",
+        "e|fk|public.design_job_refunds.design_job_refunds_job_id_design_jobs_id_fkey",
+        "n|con|public.design_job_refunds.design_job_refunds_job_id_design_jobs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_refunds",
+        "n|sch|public",
+        "n|tbl|public.design_jobs",
+        "n|sch|public",
+        "n|col|public.design_job_refunds.job_id",
+        "n|col|public.design_jobs.id",
+        "e|uniqueness|public.design_jobs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_refunds"
+      ],
+      "writes": [
+        "s|fk|public.design_job_refunds.design_job_refunds_cash_session_id_cash_sessions_id_fkey",
+        "n|fk|public.design_job_refunds.design_job_refunds_cash_session_id_cash_sessions_id_fkey",
+        "e|fk|public.design_job_refunds.design_job_refunds_cash_session_id_cash_sessions_id_fkey",
+        "n|con|public.design_job_refunds.design_job_refunds_cash_session_id_cash_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_refunds",
+        "n|sch|public",
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|col|public.design_job_refunds.cash_session_id",
+        "n|col|public.cash_sessions.id",
+        "e|uniqueness|public.cash_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_settings"
+      ],
+      "writes": [
+        "s|fk|public.design_job_settings.design_job_settings_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_job_settings.design_job_settings_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_job_settings.design_job_settings_tenant_id_tenants_id_fkey",
+        "n|con|public.design_job_settings.design_job_settings_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_settings",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_job_settings.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_jobs"
+      ],
+      "writes": [
+        "s|fk|public.design_jobs.design_jobs_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_jobs.design_jobs_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_jobs.design_jobs_tenant_id_tenants_id_fkey",
+        "n|con|public.design_jobs.design_jobs_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_jobs",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_jobs.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_categories"
+      ],
+      "writes": [
+        "s|fk|public.expense_categories.expense_categories_tenant_id_tenants_id_fkey",
+        "n|fk|public.expense_categories.expense_categories_tenant_id_tenants_id_fkey",
+        "e|fk|public.expense_categories.expense_categories_tenant_id_tenants_id_fkey",
+        "n|con|public.expense_categories.expense_categories_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expense_categories",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.expense_categories.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_voids"
+      ],
+      "writes": [
+        "s|fk|public.expense_voids.expense_voids_tenant_id_tenants_id_fkey",
+        "n|fk|public.expense_voids.expense_voids_tenant_id_tenants_id_fkey",
+        "e|fk|public.expense_voids.expense_voids_tenant_id_tenants_id_fkey",
+        "n|con|public.expense_voids.expense_voids_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expense_voids",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.expense_voids.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_voids"
+      ],
+      "writes": [
+        "s|fk|public.expense_voids.expense_voids_expense_id_expenses_id_fkey",
+        "n|fk|public.expense_voids.expense_voids_expense_id_expenses_id_fkey",
+        "e|fk|public.expense_voids.expense_voids_expense_id_expenses_id_fkey",
+        "n|con|public.expense_voids.expense_voids_expense_id_expenses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expense_voids",
+        "n|sch|public",
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|col|public.expense_voids.expense_id",
+        "n|col|public.expenses.id",
+        "e|uniqueness|public.expenses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_voids"
+      ],
+      "writes": [
+        "s|fk|public.expense_voids.expense_voids_cash_session_id_cash_sessions_id_fkey",
+        "n|fk|public.expense_voids.expense_voids_cash_session_id_cash_sessions_id_fkey",
+        "e|fk|public.expense_voids.expense_voids_cash_session_id_cash_sessions_id_fkey",
+        "n|con|public.expense_voids.expense_voids_cash_session_id_cash_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expense_voids",
+        "n|sch|public",
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|col|public.expense_voids.cash_session_id",
+        "n|col|public.cash_sessions.id",
+        "e|uniqueness|public.cash_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_tenant_id_tenants_id_fkey",
+        "n|fk|public.expenses.expenses_tenant_id_tenants_id_fkey",
+        "e|fk|public.expenses.expenses_tenant_id_tenants_id_fkey",
+        "n|con|public.expenses.expenses_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.expenses.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_category_id_expense_categories_id_fkey",
+        "n|fk|public.expenses.expenses_category_id_expense_categories_id_fkey",
+        "e|fk|public.expenses.expenses_category_id_expense_categories_id_fkey",
+        "n|con|public.expenses.expenses_category_id_expense_categories_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.expense_categories",
+        "n|sch|public",
+        "n|col|public.expenses.category_id",
+        "n|col|public.expense_categories.id",
+        "e|uniqueness|public.expense_categories.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_cash_session_id_cash_sessions_id_fkey",
+        "n|fk|public.expenses.expenses_cash_session_id_cash_sessions_id_fkey",
+        "e|fk|public.expenses.expenses_cash_session_id_cash_sessions_id_fkey",
+        "n|con|public.expenses.expenses_cash_session_id_cash_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|col|public.expenses.cash_session_id",
+        "n|col|public.cash_sessions.id",
+        "e|uniqueness|public.cash_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_variant_materials"
+      ],
+      "writes": [
+        "s|fk|public.service_variant_materials.service_variant_materials_variant_id_service_variants_id_fkey",
+        "n|fk|public.service_variant_materials.service_variant_materials_variant_id_service_variants_id_fkey",
+        "e|fk|public.service_variant_materials.service_variant_materials_variant_id_service_variants_id_fkey",
+        "n|con|public.service_variant_materials.service_variant_materials_variant_id_service_variants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.service_variant_materials",
+        "n|sch|public",
+        "n|tbl|public.service_variants",
+        "n|sch|public",
+        "n|col|public.service_variant_materials.variant_id",
+        "n|col|public.service_variants.id",
+        "e|uniqueness|public.service_variants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_variant_materials"
+      ],
+      "writes": [
+        "s|fk|public.service_variant_materials.service_variant_materials_material_id_materials_id_fkey",
+        "n|fk|public.service_variant_materials.service_variant_materials_material_id_materials_id_fkey",
+        "e|fk|public.service_variant_materials.service_variant_materials_material_id_materials_id_fkey",
+        "n|con|public.service_variant_materials.service_variant_materials_material_id_materials_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.service_variant_materials",
+        "n|sch|public",
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|col|public.service_variant_materials.material_id",
+        "n|col|public.materials.id",
+        "e|uniqueness|public.materials.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_variant_materials"
+      ],
+      "writes": [
+        "s|fk|public.service_variant_materials.service_variant_materials_tenant_id_tenants_id_fkey",
+        "n|fk|public.service_variant_materials.service_variant_materials_tenant_id_tenants_id_fkey",
+        "e|fk|public.service_variant_materials.service_variant_materials_tenant_id_tenants_id_fkey",
+        "n|con|public.service_variant_materials.service_variant_materials_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.service_variant_materials",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.service_variant_materials.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "materials"
+      ],
+      "writes": [
+        "s|fk|public.materials.materials_tenant_id_tenants_id_fkey",
+        "n|fk|public.materials.materials_tenant_id_tenants_id_fkey",
+        "e|fk|public.materials.materials_tenant_id_tenants_id_fkey",
+        "n|con|public.materials.materials_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.materials.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_tenant_id_tenants_id_fkey",
+        "n|fk|public.stock_movements.stock_movements_tenant_id_tenants_id_fkey",
+        "e|fk|public.stock_movements.stock_movements_tenant_id_tenants_id_fkey",
+        "n|con|public.stock_movements.stock_movements_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.stock_movements.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_goods_id_goods_id_fkey",
+        "n|fk|public.stock_movements.stock_movements_goods_id_goods_id_fkey",
+        "e|fk|public.stock_movements.stock_movements_goods_id_goods_id_fkey",
+        "n|con|public.stock_movements.stock_movements_goods_id_goods_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.goods",
+        "n|sch|public",
+        "n|col|public.stock_movements.goods_id",
+        "n|col|public.goods.id",
+        "e|uniqueness|public.goods.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_material_id_materials_id_fkey",
+        "n|fk|public.stock_movements.stock_movements_material_id_materials_id_fkey",
+        "e|fk|public.stock_movements.stock_movements_material_id_materials_id_fkey",
+        "n|con|public.stock_movements.stock_movements_material_id_materials_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|col|public.stock_movements.material_id",
+        "n|col|public.materials.id",
+        "e|uniqueness|public.materials.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_job_payment_voids",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_job_payments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_job_refunds",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_job_settings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_jobs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "expense_categories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "expense_voids",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "expenses",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "service_variant_materials",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "materials",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_movements",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "payment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "cash_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "job_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "cash_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "job_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "cash_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_settings",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_settings",
+        "name": "down_payment_percent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "customer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "price",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "due_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "file_link",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "down_payment_percent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "finished_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "cancellation_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "retired",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "for_purchases",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "cash_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "cash_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "variant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "material_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goods",
+        "name": "quantity",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goods",
+        "name": "started",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goods",
+        "name": "low_stock_level",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "retired",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "quantity",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "started",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "low_stock_level",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "seq",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "stock_movements_seq_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "goods_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "material_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "change",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "source_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_tenant_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_job_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "job_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_tenant_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_tenant_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "design_jobs_tenant_finished_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "finished_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "expense_categories_one_for_purchases_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"for_purchases\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_tenant_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_tenant_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "materials_tenant_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_goods_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "goods_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "seq",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_material_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "material_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "seq",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_source_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "source_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_payment_id_design_job_payments_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "payment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "design_job_payments",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_cash_session_id_cash_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cash_session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_job_id_design_jobs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "job_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "design_jobs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_cash_session_id_cash_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cash_session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_job_id_design_jobs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "job_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "design_jobs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_cash_session_id_cash_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cash_session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_settings",
+        "name": "design_job_settings_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "design_jobs_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "expense_categories_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_expense_id_expenses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "expense_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "expenses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_cash_session_id_cash_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cash_session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_category_id_expense_categories_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "expense_categories",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_cash_session_id_cash_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "cash_session_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "cash_sessions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "service_variant_materials_variant_id_service_variants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "variant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "service_variants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "service_variant_materials_material_id_materials_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "material_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "materials",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "service_variant_materials_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "materials_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_goods_id_goods_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "goods_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "goods",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_material_id_materials_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "material_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "materials",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variant_materials",
+        "name": "service_variant_materials_pkey",
+        "columns": [
+          "variant_id",
+          "material_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_settings",
+        "name": "design_job_settings_pkey",
+        "columns": [
+          "tenant_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_jobs",
+        "name": "design_jobs_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "expense_categories_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "materials",
+        "name": "materials_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_categories",
+        "name": "expense_categories_name_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_payment_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "payment_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_job_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "job_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_expense_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "expense_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_one_item",
+        "value": "num_nonnulls(\"goods_id\", \"material_id\") = 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

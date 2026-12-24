@@ -18,5 +18,31 @@ export function shopDay(time: Date | string): string {
 /** Today at the shop. */
 export const shopToday = () => shopDay(new Date());
 
-export const daySchema = z.iso.date();
+export const daySchema = z.iso.date('Tanggal tidak valid.');
+
+/** The longest period that can be asked for at once, in days. */
+const MAX_DAYS = 366;
+
+/** From the first day up to and including the last. */
+export const dayRangeSchema = z
+  .object({ from: daySchema, to: daySchema })
+  .refine(({ from, to }) => from <= to, {
+    message: 'Tanggal akhir harus setelah tanggal awal.',
+  })
+  .refine(
+    ({ from, to }) =>
+      (Date.parse(to) - Date.parse(from)) / 86_400_000 < MAX_DAYS,
+    { message: 'Rentang tanggal paling lama satu tahun.' },
+  );
+export type DayRange = z.infer<typeof dayRangeSchema>;
+
+/** Every day of the range, in order. */
+export function daysOf({ from, to }: DayRange): string[] {
+  const days: string[] = [];
+  for (let at = Date.parse(from); at <= Date.parse(to); at += 86_400_000) {
+    days.push(new Date(at).toISOString().slice(0, 10));
+  }
+  return days;
+}
+
 export const timeSchema = z.iso.datetime();

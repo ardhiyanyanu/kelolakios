@@ -24,7 +24,15 @@ export const createCashEntrySchema = z.object({
 });
 export type CreateCashEntry = z.infer<typeof createCashEntrySchema>;
 
-export type CashEntryKind = CreateCashEntry['kind'] | 'sale' | 'void';
+export type CashEntryKind =
+  | CreateCashEntry['kind']
+  | 'sale'
+  | 'void'
+  | 'expense'
+  | 'expense-void'
+  | 'job-payment'
+  | 'job-payment-void'
+  | 'job-refund';
 
 export interface CashEntry {
   id: string;
@@ -53,7 +61,7 @@ export interface CashSession {
 /** Response of GET /cash-sessions/current. */
 export interface CurrentCashSession {
   session: CashSession | null;
-  /** Newest first, without Sales and Voids. */
+  /** Newest first, only cash-in and cash-out. */
   entries: CashEntry[];
 }
 

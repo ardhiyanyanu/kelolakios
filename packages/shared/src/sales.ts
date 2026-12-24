@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { idSchema, noteSchema, quantitySchema, rupiahSchema } from './common.js';
+import {
+  idSchema,
+  noteSchema,
+  quantitySchema,
+  rupiahSchema,
+  type VoidInfo,
+} from './common.js';
 import type { ServiceOptions } from './price-list.js';
 
 const saleLineInputSchema = z.discriminatedUnion('kind', [
@@ -28,12 +34,6 @@ export const createSaleSchema = z.object({
 });
 export type CreateSale = z.infer<typeof createSaleSchema>;
 
-export const voidSaleSchema = z.object({
-  id: idSchema,
-  reason: noteSchema.min(1, 'Alasan harus diisi.'),
-});
-export type VoidSale = z.infer<typeof voidSaleSchema>;
-
 export interface SaleLine {
   kind: SaleLineInput['kind'];
   name: string;
@@ -55,7 +55,7 @@ export interface Sale {
   total: number;
   cashReceived: number;
   change: number;
-  void: { reason: string; createdAt: string } | null;
+  void: VoidInfo | null;
 }
 
 export interface SaleTotals {

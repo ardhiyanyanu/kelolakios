@@ -32,8 +32,7 @@ export function useClosedCashSessions() {
   });
 }
 
-/** Other features call this after they change the cash in the drawer. */
-export function useRefreshCashSession() {
+function useRefreshCashSession() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey });
 }

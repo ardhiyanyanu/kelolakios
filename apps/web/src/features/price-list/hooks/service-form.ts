@@ -19,6 +19,10 @@ export interface ServiceForm {
   minQuantities: (number | null)[];
   /** By `optionsKey`, then by tier. Empty: not for sale, or no such tier. */
   prices: Record<string, (number | null)[]>;
+  /** The Material that is used, a column for each. */
+  materialIds: string[];
+  /** Used by one unit, by `optionsKey`, then by Material. Empty: none. */
+  materialUses: Record<string, (number | null)[]>;
 }
 
 export const EMPTY_SERVICE_FORM: ServiceForm = {
@@ -30,6 +34,8 @@ export const EMPTY_SERVICE_FORM: ServiceForm = {
   usesSides: false,
   minQuantities: [1],
   prices: {},
+  materialIds: [],
+  materialUses: {},
 };
 
 export function toServiceForm(service: Service): ServiceForm {
@@ -37,6 +43,9 @@ export function toServiceForm(service: Service): ServiceForm {
   const minQuantities = [
     ...new Set(variants.flatMap((v) => v.tiers.map((t) => t.minQuantity))),
   ].sort((a, b) => a - b);
+  const materialIds = [
+    ...new Set(variants.flatMap((v) => v.materials.map((m) => m.materialId))),
+  ];
   const paperSizes = new Set(variants.map((v) => v.paperSize));
 
   return {
@@ -55,6 +64,16 @@ export function toServiceForm(service: Service): ServiceForm {
         minQuantities.map(
           (min) =>
             v.tiers.find((tier) => tier.minQuantity === min)?.unitPrice ?? null,
+        ),
+      ]),
+    ),
+    materialIds,
+    materialUses: Object.fromEntries(
+      variants.map((v) => [
+        optionsKey(v),
+        materialIds.map(
+          (id) =>
+            v.materials.find((use) => use.materialId === id)?.quantity ?? null,
         ),
       ]),
     ),
@@ -106,9 +125,21 @@ export function fromServiceForm(
           : [{ minQuantity: minQuantity ?? 0, unitPrice }];
       })
       .sort((a, b) => a.minQuantity - b.minQuantity);
+    const materials = form.materialIds.flatMap((materialId, i) => {
+      // 0 is a way to write that none is used.
+      const quantity = form.materialUses[key]?.[i] || null;
+      return quantity === null ? [] : [{ materialId, quantity }];
+    });
     return tiers.length === 0
       ? []
-      : [{ id: ids.get(key) ?? crypto.randomUUID(), ...options, tiers }];
+      : [
+          {
+            id: ids.get(key) ?? crypto.randomUUID(),
+            ...options,
+            materials,
+            tiers,
+          },
+        ];
   });
 
   return { name: form.name, retired: form.retired, variants };
