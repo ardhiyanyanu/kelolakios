@@ -187,6 +187,7 @@ export class StockService {
       });
       const isNew = await this.expenses.createPurchase(tx, tenantId, {
         id: input.id,
+        enteredBy,
         description:
           description.join(', ') + (input.note ? ` (${input.note})` : ''),
         amount: input.amount,
@@ -214,7 +215,10 @@ export class StockService {
   ): Promise<Expense> {
     return this.transactions.run(async (tx) => {
       if (
-        await this.expenses.voidPurchase(tx, tenantId, purchaseId, input)
+        await this.expenses.voidPurchase(tx, tenantId, purchaseId, {
+          ...input,
+          enteredBy,
+        })
       ) {
         await this.reverse(tx, tenantId, {
           of: 'purchase',
@@ -234,12 +238,13 @@ export class StockService {
     tenantId: string,
     saleId: string,
     used: Map<string, number>,
+    enteredBy: string,
   ) {
     await this.moveAll(tx, tenantId, {
       kind: 'sale',
       sourceId: saleId,
       reason: '',
-      enteredBy: '',
+      enteredBy,
       changes: new Map([...used].map(([id, quantity]) => [id, -quantity])),
     });
   }
@@ -250,13 +255,14 @@ export class StockService {
     tenantId: string,
     saleId: string,
     reason: string,
+    enteredBy: string,
   ) {
     await this.reverse(tx, tenantId, {
       of: 'sale',
       kind: 'sale-void',
       sourceId: saleId,
       reason,
-      enteredBy: '',
+      enteredBy,
     });
   }
 

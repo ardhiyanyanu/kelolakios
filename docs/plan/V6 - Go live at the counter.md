@@ -2,23 +2,18 @@
 
 **Goal:** the shop records real sales in the app, with backups that are known to work.
 
-**You need:**
-- a domain you own, such as `kelolakios.id`, with access to its DNS records;
-- a Google Cloud account, to create the Google sign-in credentials.
+**You need:** V10 done, with its wildcard domain working.
 
-Clerk production needs both. See [Clerk's production guide](https://clerk.com/docs/guides/development/deployment/production).
+## Step 6.1: The shop's own Tenant
 
-## Step 6.1: Domain and production sign-in
+- Create a Tenant for the shop with the script in [deployment.md](../deployment.md#create-a-tenant). The sandbox stays for practice.
+- Add the shop's details, and a user for each person at the counter.
 
-- Point the domain to Railway.
-- Create the Clerk production instance with your own Google credentials.
-- Turn on invitation-only sign-up. Check the plan it requires in the Clerk dashboard before paying for anything. The API refuses unknown users either way.
-
-**Deliverable:** the app on your domain, using production keys.
+**Deliverable:** the shop's own address, without test data.
 
 **Check:**
-1. Sign in on your domain as the Owner.
-2. Try another Google account. It is refused.
+1. Sign in at the shop's address as the Owner and as a Kasir.
+2. The shop sees none of the sandbox's data.
 
 ## Step 6.2: Backups
 
@@ -34,7 +29,7 @@ Clerk production needs both. See [Clerk's production guide](https://clerk.com/do
 
 ## Step 6.3: Real data
 
-- Start from an empty production database, without test Sales.
+- Work in the shop's own Tenant, without test Sales.
 - Enter the whole price list.
 
 **Deliverable:** a production price list.

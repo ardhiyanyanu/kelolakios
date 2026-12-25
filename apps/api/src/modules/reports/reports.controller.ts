@@ -1,5 +1,6 @@
 import { type DayRange, dayRangeSchema } from '@kelolakios/shared';
 import { Controller, Get, Query } from '@nestjs/common';
+import { Access } from '../../common/access.js';
 import { TenantId } from '../../common/tenant-id.decorator.js';
 import { ReportsService } from './reports.service.js';
 
@@ -7,6 +8,7 @@ import { ReportsService } from './reports.service.js';
 export class ReportsController {
   constructor(private readonly service: ReportsService) {}
 
+  @Access('reports', 'read')
   @Get('profit-loss')
   profitLoss(
     @TenantId() tenantId: string,
@@ -15,6 +17,7 @@ export class ReportsController {
     return this.service.profitLoss(tenantId, range);
   }
 
+  @Access('reports', 'read')
   @Get('daily-sales')
   dailySales(
     @TenantId() tenantId: string,

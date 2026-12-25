@@ -2,6 +2,7 @@ import type { StockItem } from '@kelolakios/shared';
 import { useState } from 'react';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/ui/button';
+import { useAccess } from '@/lib/access';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { AdjustForm } from './adjust-form';
@@ -31,25 +32,28 @@ const GROUPS = [
 export function StockList({ items }: { items: StockItem[] }) {
   const [opened, setOpened] = useState<Opened>();
   const close = () => setOpened(undefined);
+  const canChange = useAccess()('stock', 'write');
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          className="h-11"
-          disabled={items.every((item) => item.retired)}
-          onClick={() => setOpened({ form: 'purchase' })}
-        >
-          Terima barang
-        </Button>
-        <Button
-          variant="outline"
-          className="h-11"
-          onClick={() => setOpened({ form: 'new-material' })}
-        >
-          Tambah bahan
-        </Button>
-      </div>
+      {canChange && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            className="h-11"
+            disabled={items.every((item) => item.retired)}
+            onClick={() => setOpened({ form: 'purchase' })}
+          >
+            Terima barang
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => setOpened({ form: 'new-material' })}
+          >
+            Tambah bahan
+          </Button>
+        </div>
+      )}
       {GROUPS.map(({ kind, title, empty }) => {
         // Items in use first. The API sorts by name.
         const ofKind = items
@@ -63,7 +67,12 @@ export function StockList({ items }: { items: StockItem[] }) {
             ) : (
               <ul className="divide-y rounded-xl border">
                 {ofKind.map((item) => (
-                  <Item key={item.id} item={item} onOpen={setOpened} />
+                  <Item
+                    key={item.id}
+                    item={item}
+                    canChange={canChange}
+                    onOpen={setOpened}
+                  />
                 ))}
               </ul>
             )}
@@ -95,9 +104,11 @@ export function StockList({ items }: { items: StockItem[] }) {
 
 function Item({
   item,
+  canChange,
   onOpen,
 }: {
   item: StockItem;
+  canChange: boolean;
   onOpen: (opened: Opened) => void;
 }) {
   const { name } = item;
@@ -119,24 +130,25 @@ function Item({
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {item.started ? (
-          <Button
-            variant="outline"
-            className="h-11"
-            aria-label={`Sesuaikan ${name}`}
-            onClick={() => onOpen({ form: 'adjust', item })}
-          >
-            Sesuaikan
-          </Button>
-        ) : (
-          <Button
-            className="h-11"
-            aria-label={`Isi stok awal ${name}`}
-            onClick={() => onOpen({ form: 'start', item })}
-          >
-            Isi stok awal
-          </Button>
-        )}
+        {canChange &&
+          (item.started ? (
+            <Button
+              variant="outline"
+              className="h-11"
+              aria-label={`Sesuaikan ${name}`}
+              onClick={() => onOpen({ form: 'adjust', item })}
+            >
+              Sesuaikan
+            </Button>
+          ) : (
+            <Button
+              className="h-11"
+              aria-label={`Isi stok awal ${name}`}
+              onClick={() => onOpen({ form: 'start', item })}
+            >
+              Isi stok awal
+            </Button>
+          ))}
         <Button
           variant="outline"
           className="h-11"
@@ -145,14 +157,16 @@ function Item({
         >
           Riwayat
         </Button>
-        <Button
-          variant="outline"
-          className="h-11"
-          aria-label={`Ubah ${name}`}
-          onClick={() => onOpen({ form: 'edit', item })}
-        >
-          Ubah
-        </Button>
+        {canChange && (
+          <Button
+            variant="outline"
+            className="h-11"
+            aria-label={`Ubah ${name}`}
+            onClick={() => onOpen({ form: 'edit', item })}
+          >
+            Ubah
+          </Button>
+        )}
       </div>
     </li>
   );

@@ -27,6 +27,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { Access } from '../../common/access.js';
 import type { SignedInUser } from '../../common/signed-in-user.js';
 import { TenantId } from '../../common/tenant-id.decorator.js';
 import { StockService } from './stock.service.js';
@@ -35,11 +36,13 @@ import { StockService } from './stock.service.js';
 export class StockController {
   constructor(private readonly service: StockService) {}
 
+  @Access('stock', 'read')
   @Get()
   list(@TenantId() tenantId: string) {
     return this.service.listItems(tenantId);
   }
 
+  @Access('stock', 'write')
   @Post('materials')
   createMaterial(
     @TenantId() tenantId: string,
@@ -48,6 +51,7 @@ export class StockController {
     return this.service.createMaterial(tenantId, body);
   }
 
+  @Access('stock', 'write')
   @Put('materials/:id')
   updateMaterial(
     @TenantId() tenantId: string,
@@ -57,6 +61,7 @@ export class StockController {
     return this.service.updateMaterial(tenantId, { id, ...body });
   }
 
+  @Access('stock', 'write')
   @Put('items/:id/low-level')
   saveLowLevel(
     @TenantId() tenantId: string,
@@ -66,6 +71,7 @@ export class StockController {
     return this.service.saveLowLevel(tenantId, id, body.lowStockLevel);
   }
 
+  @Access('stock', 'read')
   @Get('items/:id/movements')
   listMovements(
     @TenantId() tenantId: string,
@@ -75,6 +81,7 @@ export class StockController {
     return this.service.listMovements(tenantId, id, before);
   }
 
+  @Access('stock', 'write')
   @Post('items/:id/start')
   @HttpCode(200)
   start(
@@ -83,9 +90,10 @@ export class StockController {
     @Param('id', { schema: idSchema }) id: string,
     @Body({ schema: startStockSchema }) body: StartStock,
   ) {
-    return this.service.start(tenantId, id, body, user.email);
+    return this.service.start(tenantId, id, body, user.username);
   }
 
+  @Access('stock', 'write')
   @Post('items/:id/adjustments')
   @HttpCode(200)
   adjust(
@@ -94,18 +102,20 @@ export class StockController {
     @Param('id', { schema: idSchema }) id: string,
     @Body({ schema: adjustStockSchema }) body: AdjustStock,
   ) {
-    return this.service.adjust(tenantId, id, body, user.email);
+    return this.service.adjust(tenantId, id, body, user.username);
   }
 
+  @Access('stock', 'write')
   @Post('purchases')
   receive(
     @TenantId() tenantId: string,
     @CurrentUser() user: SignedInUser,
     @Body({ schema: createPurchaseSchema }) body: CreatePurchase,
   ) {
-    return this.service.receive(tenantId, body, user.email);
+    return this.service.receive(tenantId, body, user.username);
   }
 
+  @Access('stock', 'write')
   @Post('purchases/:id/void')
   @HttpCode(200)
   voidPurchase(
@@ -114,6 +124,6 @@ export class StockController {
     @Param('id', { schema: idSchema }) id: string,
     @Body({ schema: voidSchema }) body: VoidInput,
   ) {
-    return this.service.voidPurchase(tenantId, id, body, user.email);
+    return this.service.voidPurchase(tenantId, id, body, user.username);
   }
 }

@@ -17,11 +17,13 @@ A throwaway mockup of the counter layouts is on the `prototype/counter-screen` b
 
 The menu is on the left on a PC, and behind a menu button on a phone. The first screen after sign-in is **Kasir**.
 
-Menu, in order: Kasir and Desain, then a line and the group Admin: Stok, Harga, Biaya, Laporan, Riwayat Kas (closed Cash Sessions) and Data Toko (the shop details on receipts).
+Menu, in order: Kasir and Desain, then a line and the group Admin: Stok, Harga, Biaya, Laporan, Riwayat Kas (closed Cash Sessions), Data Toko (the shop details on receipts) and Pengguna (users).
+
+The menu shows only what the user may read. Buttons that change something are left out for a user who may only read, and the fields of a form are then disabled.
 
 On a PC, a button at the top of the menu shrinks it to icons and expands it again. The small menu hides what is below the menu.
 
-Below the menu: the account and Keluar.
+Below the menu: the username and Keluar.
 
 The top of the screen shows whether a Cash Session is open and the cash expected in the drawer. When stock is low, a notice beside it opens Stok.
 
@@ -120,6 +122,21 @@ The whole Sale can be done with the keyboard.
 - **Unduh Excel** saves what is on the screen. Amounts are numbers and days are dates.
 - Money that was given back is shown as a negative amount. On a phone, wide tables scroll sideways.
 
+## Sign-in (Masuk)
+
+- Shows the shop name, so that a wrong address is noticed. An address without a shop says so.
+- After a temporary password, a screen asks for a new one before the app opens.
+- When the session ends during use, the sign-in form appears at the next action.
+
+## Users (Pengguna)
+
+- A list with the role, and Nonaktif for those who are deactivated.
+- The temporary password is readable while it is typed, because the Owner tells it to the user.
+
+## Who made a record
+
+The username follows the time, such as `14.05 · siti`. Records from before the app stored it show no name.
+
 ## Other screens
 
 - A list, with a form to add or change an item.
@@ -144,6 +161,9 @@ Use these for [Glossary](../GLOSSARY.md) terms.
 | Expense | Pengeluaran (menu: Biaya) |
 | Down Payment | Uang Muka (DP) |
 | Void | Batalkan |
+| Role | Peran |
+| User | Pengguna |
+| Deactivate | Nonaktifkan |
 | Cash-in, cash-out | Kas masuk, Kas keluar |
 | Retired | Tidak dijual (Goods, Services), Tidak dipakai (Material, categories) |
 | Starting Stock | Stok awal |

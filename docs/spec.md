@@ -6,9 +6,9 @@ Capitalised terms are defined in [GLOSSARY.md](../GLOSSARY.md). Reasons for the 
 
 ## Scope
 
-- One Tenant with one Outlet. All business data belongs to a Tenant.
-- One user, the Owner, with full access.
-- Sign-in with Google through Clerk, by invitation only.
+- Several Tenants, each with one Outlet. All business data belongs to a Tenant, and no Tenant sees the data of another.
+- Each Tenant has its own web address. One Tenant is a sandbox, for practice and demos.
+- Users have the role Owner or Kasir, and sign in with a username and password.
 - All screens, receipts and exports are in Indonesian.
 - Money is Indonesian rupiah. Customers pay in cash only.
 - The app is an installable web app (PWA) and needs an internet connection.
@@ -21,7 +21,17 @@ Each step is usable before the next one starts. The shop can start using the app
 
 ### 1. Sign-in and price list
 
-- Only an invited Google account can sign in.
+- The address decides the Tenant. A user can sign in only at an address of their own Tenant.
+- A username is unique within its Tenant and is never used again. It has 3 to 30 characters: lower-case letters, digits, `.`, `-` and `_`.
+- A password has at least 8 characters.
+- 5 wrong passwords in a row lock the username for 15 minutes.
+- A device stays signed in while it is used at least every 30 days. After 400 days, the longest that browsers keep a cookie, the user signs in again.
+- The Owner adds users, changes their role, resets their password, and deactivates and reactivates them. A user is never deleted.
+- A new or reset password is temporary. The user must change it at the next sign-in.
+- Deactivating a user, resetting a password or changing a role signs that user out everywhere.
+- The last active Owner cannot be deactivated or given another role.
+- Scripts create a Tenant and reset an Owner's password.
+- Each Sale, Void, Cash Session opening and closing, Cash Entry, Payment, Refund, Expense and Stock Movement shows the username of who made it.
 - The Owner adds, changes and retires Services and Goods.
 - Goods and Services that are retired stay in the list, marked, and can be sold again later.
 - A Service price can depend on paper size, colour or black-and-white, one or two sides, and quantity tiers. A Service uses only the options that apply to it.
@@ -84,6 +94,24 @@ Each step is usable before the next one starts. The shop can start using the app
 - Stock on hand with low-stock warnings.
 - Reports are shown on screen and can be exported to Excel.
 
+## Access
+
+`write` includes `read`. The app hides what a user cannot use, and the API refuses it. The table is `packages/shared/src/access.ts`.
+
+| Module | Covers | Owner | Kasir |
+|---|---|---|---|
+| `sales` | Sales, receipts, Void | write | write |
+| `cash-session` | open, close, cash-in and cash-out, past sessions | write | write |
+| `design-jobs` | jobs, Payments, statuses | write | write |
+| `price-list` | Services, Goods, prices | write | read |
+| `stock` | quantities, movements, low-stock warnings | write | read |
+| `expenses` | Expenses and categories | write | none |
+| `reports` | all reports and exports | write | none |
+| `shop` | shop details, Down Payment percentage | write | read |
+| `users` | user management | write | none |
+
+Where the build order says "the Owner", this table decides who may do it.
+
 ## Prepared for offline sales
 
 Version 1 does not record anything offline. It must allow offline cash Sales to be added later without a rewrite:
@@ -101,7 +129,7 @@ The web app, API and PostgreSQL database run on Railway (Hobby plan), in the Sin
 
 ## Not in version 1
 
-Offline use, pay-later, non-cash payments, more than one Outlet, a cashier role, a screen to manage Tenants, subscriptions or public sign-up, file uploads, one-click printing, spreadsheet import, double-entry accounting and cost of goods sold.
+Offline use, pay-later, non-cash payments, more than one Outlet, a screen to manage Tenants, a screen to edit roles, subscriptions or public sign-up, file uploads, one-click printing, spreadsheet import, double-entry accounting and cost of goods sold.
 
 ## Open questions
 

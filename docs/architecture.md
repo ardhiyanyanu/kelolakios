@@ -19,9 +19,9 @@ kelolakios/
 │       └── src/
 │           ├── features/         one folder per module
 │           ├── components/       UI with no business meaning
-│           └── lib/              HTTP client (http-client.ts), Clerk setup
+│           └── lib/              HTTP client (http-client.ts), access of the signed-in user
 ├── packages/
-│   └── shared/                   request and response schemas, price calculation
+│   └── shared/                   request and response schemas, price calculation, access of each role
 ├── docs/
 └── docker-compose.yml            local PostgreSQL
 ```
@@ -64,7 +64,7 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 
 | Module | Owns | May use |
 |---|---|---|
-| `auth` | users, Tenants with their shop details, sign-in guard | none |
+| `auth` | users and their sessions, Tenants with their addresses and shop details, sign-in and access guards | none |
 | `cash-session` | Cash Sessions and cash entries | none |
 | `expenses` | Expenses and their categories | `cash-session` |
 | `stock` | Goods and Material items, quantities, adjustments | `expenses` |
@@ -76,7 +76,11 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 
 A new module or dependency between modules is added to this table, and to `.dependency-cruiser.mjs`, in the same change.
 
-The `auth` guard is registered for the whole app, so controllers do not import it. They read the Tenant ID through a decorator in `common`.
+The `auth` guards are registered for the whole app, so controllers do not import them. They read the Tenant ID through a decorator in `common`.
+
+Every route states what it needs with `@Access('<module>', 'read' | 'write')` from `common/access.ts`. A route that states nothing is refused. The rights of each role are in `packages/shared/src/access.ts`; no other code looks at the name of a role to decide access. In the web app, `useAccess()` from `lib/access.tsx` asks the same file what to hide.
+
+A record that names its user stores the username, with a foreign key made by `enteredByUser()` from `auth.schema.ts`. Other modules therefore never read the users table.
 
 ## Web features
 

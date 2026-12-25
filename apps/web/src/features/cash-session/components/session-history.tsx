@@ -1,4 +1,5 @@
 import { type CashSession, shopDay } from '@kelolakios/shared';
+import { EnteredBy } from '@/components/entered-by';
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatDay, formatRupiah } from '@/lib/format';
@@ -48,12 +49,16 @@ export function SessionHistory() {
 
 function ClosedSession({ session }: { session: CashSession }) {
   if (!session.closed) return null;
-  const { closedAt, countedCash, difference } = session.closed;
+  const { closedAt, closedBy, countedCash, difference } = session.closed;
 
   return (
     <li className="p-3">
       <p className="text-sm text-muted-foreground">
-        {formatDateTime(session.openedAt)} sampai {formatDateTime(closedAt)}
+        Dibuka {formatDateTime(session.openedAt)}
+        <EnteredBy username={session.openedBy} />
+        <br />
+        Ditutup {formatDateTime(closedAt)}
+        <EnteredBy username={closedBy} />
       </p>
       <dl className="mt-1 grid grid-cols-2 gap-x-4 md:grid-cols-4">
         <Figure label="Kas awal">{formatRupiah(session.openingCash)}</Figure>

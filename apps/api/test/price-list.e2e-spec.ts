@@ -125,5 +125,5 @@ it('keeps the shop details of each Tenant', async () => {
   await api.a.put('/shop', shop).expect(200);
 
   expect((await api.a.get('/shop')).body).toEqual(shop);
-  expect((await api.b.get('/shop')).body.name).toBe('b');
+  expect((await api.b.get('/shop')).body.name).toBe('Toko b');
 });

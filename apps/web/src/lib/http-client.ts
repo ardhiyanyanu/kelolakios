@@ -1,6 +1,3 @@
-import { getToken } from '@clerk/react';
-
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 const TIME_LIMIT_MS = 20_000;
 
 /** `message` is what the API said, in Indonesian for the errors users meet. */
@@ -18,13 +15,10 @@ async function send<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const token = await getToken();
-  const response = await fetch(`${API_URL}${path}`, {
+  // The web server passes /api to the API, so the session cookie goes along.
+  const response = await fetch(`/api${path}`, {
     method,
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...(body !== undefined && { 'Content-Type': 'application/json' }),
-    },
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(TIME_LIMIT_MS),
   });

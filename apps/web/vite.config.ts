@@ -1,19 +1,32 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-// The API accepts browser calls only from this address (WEB_ORIGIN).
-const server = { port: 5173, strictPort: true };
+// All environment variables live in the .env file of the repository.
+const { PORT = '3000' } = loadEnv('', '../..', 'PORT');
+
+/** Passes /api to the API, as the Caddyfile does. Keeps the Host header. */
+const server = {
+  port: 5173,
+  strictPort: true,
+  proxy: {
+    '/api': {
+      target: `http://localhost:${PORT}`,
+      rewrite: (path: string) => path.replace(/^\/api/, ''),
+    },
+  },
+};
 
 export default defineConfig({
-  // All environment variables live in the .env file of the repository.
-  envDir: '../..',
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Never answers for the API, not even with the page of the app.
+      workbox: { navigateFallbackDenylist: [/^\/api(\/|$)/] },
       manifest: {
         name: 'KelolaKios',
         short_name: 'KelolaKios',
@@ -38,8 +51,5 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   server,
   preview: server,
-  test: {
-    environment: 'jsdom',
-    env: { VITE_API_URL: 'http://localhost:3000' },
-  },
+  test: { environment: 'jsdom' },
 });

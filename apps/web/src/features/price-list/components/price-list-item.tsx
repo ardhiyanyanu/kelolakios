@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 export function PriceListItem({
   name,
   retired,
+  canChange,
   busy,
   error,
   onEdit,
@@ -15,6 +16,7 @@ export function PriceListItem({
 }: {
   name: string;
   retired: boolean;
+  canChange: boolean;
   busy: boolean;
   error: unknown;
   onEdit: () => void;
@@ -35,25 +37,27 @@ export function PriceListItem({
         <div className="text-sm text-muted-foreground">{children}</div>
         <ErrorText error={error} />
       </div>
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className="h-11"
-          aria-label={`Ubah ${name}`}
-          onClick={onEdit}
-        >
-          Ubah
-        </Button>
-        <Button
-          variant="outline"
-          className="h-11"
-          disabled={busy}
-          aria-label={`${retired ? 'Jual lagi' : 'Berhenti jual'} ${name}`}
-          onClick={() => onRetire(!retired)}
-        >
-          {retired ? 'Jual lagi' : 'Berhenti jual'}
-        </Button>
-      </div>
+      {canChange && (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            className="h-11"
+            aria-label={`Ubah ${name}`}
+            onClick={onEdit}
+          >
+            Ubah
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11"
+            disabled={busy}
+            aria-label={`${retired ? 'Jual lagi' : 'Berhenti jual'} ${name}`}
+            onClick={() => onRetire(!retired)}
+          >
+            {retired ? 'Jual lagi' : 'Berhenti jual'}
+          </Button>
+        </div>
+      )}
     </li>
   );
 }

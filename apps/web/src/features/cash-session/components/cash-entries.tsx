@@ -1,4 +1,5 @@
 import type { CurrentCashSession } from '@kelolakios/shared';
+import { EnteredBy } from '@/components/entered-by';
 import { formatRupiah, formatTime } from '@/lib/format';
 import { CashEntryForm } from './cash-entry-form';
 
@@ -23,6 +24,7 @@ export function CashEntries({
                 <span className="min-w-0 flex-1 break-words">
                   {entry.kind === 'cash-in' ? 'Kas masuk' : 'Kas keluar'}
                   {entry.note && ` · ${entry.note}`}
+                  <EnteredBy username={entry.enteredBy} />
                 </span>
                 <span>{formatRupiah(entry.amount)}</span>
               </li>

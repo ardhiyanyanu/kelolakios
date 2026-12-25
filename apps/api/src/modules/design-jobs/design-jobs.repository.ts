@@ -217,7 +217,11 @@ export class DesignJobsRepository {
     limit = 1_000,
   ) {
     const rows = await db
-      .select({ job: designJobs, refund: designJobRefunds.amount })
+      .select({
+        job: designJobs,
+        refund: designJobRefunds.amount,
+        refundedBy: designJobRefunds.enteredBy,
+      })
       .from(designJobs)
       .leftJoin(designJobRefunds, eq(designJobRefunds.jobId, designJobs.id))
       .where(and(eq(designJobs.tenantId, tenantId), where))
@@ -249,6 +253,7 @@ export class DesignJobsRepository {
     return rows.map((row) => ({
       ...row.job,
       refund: row.refund ?? 0,
+      refundedBy: row.refundedBy,
       payments: (paymentsByJob.get(row.job.id) ?? []).map((p) => ({
         ...p.payment,
         void: p.void,

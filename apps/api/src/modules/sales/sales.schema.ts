@@ -10,7 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, rupiah } from '../../db/columns.js';
-import { tenants } from '../auth/auth.schema.js';
+import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 import { cashSessions } from '../cash-session/cash-session.schema.js';
 import { services } from '../price-list/price-list.schema.js';
 import { goods } from '../stock/stock.schema.js';
@@ -40,9 +40,11 @@ export const sales = pgTable(
     discountReason: text('discount_reason').notNull(),
     total: rupiah('total').notNull(),
     cashReceived: rupiah('cash_received').notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
   (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
     unique('sales_daily_number_key').on(
       table.tenantId,
       table.day,
@@ -89,7 +91,11 @@ export const saleVoids = pgTable(
     /** The session that paid the refund, which may differ from the Sale's. */
     cashSessionId: cashSessionId(),
     reason: text().notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
-  (table) => [index('sale_voids_tenant_id_idx').on(table.tenantId)],
+  (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
+    index('sale_voids_tenant_id_idx').on(table.tenantId),
+  ],
 );

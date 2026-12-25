@@ -16,7 +16,8 @@
     "db:generate": "pnpm --filter @kelolakios/api db:generate",
     "db:migrate": "pnpm --filter @kelolakios/api db:migrate",
     "lint:imports": "depcruise --config .dependency-cruiser.mjs apps/api/src apps/api/test apps/web/src packages/shared/src",
-    "seed:owner": "pnpm build:shared && pnpm --filter @kelolakios/api seed:owner"
+    "tenant:create": "pnpm build:shared && pnpm --filter @kelolakios/api tenant:create",
+    "owner:reset": "pnpm build:shared && pnpm --filter @kelolakios/api owner:reset"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.1",

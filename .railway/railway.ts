@@ -3,10 +3,12 @@ import {
   defineRailway,
   github,
   postgres,
-  preserve,
   project,
   service,
 } from 'railway/iac';
+
+/** The API listens here, on the private network only. */
+const API_PORT = '8080';
 
 const SINGAPORE = 'asia-southeast1-eqsg3a';
 
@@ -27,8 +29,7 @@ export default defineRailway(() => {
     replicas: { [SINGAPORE]: 1 },
     env: {
       DATABASE_URL: db.env.DATABASE_URL,
-      WEB_ORIGIN: 'https://${{web.RAILWAY_PUBLIC_DOMAIN}}',
-      CLERK_SECRET_KEY: preserve(),
+      PORT: API_PORT,
     },
   });
 
@@ -37,9 +38,13 @@ export default defineRailway(() => {
     build: { builder: 'DOCKERFILE', dockerfilePath: 'apps/web/Dockerfile' },
     healthcheck: '/',
     replicas: { [SINGAPORE]: 1 },
+    // The sandbox, and one address for every other Tenant.
+    domains: [
+      { domain: 'kelolakios.ardhiyan.dev', port: 8080 },
+      { domain: '*.kelolakios.ardhiyan.dev', port: 8080 },
+    ],
     env: {
-      VITE_API_URL: 'https://${{api.RAILWAY_PUBLIC_DOMAIN}}',
-      VITE_CLERK_PUBLISHABLE_KEY: preserve(),
+      API_URL: `http://\${{api.RAILWAY_PRIVATE_DOMAIN}}:${API_PORT}`,
     },
   });
 

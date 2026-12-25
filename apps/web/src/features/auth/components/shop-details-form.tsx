@@ -4,12 +4,14 @@ import { Field } from '@/components/field';
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAccess } from '@/lib/access';
 import { useSaveShopDetails } from '../hooks/use-shop-details';
 
 export function ShopDetailsForm({ details }: { details: ShopDetails }) {
   const [form, setForm] = useState(details);
   const [invalid, setInvalid] = useState<string>();
   const save = useSaveShopDetails();
+  const canChange = useAccess()('shop', 'write');
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -20,6 +22,7 @@ export function ShopDetailsForm({ details }: { details: ShopDetails }) {
 
   const text = (key: keyof ShopDetails) => ({
     className: 'h-11',
+    disabled: !canChange,
     value: form[key],
     onChange: (event: { currentTarget: { value: string } }) => {
       save.reset();
@@ -40,9 +43,11 @@ export function ShopDetailsForm({ details }: { details: ShopDetails }) {
       </Field>
       <ErrorText error={invalid ?? save.error} />
       {save.isSuccess && <p role="status">Tersimpan.</p>}
-      <Button type="submit" className="h-11" disabled={save.isPending}>
-        Simpan
-      </Button>
+      {canChange && (
+        <Button type="submit" className="h-11" disabled={save.isPending}>
+          Simpan
+        </Button>
+      )}
     </form>
   );
 }

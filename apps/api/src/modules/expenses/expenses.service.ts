@@ -34,6 +34,9 @@ const STARTER_CATEGORIES = [
   'Lain-lain',
 ];
 
+/** Adds the username of whoever sent the request. */
+type Entered<T> = T & { enteredBy: string };
+
 @Injectable()
 export class ExpensesService {
   constructor(
@@ -110,7 +113,11 @@ export class ExpensesService {
   }
 
   /** An Expense that is not a stock purchase. */
-  create(tenantId: string, input: CreateExpense): Promise<Expense> {
+  create(
+    tenantId: string,
+    input: CreateExpense,
+    enteredBy: string,
+  ): Promise<Expense> {
     return this.transactions.run(async (tx) => {
       const category = (await this.listCategories(tenantId, tx)).find(
         ({ id }) => id === input.categoryId,
@@ -123,7 +130,7 @@ export class ExpensesService {
           'Pembelian stok dicatat lewat Terima barang di menu Stok.',
         );
       }
-      await this.pay(tx, tenantId, input);
+      await this.pay(tx, tenantId, { ...input, enteredBy });
       return this.get(tx, tenantId, input.id);
     });
   }
@@ -132,9 +139,8 @@ export class ExpensesService {
   async createPurchase(
     tx: Transaction,
     tenantId: string,
-    purchase: Pick<
-      CreateExpense,
-      'id' | 'description' | 'amount' | 'fromDrawer'
+    purchase: Entered<
+      Pick<CreateExpense, 'id' | 'description' | 'amount' | 'fromDrawer'>
     >,
   ): Promise<boolean> {
     const categories = await this.listCategories(tenantId, tx);
@@ -145,7 +151,12 @@ export class ExpensesService {
     });
   }
 
-  void(tenantId: string, id: string, input: VoidInput): Promise<Expense> {
+  void(
+    tenantId: string,
+    id: string,
+    input: VoidInput,
+    enteredBy: string,
+  ): Promise<Expense> {
     return this.transactions.run(async (tx) => {
       const { category } = await this.find(tx, tenantId, id);
       if (category.forPurchases) {
@@ -153,7 +164,7 @@ export class ExpensesService {
           'Pembelian stok dibatalkan bersama stoknya.',
         );
       }
-      await this.takeBack(tx, tenantId, id, input);
+      await this.takeBack(tx, tenantId, id, { ...input, enteredBy });
       return this.get(tx, tenantId, id);
     });
   }
@@ -163,7 +174,7 @@ export class ExpensesService {
     tx: Transaction,
     tenantId: string,
     id: string,
-    input: VoidInput,
+    input: Entered<VoidInput>,
   ): Promise<boolean> {
     const { category } = await this.find(tx, tenantId, id);
     if (!category.forPurchases) {
@@ -188,7 +199,7 @@ export class ExpensesService {
   private async pay(
     tx: Transaction,
     tenantId: string,
-    { fromDrawer, ...expense }: CreateExpense,
+    { fromDrawer, ...expense }: Entered<CreateExpense>,
   ): Promise<boolean> {
     // A repeated request is answered even when no session is open any more.
     const before = await this.repository.findById(tx, tenantId, expense.id);
@@ -223,6 +234,7 @@ export class ExpensesService {
         kind: 'expense',
         amount: -expense.amount,
         note: expense.description,
+        enteredBy: expense.enteredBy,
       });
     }
     return true;
@@ -233,7 +245,7 @@ export class ExpensesService {
     tx: Transaction,
     tenantId: string,
     expenseId: string,
-    input: VoidInput,
+    input: Entered<VoidInput>,
   ): Promise<boolean> {
     const before = await this.find(tx, tenantId, expenseId);
     if (before.void?.id === input.id) {
@@ -262,6 +274,7 @@ export class ExpensesService {
         kind: 'expense-void',
         amount: before.expense.amount,
         note: input.reason,
+        enteredBy: input.enteredBy,
       });
     }
     return true;
@@ -309,9 +322,11 @@ function toExpense(stored: StoredExpense): Expense {
     amount: expense.amount,
     day: expense.day,
     fromDrawer: expense.cashSessionId !== null,
+    enteredBy: expense.enteredBy,
     createdAt: expense.createdAt.toISOString(),
     void: stored.void && {
       reason: stored.void.reason,
+      enteredBy: stored.void.enteredBy,
       createdAt: stored.void.createdAt.toISOString(),
     },
   };

@@ -1,6 +1,7 @@
 import type { Expense } from '@kelolakios/shared';
 import { useState } from 'react';
 import { DateRange, thisMonth } from '@/components/date-range';
+import { EnteredBy } from '@/components/entered-by';
 import { QueryContent } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatDay, formatRupiah } from '@/lib/format';
@@ -90,11 +91,12 @@ function Item({ expense, onVoid }: { expense: Expense; onVoid: () => void }) {
         <p className="text-sm text-muted-foreground">
           {expense.categoryName}
           {expense.fromDrawer ? ' · dari laci' : ' · bukan dari laci'}
+          <EnteredBy username={expense.enteredBy} />
         </p>
         {expense.void && (
           <p className="text-sm text-destructive">
-            Dibatalkan {formatDateTime(expense.void.createdAt)}:{' '}
-            {expense.void.reason}
+            Dibatalkan {formatDateTime(expense.void.createdAt)}
+            <EnteredBy username={expense.void.enteredBy} />: {expense.void.reason}
           </p>
         )}
       </div>

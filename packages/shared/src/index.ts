@@ -1,9 +1,11 @@
 export const APP_NAME = 'KelolaKios';
 
+export * from './access.js';
 export * from './auth.js';
 export * from './cash-session.js';
 export {
   idSchema,
+  nameSchema,
   type VoidInfo,
   type VoidInput,
   voidSchema,

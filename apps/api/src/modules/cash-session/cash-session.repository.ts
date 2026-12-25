@@ -89,7 +89,12 @@ export class CashSessionRepository {
   /** `false`: the ID exists, or another session is open. */
   async insertSession(
     tx: Transaction,
-    session: { id: string; tenantId: string; openingCash: number },
+    session: {
+      id: string;
+      tenantId: string;
+      openingCash: number;
+      openedBy: string;
+    },
   ) {
     const inserted = await tx
       .insert(cashSessions)
@@ -103,11 +108,11 @@ export class CashSessionRepository {
     tx: Transaction,
     tenantId: string,
     id: string,
-    countedCash: number,
+    count: { countedCash: number; closedBy: string },
   ) {
     await tx
       .update(cashSessions)
-      .set({ countedCash, closedAt: new Date() })
+      .set({ ...count, closedAt: new Date() })
       .where(
         and(
           eq(cashSessions.tenantId, tenantId),
@@ -143,6 +148,7 @@ export class CashSessionRepository {
         kind: cashEntries.kind,
         amount: cashEntries.amount,
         note: cashEntries.note,
+        enteredBy: cashEntries.enteredBy,
         createdAt: cashEntries.createdAt,
       })
       .from(cashEntries)
@@ -166,8 +172,10 @@ export class CashSessionRepository {
       .select({
         id: cashSessions.id,
         openedAt: cashSessions.openedAt,
+        openedBy: cashSessions.openedBy,
         openingCash: cashSessions.openingCash,
         closedAt: cashSessions.closedAt,
+        closedBy: cashSessions.closedBy,
         countedCash: cashSessions.countedCash,
         expectedCash: sql`${cashSessions.openingCash} + ${entries}`.mapWith(
           Number,

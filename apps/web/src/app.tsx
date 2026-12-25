@@ -1,12 +1,20 @@
-import { useAuth, useClerk } from '@clerk/react';
-import { APP_NAME } from '@kelolakios/shared';
+import { APP_NAME, type Me } from '@kelolakios/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '@/components/app-shell';
+import { ErrorText } from '@/components/query-content';
 import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
-import { ShopDetailsPage, SignInPage, useMe } from '@/features/auth';
+import {
+  ChangePasswordPage,
+  ShopDetailsPage,
+  SignInPage,
+  useForgetMe,
+  useMe,
+  UsersPage,
+  useSignOut,
+} from '@/features/auth';
 import { CashSessionStatus, SessionHistoryPage } from '@/features/cash-session';
 import { DesignJobsPage } from '@/features/design-jobs';
 import { ExpensesPage } from '@/features/expenses';
@@ -14,6 +22,7 @@ import { PriceListPage } from '@/features/price-list';
 import { ReportsPage } from '@/features/reports';
 import { CounterPage, SalesPage } from '@/features/sales';
 import { LowStockNotice, StockPage } from '@/features/stock';
+import { AccessProvider, useAccess } from '@/lib/access';
 import { errorMessage } from '@/lib/error-message';
 import { createQueryClient } from '@/lib/query-client';
 import { MENU } from './menu';
@@ -28,68 +37,98 @@ const PAGES: Record<string, ReactNode> = {
   '/laporan': <ReportsPage />,
   '/riwayat-kas': <SessionHistoryPage />,
   '/data-toko': <ShopDetailsPage />,
+  '/pengguna': <UsersPage />,
 };
 
 export function App() {
-  const { isSignedIn, userId } = useAuth();
-
-  // Also covers the time while Clerk loads; the page says so itself.
-  return isSignedIn ? (
-    // The key drops everything that was loaded for another account.
-    <LoadedData key={userId}>
-      <SignedInApp />
-    </LoadedData>
-  ) : (
-    <SignInPage />
+  const [client] = useState(() => createQueryClient());
+  return (
+    <QueryClientProvider client={client}>
+      <Entrance />
+    </QueryClientProvider>
   );
 }
 
-function LoadedData({ children }: { children: ReactNode }) {
-  const [client] = useState(createQueryClient);
+/** Finds out who is signed in, and shows the app only to them. */
+function Entrance() {
+  const me = useMe();
+  const forgetMe = useForgetMe();
+  const signOut = useSignOut();
+
+  if (me.isPending) {
+    return <StatusScreen message="Memuat…" />;
+  }
+  if (me.data === undefined) {
+    return (
+      <StatusScreen message={errorMessage(me.error)}>
+        <Button className="h-11 w-48" onClick={() => void me.refetch()}>
+          Coba lagi
+        </Button>
+      </StatusScreen>
+    );
+  }
+  if (me.data === null) {
+    return <SignInPage />;
+  }
+
+  const signOutButton = (
+    <>
+      <ErrorText error={signOut.error} />
+      <Button
+        variant="outline"
+        className="h-11 w-full"
+        disabled={signOut.isPending}
+        onClick={() => signOut.mutate()}
+      >
+        Keluar
+      </Button>
+    </>
+  );
+  if (me.data.mustChangePassword) {
+    return (
+      <ChangePasswordPage username={me.data.username}>
+        {signOutButton}
+      </ChangePasswordPage>
+    );
+  }
+  return (
+    // The key drops everything that was loaded for another user.
+    <LoadedData key={me.data.id} onSignedOut={forgetMe}>
+      <AccessProvider role={me.data.role}>
+        <SignedInApp me={me.data} signOutButton={signOutButton} />
+      </AccessProvider>
+    </LoadedData>
+  );
+}
+
+function LoadedData({
+  onSignedOut,
+  children,
+}: {
+  onSignedOut: () => void;
+  children: ReactNode;
+}) {
+  const [client] = useState(() => createQueryClient(onSignedOut));
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-function SignedInApp() {
-  const { signOut } = useClerk();
-  const me = useMe();
-
-  const signOutButton = (
-    <Button
-      variant="outline"
-      className="h-11 w-full"
-      onClick={() => void signOut()}
-    >
-      Keluar
-    </Button>
-  );
-
-  if (me.isFetching && !me.data) {
-    return <StatusScreen message="Memuat…" />;
-  }
-  if (!me.data) {
-    return (
-      <StatusScreen message={errorMessage(me.error)}>
-        <div className="flex w-48 flex-col gap-2">
-          <Button className="h-11" onClick={() => void me.refetch()}>
-            Coba lagi
-          </Button>
-          {signOutButton}
-        </div>
-      </StatusScreen>
-    );
-  }
-  if (me.data === 'no-access') {
-    return (
-      <StatusScreen message="Akun ini tidak memiliki akses ke KelolaKios.">
-        <div className="w-48">{signOutButton}</div>
-      </StatusScreen>
-    );
-  }
+function SignedInApp({
+  me,
+  signOutButton,
+}: {
+  me: Me;
+  signOutButton: ReactNode;
+}) {
+  const can = useAccess();
+  const menu = MENU.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => can(item.module, 'read')),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <AppShell
       title={APP_NAME}
-      groups={MENU}
+      groups={menu}
       status={
         <div className="flex items-center gap-3">
           <LowStockNotice />
@@ -99,14 +138,14 @@ function SignedInApp() {
       footer={
         <div className="flex flex-col gap-2">
           <p className="truncate text-sm text-muted-foreground">
-            {me.data.email}
+            {me.username}
           </p>
           {signOutButton}
         </div>
       }
     >
       <Routes>
-        {MENU.flatMap((group) => group.items).map((item) => (
+        {menu.flatMap((group) => group.items).map((item) => (
           <Route
             key={item.path}
             path={item.path}

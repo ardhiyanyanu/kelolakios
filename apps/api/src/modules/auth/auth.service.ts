@@ -1,45 +1,113 @@
-import { randomUUID } from 'node:crypto';
-import {
-  APP_NAME,
-  type Me,
-  type ShopDetails,
-  type TenantUser,
+import type {
+  Me,
+  ShopDetails,
+  SignIn,
+  SignInInfo,
 } from '@kelolakios/shared';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  PasswordHasher,
+  SessionService,
+  SignInService,
+} from '@nestjs/authentication';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { SignedInUser } from '../../common/signed-in-user.js';
-import { TransactionRunner } from '../../db/transaction.js';
 import { AuthRepository } from './auth.repository.js';
 
-export type SeedResult =
-  | { status: 'created' }
-  | { status: 'unchanged' }
-  | { status: 'email-changed'; previousEmail: string };
+const MAX_WRONG_PASSWORDS = 5;
+const LOCK_MS = 15 * 60_000;
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly repository: AuthRepository,
-    private readonly transactions: TransactionRunner,
+    private readonly passwords: PasswordHasher,
+    private readonly sessions: SessionService,
+    private readonly signIns: SignInService,
   ) {}
 
-  findByClerkUserId(clerkUserId: string): Promise<SignedInUser | undefined> {
-    return this.repository.findByClerkUserId(clerkUserId);
+  /** `host` is the Host header: the address in the browser. */
+  async findTenant(host: string | undefined) {
+    const name = host?.toLowerCase().replace(/:\d+$/, '');
+    return name ? this.repository.findTenantByHost(name) : undefined;
   }
 
-  /** `verifiedEmail` must be an address that Clerk has verified. */
-  linkByEmail(
-    verifiedEmail: string,
-    clerkUserId: string,
-  ): Promise<SignedInUser | undefined> {
-    return this.repository.linkByEmail(normalize(verifiedEmail), clerkUserId);
+  findSignedInUser(userId: string) {
+    return this.repository.findSignedInUser(userId);
   }
 
-  async getMe(tenantId: string, userId: string): Promise<Me> {
-    const me = await this.repository.findMe(tenantId, userId);
-    if (!me) {
-      throw new NotFoundException('Pengguna tidak ditemukan.');
+  async getSignInInfo(host: string | undefined): Promise<SignInInfo> {
+    return { tenantName: (await this.requireTenant(host)).name };
+  }
+
+  /** Also sets the session cookie on the response. */
+  async signIn(
+    host: string | undefined,
+    { username, password }: SignIn,
+  ): Promise<Me> {
+    const tenant = await this.requireTenant(host);
+    const user = await this.repository.findCredentials(tenant.id, username);
+    const mayTry =
+      user !== undefined &&
+      (await this.repository.countAttempt(
+        tenant.id,
+        user.id,
+        MAX_WRONG_PASSWORDS,
+        LOCK_MS,
+      ));
+    // Takes as long, and says the same, for an unknown or locked username.
+    const isRight = await this.passwords.verify(
+      password,
+      mayTry ? (user.passwordHash ?? undefined) : undefined,
+    );
+    if (!user || !isRight) {
+      throw new UnauthorizedException(
+        'Nama pengguna atau kata sandi salah. Setelah 5 kali salah, nama pengguna dikunci 15 menit.',
+      );
     }
-    return me;
+    await this.repository.clearAttempts(tenant.id, user.id);
+    await this.signIns.signIn(user.id, { method: 'password' });
+    return toMe(user, tenant.name);
+  }
+
+  async signOut(): Promise<void> {
+    await this.signIns.signOut();
+  }
+
+  async getMe(user: SignedInUser): Promise<Me> {
+    const { name } = await this.getShopDetails(user.tenantId);
+    return toMe(user, name);
+  }
+
+  /** Replaces a temporary password, and ends the user's other sessions. */
+  async changePassword(
+    user: SignedInUser,
+    sessionId: string,
+    password: string,
+  ): Promise<void> {
+    if (!user.mustChangePassword) {
+      throw new ConflictException('Kata sandi ini sudah diganti.');
+    }
+    const current = await this.repository.findPasswordHash(
+      user.tenantId,
+      user.id,
+    );
+    if (await this.passwords.verify(password, current ?? undefined)) {
+      throw new BadRequestException(
+        'Kata sandi baru harus berbeda dari kata sandi sementara.',
+      );
+    }
+    await this.repository.setPassword(user.tenantId, user.id, {
+      passwordHash: await this.passwords.hash(password),
+      mustChangePassword: false,
+    });
+    await this.sessions.revokeAll(user.id, { except: sessionId });
+    await this.signIns.rotateSession();
   }
 
   async getShopDetails(tenantId: string): Promise<ShopDetails> {
@@ -58,40 +126,20 @@ export class AuthService {
     return details;
   }
 
-  listUsers(tenantId: string): Promise<TenantUser[]> {
-    return this.repository.listUsers(tenantId);
-  }
-
-  /**
-   * Creates the Tenant and its Owner. Running it again with another email
-   * changes the Owner's email, so that the old address loses access.
-   */
-  seedOwner(rawEmail: string): Promise<SeedResult> {
-    const email = normalize(rawEmail);
-    return this.transactions.run(async (tx) => {
-      const owner = await this.repository.findFirstUser(tx);
-      if (!owner) {
-        const tenantId = randomUUID();
-        await this.repository.insertTenant(tx, {
-          id: tenantId,
-          name: APP_NAME,
-        });
-        await this.repository.insertUser(tx, {
-          id: randomUUID(),
-          tenantId,
-          email,
-        });
-        return { status: 'created' };
-      }
-      if (owner.email === email) {
-        return { status: 'unchanged' };
-      }
-      await this.repository.changeEmail(tx, owner, email);
-      return { status: 'email-changed', previousEmail: owner.email };
-    });
+  private async requireTenant(host: string | undefined) {
+    const tenant = await this.findTenant(host);
+    if (!tenant) {
+      throw new NotFoundException(
+        'Tidak ada toko di alamat ini. Periksa lagi alamatnya.',
+      );
+    }
+    return tenant;
   }
 }
 
-function normalize(email: string): string {
-  return email.trim().toLowerCase();
+function toMe(
+  { id, username, role, mustChangePassword }: SignedInUser,
+  tenantName: string,
+): Me {
+  return { id, username, role, mustChangePassword, tenantName };
 }

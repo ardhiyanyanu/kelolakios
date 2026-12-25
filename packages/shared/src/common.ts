@@ -45,6 +45,8 @@ export const voidSchema = z.object({ id: idSchema, reason: reasonSchema });
 export type VoidInput = z.infer<typeof voidSchema>;
 
 export interface VoidInfo {
+  /** The username. `null`: made before the app recorded it. */
+  enteredBy: string | null;
   reason: string;
   createdAt: string;
 }

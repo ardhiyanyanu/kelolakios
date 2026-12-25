@@ -51,7 +51,11 @@ export class SalesService {
     return this.repository.voidsByDay(tenantId, range, SHOP_TIME_ZONE);
   }
 
-  create(tenantId: string, input: CreateSale): Promise<Sale> {
+  create(
+    tenantId: string,
+    input: CreateSale,
+    enteredBy: string,
+  ): Promise<Sale> {
     return this.transactions.run(async (tx) => {
       const before = await this.repository.findById(tx, tenantId, input.id);
       if (before) {
@@ -98,6 +102,7 @@ export class SalesService {
           discountReason: input.discountReason,
           total,
           cashReceived: input.cashReceived,
+          enteredBy,
         },
         lines,
       );
@@ -110,12 +115,14 @@ export class SalesService {
         kind: 'sale',
         amount: total,
         note: '',
+        enteredBy,
       });
       await this.stock.takeForSale(
         tx,
         tenantId,
         input.id,
         stockUsed(priceList, input.lines),
+        enteredBy,
       );
       return toSale((await this.repository.findById(tx, tenantId, input.id))!);
     });
@@ -125,7 +132,12 @@ export class SalesService {
    * The refund leaves the drawer of the session that is open now, also when
    * the Sale belongs to a closed one. A closed session never changes.
    */
-  void(tenantId: string, saleId: string, input: VoidInput): Promise<Sale> {
+  void(
+    tenantId: string,
+    saleId: string,
+    input: VoidInput,
+    enteredBy: string,
+  ): Promise<Sale> {
     return this.transactions.run(async (tx) => {
       // A repeated request is answered even when no session is open any more.
       const before = await this.repository.findById(tx, tenantId, saleId);
@@ -149,6 +161,7 @@ export class SalesService {
         ...input,
         saleId,
         cashSessionId,
+        enteredBy,
       });
       await this.cashSession.addEntry(tx, tenantId, {
         id: input.id,
@@ -156,8 +169,15 @@ export class SalesService {
         kind: 'void',
         amount: -sale.total,
         note: input.reason,
+        enteredBy,
       });
-      await this.stock.returnFromSale(tx, tenantId, saleId, input.reason);
+      await this.stock.returnFromSale(
+        tx,
+        tenantId,
+        saleId,
+        input.reason,
+        enteredBy,
+      );
       return toSale((await this.repository.findById(tx, tenantId, saleId))!);
     });
   }
@@ -247,6 +267,7 @@ function toSale(stored: StoredSale): Sale {
   return {
     id: stored.id,
     number: `${stored.day.replaceAll('-', '')}-${String(stored.dailyNumber).padStart(3, '0')}`,
+    enteredBy: stored.enteredBy,
     createdAt: stored.createdAt.toISOString(),
     lines: stored.lines.map(
       (line): SaleLine => ({
@@ -270,6 +291,7 @@ function toSale(stored: StoredSale): Sale {
     change: stored.cashReceived - stored.total,
     void: stored.void && {
       reason: stored.void.reason,
+      enteredBy: stored.void.enteredBy,
       createdAt: stored.void.createdAt.toISOString(),
     },
   };
