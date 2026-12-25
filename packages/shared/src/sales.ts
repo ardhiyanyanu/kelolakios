@@ -47,6 +47,8 @@ export interface Sale {
   id: string;
   /** The day and a running number, such as 20261224-001. */
   number: string;
+  /** The username. `null`: made before the app recorded it. */
+  enteredBy: string | null;
   createdAt: string;
   lines: SaleLine[];
   subtotal: number;

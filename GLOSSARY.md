@@ -5,7 +5,7 @@ Runs the business side (sales, design orders, stock, simple finance) of a photoc
 ## Language
 
 **Tenant**:
-One business whose data is kept apart from every other business. There is one Tenant today.
+One business whose data is kept apart from every other business. It has its own web address and users.
 _Avoid_: Account, company
 
 **Outlet**:
@@ -24,8 +24,16 @@ Custom design work that runs over time and can be paid in parts before pickup.
 _Avoid_: Project, custom order
 
 **Owner**:
-The person with full access to the Tenant's data, and the only user today.
+The Role with full access to the Tenant's data, including its users.
 _Avoid_: Super admin, admin
+
+**Kasir**:
+The Role for staff who sell and take Design Jobs. Kasir cannot change prices or stock, and does not see Expenses or reports.
+_Avoid_: Cashier, staff
+
+**Role**:
+What decides which parts of the app a user may read or change. A user has one Role.
+_Avoid_: Permission, group
 
 **Down Payment**:
 The part of a Design Job's price paid before work starts. It is not returned if the customer cancels.
@@ -43,7 +51,7 @@ Cancelling a wrongly entered Sale, Expense or Design Job Payment, with a reason.
 _Avoid_: Delete, edit
 
 **Discount**:
-A rupiah amount the Owner takes off a Sale, separate from quantity tiers in the price list.
+A rupiah amount taken off a Sale, separate from quantity tiers in the price list.
 
 **Cash Session**:
 One day's use of the cash drawer, from opening cash to the closing count.

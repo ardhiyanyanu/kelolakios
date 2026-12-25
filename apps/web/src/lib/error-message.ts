@@ -4,9 +4,12 @@ import { HttpError } from './http-client';
 export function errorMessage(error: unknown): string {
   if (error instanceof HttpError) {
     if (error.status === 401) {
-      return 'Sesi Anda sudah berakhir. Muat ulang halaman, lalu masuk lagi.';
+      return 'Sesi Anda sudah berakhir. Silakan masuk lagi.';
     }
-    if ([400, 403, 404, 409].includes(error.status) && error.message) {
+    if (error.status === 403) {
+      return 'Anda tidak punya akses untuk melakukan ini.';
+    }
+    if ([400, 404, 409].includes(error.status) && error.message) {
       return error.message;
     }
     return 'Terjadi kesalahan di server. Coba lagi.';

@@ -8,6 +8,7 @@ import {
 } from '@kelolakios/shared';
 import { type ReactNode, useState } from 'react';
 import { ChoiceButton } from '@/components/choice-button';
+import { EnteredBy } from '@/components/entered-by';
 import { Modal } from '@/components/modal';
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
@@ -83,6 +84,7 @@ export function JobDialog({
           <p>
             <strong>{STATUS_LABELS[job.status]}</strong>
             {job.finishedAt && ` ${formatDateTime(job.finishedAt)}`}
+            {job.refundedBy && ` · uang dikembalikan oleh ${job.refundedBy}`}
           </p>
         ) : (
           <StatusChoice job={job} />
@@ -214,11 +216,12 @@ function Payment({
         <strong className={cn(payment.void && 'line-through')}>{amount}</strong>
         <p className="text-sm text-muted-foreground">
           {formatDateTime(payment.createdAt)}
+          <EnteredBy username={payment.enteredBy} />
         </p>
         {payment.void && (
           <p className="text-sm break-words text-destructive">
-            Dibatalkan {formatDateTime(payment.void.createdAt)}:{' '}
-            {payment.void.reason}
+            Dibatalkan {formatDateTime(payment.void.createdAt)}
+            <EnteredBy username={payment.void.enteredBy} />: {payment.void.reason}
           </p>
         )}
       </div>

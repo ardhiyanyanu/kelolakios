@@ -1,3 +1,4 @@
+import type { AccessModule } from '@kelolakios/shared';
 import {
   ChartColumnIcon,
   HistoryIcon,
@@ -7,26 +8,63 @@ import {
   ShoppingCartIcon,
   StoreIcon,
   TagIcon,
+  UsersIcon,
 } from 'lucide-react';
-import type { MenuGroup } from '@/components/app-shell';
+import type { MenuGroup, MenuItem } from '@/components/app-shell';
+
+interface AppMenuGroup extends MenuGroup {
+  /** `module`: shown to those who may read it. */
+  items: (MenuItem & { module: AccessModule })[];
+}
 
 /** In the order of docs/design.md. The first screen is Kasir. */
-export const MENU: MenuGroup[] = [
+export const MENU: AppMenuGroup[] = [
   {
     items: [
-      { label: 'Kasir', path: '/', icon: ShoppingCartIcon },
-      { label: 'Desain', path: '/desain', icon: PaletteIcon },
+      { label: 'Kasir', path: '/', icon: ShoppingCartIcon, module: 'sales' },
+      {
+        label: 'Desain',
+        path: '/desain',
+        icon: PaletteIcon,
+        module: 'design-jobs',
+      },
     ],
   },
   {
     label: 'Admin',
     items: [
-      { label: 'Stok', path: '/stok', icon: PackageIcon },
-      { label: 'Harga', path: '/harga', icon: TagIcon },
-      { label: 'Biaya', path: '/biaya', icon: ReceiptTextIcon },
-      { label: 'Laporan', path: '/laporan', icon: ChartColumnIcon },
-      { label: 'Riwayat Kas', path: '/riwayat-kas', icon: HistoryIcon },
-      { label: 'Data Toko', path: '/data-toko', icon: StoreIcon },
+      { label: 'Stok', path: '/stok', icon: PackageIcon, module: 'stock' },
+      { label: 'Harga', path: '/harga', icon: TagIcon, module: 'price-list' },
+      {
+        label: 'Biaya',
+        path: '/biaya',
+        icon: ReceiptTextIcon,
+        module: 'expenses',
+      },
+      {
+        label: 'Laporan',
+        path: '/laporan',
+        icon: ChartColumnIcon,
+        module: 'reports',
+      },
+      {
+        label: 'Riwayat Kas',
+        path: '/riwayat-kas',
+        icon: HistoryIcon,
+        module: 'cash-session',
+      },
+      {
+        label: 'Data Toko',
+        path: '/data-toko',
+        icon: StoreIcon,
+        module: 'shop',
+      },
+      {
+        label: 'Pengguna',
+        path: '/pengguna',
+        icon: UsersIcon,
+        module: 'users',
+      },
     ],
   },
 ];

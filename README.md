@@ -10,24 +10,20 @@ Version 1 is being built. The [implementation plan](docs/plan/README.md) shows w
 
 You need Node 24 (24.15 or newer), pnpm 12 and Docker.
 
-You also need a [Clerk](https://dashboard.clerk.com) application:
-
-- turn on Google as the only sign-in method;
-- set **Access mode** to **Invite-only**;
-- invite the Owner's Google address on the **Users** page.
-
 ```bash
 pnpm install
 cp .env.example .env
 docker compose up -d --wait
 pnpm db:migrate
-pnpm seed:owner owner@example.com   # the Owner's Google address
+pnpm tenant:create sandbox "Toko Contoh" owner sandbox.localhost
 pnpm dev
 ```
 
-Before `pnpm db:migrate`, put the two keys from Clerk's **API keys** page into `.env`.
+Open http://sandbox.localhost:5173 and sign in as `owner` with the temporary password that `pnpm tenant:create` prints. The address decides the Tenant. To try a second one, create it with another address that ends in `.localhost`.
 
-Open the `Local` address that Vite prints, normally http://localhost:5173. The API runs on http://localhost:3000; change `PORT` in `.env` if that port is taken. http://localhost:3000/health shows whether the API can reach the database.
+If your database is from before usernames, skip `pnpm tenant:create` and run `pnpm owner:reset sandbox`.
+
+The API runs on http://localhost:3000, and the web app passes `/api` to it; change `PORT` in `.env` if that port is taken. http://localhost:3000/health shows whether the API can reach the database.
 
 If the database is running but does not answer, check your VPN. Some VPNs block connections to Docker containers.
 
@@ -52,7 +48,8 @@ Run these in the repository root.
 | `pnpm typecheck` | checks the types |
 | `pnpm db:generate` | writes a migration from changes in the `*.schema.ts` files |
 | `pnpm db:migrate` | applies new migrations to the database |
-| `pnpm seed:owner <email>` | creates the Tenant and its Owner; with a new email, moves access to it |
+| `pnpm tenant:create <short name> "<shop name>" <username> <address>` | creates a Tenant with its Owner, and prints a temporary password |
+| `pnpm owner:reset <short name> [<username>]` | gives an Owner a new temporary password |
 
 The tests use their own database, `kelolakios_test`, and create it when it is missing.
 
@@ -60,7 +57,7 @@ The tests use their own database, `kelolakios_test`, and create it when it is mi
 
 - API: NestJS, TypeScript, PostgreSQL, Drizzle
 - Web: React, Vite, Tailwind CSS, shadcn/ui, installable as a PWA
-- Sign-in: Clerk with Google
+- Sign-in: username and password, with the NestJS authentication and authorization packages
 - Hosting: Railway
 
 ## Documents

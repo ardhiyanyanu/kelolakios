@@ -10,19 +10,17 @@ The app runs on Railway in Singapore as three services, described in [.railway/r
 
 A merge to `main` deploys, after the GitHub checks pass. New migrations are applied before the new API starts. If a migration fails, the old API keeps running.
 
+Only `web` has public addresses. It passes `/api` to `api` over the private network, and keeps the Host header, because the address decides the Tenant.
+
 ## Variables
+
+`railway.ts` sets all of them. There are no keys to set by hand.
 
 | Service | Variable | Value |
 |---|---|---|
-| `api` | `DATABASE_URL` | from `postgres`, set by `railway.ts` |
-| `api` | `WEB_ORIGIN` | the address of `web`, set by `railway.ts` |
-| `api` | `CLERK_SECRET_KEY` | **set by hand** |
-| `web` | `VITE_API_URL` | the address of `api`, set by `railway.ts` |
-| `web` | `VITE_CLERK_PUBLISHABLE_KEY` | **set by hand** |
-
-Set the two keys in the Railway dashboard. Never put them in git.
-
-The `VITE_` values are written into the web app when it is built, so redeploy `web` after changing one.
+| `api` | `DATABASE_URL` | from `postgres` |
+| `api` | `PORT` | 8080, where `web` looks for it |
+| `web` | `API_URL` | the private address of `api` |
 
 ## First setup
 
@@ -32,34 +30,63 @@ The code must be on `main` first. You need a Railway account on the Hobby plan, 
 2. In the Railway dashboard, create an **empty** project named `kelolakios`. Do not use **Deploy from GitHub repo**: it creates one service that cannot build this repository.
 3. In the repository folder, run `railway login`, then `railway link` and choose that project.
 4. Run `railway config plan` and read the changes. Then run `railway config apply`.
-5. In the settings of `api` and of `web`, under **Networking**, generate a domain with port **8080**. Both listen on that port.
-6. Set the two keys under **Variables**.
-7. Build both again, so that they get the new addresses and keys:
+5. Do [Domains](#domains).
+6. In the settings of `api` and of `web`, check that **Wait for CI** is on. If it cannot be turned on, accept Railway's pending permission request in [GitHub](https://github.com/settings/installations).
+7. [Create the Tenant](#create-a-tenant) `sandbox` at `kelolakios.ardhiyan.dev`.
 
-   ```bash
-   railway redeploy --service api --from-source
-   railway redeploy --service web --from-source
-   ```
+## Domains
 
-   A plain redeploy, such as the **Redeploy** button, reuses the old build.
-8. In the settings of `api` and of `web`, check that **Wait for CI** is on. If it cannot be turned on, accept Railway's pending permission request in [GitHub](https://github.com/settings/installations).
-9. Create the Owner:
+`web` has two custom domains, both on port 8080: `kelolakios.ardhiyan.dev` for the sandbox, and `*.kelolakios.ardhiyan.dev` for every other Tenant. The Hobby plan allows two for each service.
 
-   ```bash
-   railway ssh --service api node dist/seed-owner.js owner@example.com
-   ```
+1. Check under **Settings > Networking** of `web` that both are there. Add one that is missing with **Custom Domain**.
+2. For each, copy the DNS records that Railway shows to the DNS of `ardhiyan.dev`:
+   - `kelolakios.ardhiyan.dev`: a CNAME and a TXT record;
+   - `*.kelolakios.ardhiyan.dev`: a CNAME, a second CNAME for `_acme-challenge`, and a TXT record.
+3. If the DNS is at Cloudflare, set these records to **DNS only**. Its free certificate does not cover names this deep, and the `_acme-challenge` record must never be proxied.
+4. Wait until Railway shows both as active. It can take an hour, sometimes longer.
+5. Under **Settings > Networking** of `api`, delete any public domain.
 
-The first deployments in step 4 fail, because the domains and keys do not exist yet. Step 7 fixes that.
+## Moving from Clerk (V10)
+
+The deployed database becomes the sandbox: its Tenant gets the short name `sandbox`, and its user becomes the Owner `owner`, without a password. The app is unavailable between steps 2 and 4.
+
+1. Add the domains and their DNS records first, as in [Domains](#domains), because the certificates take time. Leave the public domain of `api` for step 5.
+2. Merge to `main`.
+3. Run `railway config plan`, read the changes, then `railway config apply`. This also removes the Clerk variables.
+4. If `web` does not start by itself, run `railway redeploy --service web --from-source`.
+5. Delete the public domain of `api`, and the generated `up.railway.app` domain of `web`. No Tenant has that address.
+6. [Reset the password](#reset-the-password-of-an-owner) of `sandbox`, and sign in as `owner`.
+7. Delete the application in the Clerk dashboard.
+
+## Create a Tenant
+
+```bash
+railway ssh --service api node dist/create-tenant.js maju "'Toko Maju'" owner maju.kelolakios.ardhiyan.dev
+```
+
+The values are the short name, the shop name, the username of the Owner and the full address. The extra quotes keep a shop name with a space together. The script prints a temporary password, which the Owner must change at the first sign-in. The address works at once, because the wildcard domain covers it.
+
+On your own computer, use `pnpm tenant:create` with an address such as `maju.localhost`.
+
+## Reset the password of an Owner
+
+```bash
+railway ssh --service api node dist/reset-owner-password.js maju
+```
+
+It prints a temporary password, ends the lock after wrong passwords, and signs the Owner out everywhere. When a Tenant has more than one Owner, add the username at the end. The Owner resets the passwords of other users in the app, under **Pengguna**.
+
+On your own computer, use `pnpm owner:reset`.
 
 ## Troubleshooting
 
 | Problem | Cause and fix |
 |---|---|
 | A domain answers 502, "Application failed to respond" | The domain has the wrong port. Set it to 8080. |
-| The web app calls `https://me/` | `web` was built before `api` had a domain. Build it again with `railway redeploy --service web --from-source`. |
-| The browser blocks calls to the API (CORS) | `api` started before `web` had a domain. Deploy `api` again. |
+| A domain answers 404 from Railway | The TXT record is missing. |
+| The app opens, but every action fails | `web` does not reach `api`. Check that `api` runs, and that `API_URL` of `web` ends in `:8080`. |
+| "Tidak ada toko di alamat ini" | No Tenant has this address. Compare it with the table `tenant_hosts`. |
 | A merge does not deploy | The service has no deployment trigger, for example because the repository was connected before the Railway GitHub App was installed. Run `railway service source connect --service api --repo <owner>/kelolakios --branch main`, the same for `web`, then `railway config apply` to turn on Wait for CI. |
-| "Akun ini tidak memiliki akses" for the Owner | The Owner is not in the production database. Run step 9. |
 
 ## Changing the setup
 

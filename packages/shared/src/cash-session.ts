@@ -40,18 +40,23 @@ export interface CashEntry {
   /** Negative when the cash leaves the drawer. */
   amount: number;
   note: string;
+  /** The username. `null`: made before the app recorded it. */
+  enteredBy: string | null;
   createdAt: string;
 }
 
 export interface CashSession {
   id: string;
   openedAt: string;
+  /** The username. `null`: made before the app recorded it. */
+  openedBy: string | null;
   openingCash: number;
   /** The opening cash plus every entry. */
   expectedCash: number;
   /** `null` while the session is open. */
   closed: {
     closedAt: string;
+    closedBy: string | null;
     countedCash: number;
     /** Counted minus expected: negative when cash is missing. */
     difference: number;

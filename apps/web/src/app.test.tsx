@@ -4,17 +4,6 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 
-const session = vi.hoisted(() => ({ isSignedIn: true }));
-
-vi.mock('@clerk/react', () => ({
-  getToken: () => Promise.resolve('token'),
-  useAuth: () => ({ ...session, userId: 'user_1' }),
-  useClerk: () => ({ signOut: vi.fn() }),
-  SignIn: () => <p>formulir masuk</p>,
-  ClerkLoading: () => null,
-  ClerkFailed: () => null,
-}));
-
 const PAPER = '6a1f6c1e-6f0e-4d57-9a53-0d1d0c4f3b11';
 const variant = (id: string, paperSize: string) => ({
   id,
@@ -35,6 +24,14 @@ const openSession = {
   closed: null,
 };
 
+const me = {
+  id: 'u1',
+  username: 'siti',
+  role: 'owner',
+  tenantName: 'Toko Maju',
+  mustChangePassword: false,
+};
+
 const stockItem = (id: string, kind: string, name: string, quantity: number) => ({
   id,
   kind,
@@ -51,10 +48,9 @@ let answers: Record<string, Answer | (() => Promise<Answer>)>;
 const sent: { route: string; body: Record<string, unknown> }[] = [];
 
 beforeEach(() => {
-  session.isSignedIn = true;
   sent.length = 0;
   answers = {
-    'GET /me': { body: { email: 'owner@example.com', tenantName: 'Toko' } },
+    'GET /me': { body: me },
     'GET /shop': { body: { name: 'Toko Maju', address: '', phone: '' } },
     'GET /cash-sessions/current': {
       body: { session: openSession, entries: [] },
@@ -80,7 +76,7 @@ beforeEach(() => {
     },
   };
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-    const route = `${init.method} ${new URL(url).pathname}`;
+    const route = `${init.method} ${new URL(url, 'http://test').pathname.replace(/^\/api/, '')}`;
     if (init.method !== 'GET') {
       sent.push({ route, body: JSON.parse(init.body as string) });
     }
@@ -108,12 +104,62 @@ function renderApp(path = '/') {
 }
 
 describe('entering the app', () => {
-  it('shows the sign-in form to a visitor', () => {
-    session.isSignedIn = false;
+  it('signs a visitor in, after a wrong password', async () => {
+    answers['GET /me'] = { status: 401 };
+    answers['GET /sign-in'] = { body: { tenantName: 'Toko Maju' } };
+    answers['POST /sign-in'] = { status: 401 };
+    const user = renderApp();
+
+    await user.type(await screen.findByLabelText('Nama pengguna'), ' Siti');
+    await user.type(screen.getByLabelText('Kata sandi'), 'salah{Enter}');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/salah/);
+    answers['POST /sign-in'] = { body: me };
+    await user.click(screen.getByRole('button', { name: 'Masuk' }));
+
+    expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
+    expect(sent[0]!.body).toEqual({ username: 'siti', password: 'salah' });
+  });
+
+  it('says when no shop is at this address', async () => {
+    const message = 'Tidak ada toko di alamat ini.';
+    answers['GET /me'] = { status: 401 };
+    answers['GET /sign-in'] = { status: 404, body: { message } };
 
     renderApp();
 
-    expect(screen.getByText('formulir masuk')).toBeDefined();
+    expect(await screen.findByText(message)).toBeDefined();
+    expect(screen.queryByLabelText('Kata sandi')).toBeNull();
+  });
+
+  it('asks for a new password after a temporary one', async () => {
+    answers['GET /me'] = { body: { ...me, mustChangePassword: true } };
+    answers['PUT /me/password'] = async () => {
+      answers['GET /me'] = { body: me };
+      return {};
+    };
+    const user = renderApp();
+
+    await user.type(await screen.findByLabelText(/^Kata sandi baru/), 'rahasia1');
+    await user.type(screen.getByLabelText(/^Ulangi/), 'rahasia2{Enter}');
+    expect(screen.getByRole('alert').textContent).toMatch(/tidak sama/);
+    expect(sent).toEqual([]);
+    await user.type(screen.getByLabelText(/^Ulangi/), '{Backspace}1{Enter}');
+
+    expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
+    expect(sent[0]!.body).toEqual({ password: 'rahasia1' });
+  });
+
+  it('shows the sign-in form when the session ends during use', async () => {
+    answers['GET /sign-in'] = { body: { tenantName: 'Toko Maju' } };
+    answers['GET /sales'] = { status: 401 };
+    const user = renderApp();
+
+    await user.click(
+      await screen.findByRole('tab', { name: 'Daftar Transaksi' }),
+    );
+
+    expect(await screen.findByLabelText('Kata sandi')).toBeDefined();
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 
   it('shows the menu in order, starting at Kasir', async () => {
@@ -133,6 +179,7 @@ describe('entering the app', () => {
       'Laporan',
       'Riwayat Kas',
       'Data Toko',
+      'Pengguna',
     ]);
     expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
   });
@@ -142,7 +189,7 @@ describe('entering the app', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Kecilkan menu' }),
     );
-    expect(screen.queryByText('owner@example.com')).toBeNull();
+    expect(screen.queryByText('siti')).toBeNull();
     cleanup();
 
     renderApp();
@@ -150,18 +197,21 @@ describe('entering the app', () => {
     const expand = await screen.findByRole('button', { name: 'Lebarkan menu' });
     expect(screen.getByRole('link', { name: 'Riwayat Kas' })).toBeDefined();
     await user.click(expand);
-    expect(screen.getByText('owner@example.com')).toBeDefined();
+    expect(screen.getByText('siti')).toBeDefined();
   });
 
-  it.each([
-    [403, 'Akun ini tidak memiliki akses ke KelolaKios.'],
-    [500, 'Terjadi kesalahan di server. Coba lagi.'],
-  ])('explains an API answer of %i in Indonesian', async (status, message) => {
-    answers['GET /me'] = { status };
+  it('explains an error of the API in Indonesian', async () => {
+    answers['GET /me'] = { status: 500 };
 
     renderApp();
 
-    expect(await screen.findByText(message)).toBeDefined();
+    expect(
+      await screen.findByText(
+        'Terjadi kesalahan di server. Coba lagi.',
+        undefined,
+        { timeout: 3_000 },
+      ),
+    ).toBeDefined();
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 });
@@ -515,4 +565,64 @@ describe('a Design Job', () => {
 
     expect(sent[0]!.body).toMatchObject({ refund: 50_000 });
   });
+});
+
+describe('a Kasir', () => {
+  beforeEach(() => {
+    answers['GET /me'] = { body: { ...me, role: 'kasir' } };
+  });
+
+  it('sees no Biaya, Laporan or Pengguna, also not by address', async () => {
+    renderApp('/biaya');
+
+    // Sent to the first screen.
+    expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
+    expect(
+      screen.getAllByRole('link').map((link) => link.textContent),
+    ).toEqual(['Kasir', 'Desain', 'Stok', 'Harga', 'Riwayat Kas', 'Data Toko']);
+  });
+
+  it.each([
+    ['/harga', 'Fotokopi', ['Tambah layanan', 'Ubah Fotokopi']],
+    ['/stok', 'Pulpen', ['Terima barang', 'Tambah bahan', 'Ubah Pulpen']],
+    ['/data-toko', undefined, ['Simpan']],
+  ])('reads %s without buttons to change it', async (path, text, hidden) => {
+    renderApp(path);
+
+    if (text) await screen.findAllByText(text);
+    else await screen.findByLabelText('Nama toko');
+
+    for (const name of hidden) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+  });
+});
+
+it('adds a Kasir with a temporary password', async () => {
+  answers['GET /users'] = {
+    body: [{ id: 'u1', username: 'siti', role: 'owner', active: true }],
+  };
+  answers['POST /users'] = {};
+  const user = renderApp('/pengguna');
+  await user.click(
+    await screen.findByRole('button', { name: 'Tambah pengguna' }),
+  );
+  const form = within(await screen.findByRole('dialog'));
+
+  await user.type(form.getByLabelText(/^Nama pengguna/), 'Budi');
+  await user.type(form.getByLabelText(/^Kata sandi/), 'pendek{Enter}');
+  expect(form.getByRole('alert').textContent).toMatch(/minimal 8/);
+  await user.type(form.getByLabelText(/^Kata sandi/), '123{Enter}');
+
+  expect(sent).toEqual([
+    {
+      route: 'POST /users',
+      body: {
+        id: expect.any(String),
+        username: 'budi',
+        role: 'kasir',
+        password: 'pendek123',
+      },
+    },
+  ]);
 });

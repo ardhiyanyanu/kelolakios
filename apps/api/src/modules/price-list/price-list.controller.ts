@@ -10,6 +10,7 @@ import {
   saveServiceSchema,
 } from '@kelolakios/shared';
 import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { Access } from '../../common/access.js';
 import { TenantId } from '../../common/tenant-id.decorator.js';
 import { PriceListService } from './price-list.service.js';
 
@@ -17,11 +18,13 @@ import { PriceListService } from './price-list.service.js';
 export class PriceListController {
   constructor(private readonly service: PriceListService) {}
 
+  @Access('price-list', 'read')
   @Get()
   get(@TenantId() tenantId: string) {
     return this.service.getPriceList(tenantId);
   }
 
+  @Access('price-list', 'write')
   @Post('goods')
   createGoods(
     @TenantId() tenantId: string,
@@ -30,6 +33,7 @@ export class PriceListController {
     return this.service.createGoods(tenantId, body);
   }
 
+  @Access('price-list', 'write')
   @Put('goods/:id')
   updateGoods(
     @TenantId() tenantId: string,
@@ -39,6 +43,7 @@ export class PriceListController {
     return this.service.updateGoods(tenantId, id, body);
   }
 
+  @Access('price-list', 'write')
   @Post('services')
   createService(
     @TenantId() tenantId: string,
@@ -47,6 +52,7 @@ export class PriceListController {
     return this.service.createService(tenantId, body);
   }
 
+  @Access('price-list', 'write')
   @Put('services/:id')
   updateService(
     @TenantId() tenantId: string,

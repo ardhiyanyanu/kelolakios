@@ -1,135 +1,207 @@
-import { randomUUID } from 'node:crypto';
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import { sql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { AppModule } from '../src/app.module.js';
-import { tenants, users } from '../src/modules/auth/auth.schema.js';
-import { AuthService } from '../src/modules/auth/auth.service.js';
-import { ClerkGateway } from '../src/modules/auth/clerk.gateway.js';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import { tenants as tenantRows } from '../src/modules/auth/auth.schema.js';
+import { TenantsService } from '../src/modules/auth/tenants.service.js';
+import { type Api, PASSWORD, startApi } from './api.js';
 
-/** In these tests the session token is the Clerk user ID itself. */
-const verifiedEmails = new Map<string, string>();
-const fakeClerk: Pick<
-  ClerkGateway,
-  'verifySessionToken' | 'findVerifiedEmail'
-> = {
-  verifySessionToken: (token) =>
-    token.startsWith('user_')
-      ? Promise.resolve(token)
-      : Promise.reject(new Error('bad token')),
-  findVerifiedEmail: (id) => Promise.resolve(verifiedEmails.get(id)),
-};
-
-const db = drizzle(process.env.DATABASE_URL!);
-let app: INestApplication;
+let api: Api;
 
 beforeAll(async () => {
-  const module = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ClerkGateway)
-    .useValue(fakeClerk)
-    .compile();
-  app = module.createNestApplication({ logger: false });
-  await app.init();
+  api = await startApi();
 });
-
-beforeEach(async () => {
-  await db.execute(sql`truncate ${users}, ${tenants} cascade`);
-  verifiedEmails.clear();
+beforeEach(() => api.reset());
+afterEach(() => {
+  vi.useRealTimers();
 });
+afterAll(() => api.stop());
 
-afterAll(async () => {
-  await app.close();
-  await db.$client.end();
-});
+const signIn = (
+  username: string,
+  password = PASSWORD,
+  headers: Record<string, string> = { Host: 'a.localhost:5173' },
+) => api.send(headers, 'post', '/sign-in', { username, password });
 
-function get(path: string, token?: string) {
-  const call = request(app.getHttpServer()).get(path);
-  return token ? call.set('Authorization', `Bearer ${token}`) : call;
-}
-
-async function addTenant(name: string, email: string, clerkUserId?: string) {
-  const tenantId = randomUUID();
-  await db.insert(tenants).values({ id: tenantId, name });
-  await db
-    .insert(users)
-    .values({ id: randomUUID(), tenantId, email, clerkUserId });
-}
+/** What a browser sends after this sign-in. */
+const cookieOf = (answer: { headers: Record<string, unknown> }) =>
+  (answer.headers['set-cookie'] as string[])[0]!.split(';')[0]!;
 
 describe('sign-in', () => {
-  it.each(['/me', '/users'])('refuses %s without a session', async (path) => {
-    expect((await get(path)).status).toBe(401);
+  it('gives a cookie that opens the app, until sign-out', async () => {
+    const answer = await signIn(' A ').expect(200);
+
+    const me = {
+      id: api.idOf('a'),
+      username: 'a',
+      role: 'owner',
+      tenantName: 'Toko a',
+      mustChangePassword: false,
+    };
+    expect(answer.body).toEqual(me);
+    expect((answer.headers['set-cookie'] as unknown as string[])[0]).toMatch(
+      /^__Host-sid=.*HttpOnly.*Secure/,
+    );
+    const headers = { Host: 'a.localhost', Cookie: cookieOf(answer) };
+    expect((await api.send(headers, 'get', '/me')).body).toEqual(me);
+    await api.send(headers, 'post', '/sign-out').expect(204);
+    await api.send(headers, 'get', '/me').expect(401);
   });
 
-  it('refuses a token that Clerk does not accept', async () => {
-    expect((await get('/me', 'forged')).status).toBe(401);
+  it('is needed for every route', async () => {
+    await api.send({ Host: 'a.localhost' }, 'get', '/me').expect(401);
+    await api.send({ Host: 'a.localhost' }, 'get', '/sales').expect(401);
   });
 
-  it('refuses a Clerk account that is not on record', async () => {
-    await addTenant('Toko', 'owner@example.com');
-    verifiedEmails.set('user_stranger', 'stranger@example.com');
+  it('says the same for a wrong password and an unknown username', async () => {
+    const wrong = await signIn('a', 'salah').expect(401);
+    const unknown = await signIn('siapa').expect(401);
 
-    const response = await get('/me', 'user_stranger');
-
-    expect(response.status).toBe(403);
-    expect(response.body.message).toBe('Akun ini tidak memiliki akses.');
+    expect(wrong.body.message).toMatch(/^Nama pengguna atau kata sandi salah/);
+    expect(unknown.body.message).toBe(wrong.body.message);
   });
 
-  it('refuses an account without a verified email', async () => {
-    await addTenant('Toko', 'owner@example.com');
+  it('is locked for 15 minutes after 5 wrong passwords in a row', async () => {
+    for (let i = 0; i < 4; i++) await signIn('a', 'salah').expect(401);
+    await signIn('a').expect(200);
+    // The right password started the count again.
+    for (let i = 0; i < 5; i++) await signIn('a', 'salah').expect(401);
 
-    expect((await get('/me', 'user_unverified')).status).toBe(403);
+    await signIn('a').expect(401);
+    await signIn('kasir').expect(200);
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: Date.now() + 15 * 60_000 + 1_000,
+    });
+
+    await signIn('a', 'salah').expect(401);
+    await signIn('a').expect(200);
   });
 
-  it('lets the seeded Owner in by email, then by Clerk account', async () => {
-    await app.get(AuthService).seedOwner(' Owner@Example.com ');
-    verifiedEmails.set('user_owner', 'OWNER@example.com');
+  it('checks no more than 5 passwords sent at once', async () => {
+    const guesses = Array.from({ length: 12 }, () => signIn('a', 'salah'));
+    await Promise.all(guesses);
 
-    const first = await get('/me', 'user_owner');
-    verifiedEmails.clear();
-    const second = await get('/me', 'user_owner');
+    await signIn('a').expect(401);
+  });
 
-    const me = { email: 'owner@example.com', tenantName: 'KelolaKios' };
-    expect([first.body, second.body]).toEqual([me, me]);
+  it('is refused when another website sends it', async () => {
+    const headers = { Host: 'a.localhost', Origin: 'https://evil.example' };
+
+    await signIn('a', PASSWORD, headers).expect(403);
+    await api
+      .send({ ...api.a.headers(), ...headers }, 'put', '/shop', {
+        name: 'x',
+        address: '',
+        phone: '',
+      })
+      .expect(401);
+  });
+
+  it('lasts 30 days, renewed while it is used', async () => {
+    const day = 24 * 60 * 60_000;
+    const start = Date.now();
+    const after = (days: number) =>
+      vi.useFakeTimers({ toFake: ['Date'], now: start + days * day });
+
+    after(29);
+    await api.a.get('/me').expect(200);
+    after(58);
+    await api.a.get('/me').expect(200);
+    after(89);
+    await api.a.get('/me').expect(401);
   });
 });
 
-describe('seeding the Owner', () => {
-  it('changes nothing when run twice, and moves access on a new email', async () => {
-    const auth = app.get(AuthService);
-    verifiedEmails.set('user_typo', 'typo@example.com');
+describe('the address', () => {
+  it('names the shop, or says that there is none', async () => {
+    const info = await api.send({ Host: 'b.localhost' }, 'get', '/sign-in');
+    expect(info.body).toEqual({ tenantName: 'Toko b' });
 
-    expect(await auth.seedOwner('typo@example.com')).toEqual({
-      status: 'created',
-    });
-    expect(await auth.seedOwner('typo@example.com')).toEqual({
-      status: 'unchanged',
-    });
-    expect((await get('/me', 'user_typo')).status).toBe(200);
-    await auth.seedOwner('owner@example.com');
+    const unknown = { Host: 'c.localhost' };
+    const answer = await api.send(unknown, 'get', '/sign-in').expect(404);
+    expect(answer.body.message).toMatch(/^Tidak ada toko di alamat ini/);
+    await signIn('a', PASSWORD, unknown).expect(404);
+  });
 
-    expect((await get('/me', 'user_typo')).status).toBe(403);
-    expect(await db.select().from(tenants)).toHaveLength(1);
-    expect(await db.select().from(users)).toHaveLength(1);
+  it('lets in only users of its own Tenant', async () => {
+    await signIn('a', PASSWORD, { Host: 'b.localhost' }).expect(401);
+
+    const copied = { ...api.a.headers(), Host: 'b.localhost' };
+    await api.send(copied, 'get', '/me').expect(401);
+    await api.send(copied, 'get', '/shop').expect(401);
+    // The session still works where it belongs.
+    await api.a.get('/me').expect(200);
   });
 });
 
-// Copy this pattern for each new module: two Tenants, and each sees only its own.
-describe('Tenant separation', () => {
-  beforeEach(async () => {
-    await addTenant('Toko A', 'a@example.com', 'user_a');
-    await addTenant('Toko B', 'b@example.com', 'user_b');
+describe('the scripts', () => {
+  it('make a Tenant whose Owner must change the password', async () => {
+    const tenants = api.app.get(TenantsService);
+    const first = await tenants.create({
+      shortName: 'maju',
+      shopName: 'Toko Maju',
+      ownerUsername: 'owner',
+      host: 'maju.localhost',
+    });
+    const Host = 'maju.localhost';
+    const headers = {
+      Host,
+      Cookie: cookieOf(await signIn('owner', first, { Host }).expect(200)),
+    };
+
+    await api.send(headers, 'get', '/me').expect(200);
+    await api.send(headers, 'get', '/sales').expect(403);
+    await api
+      .send(headers, 'put', '/me/password', { password: first })
+      .expect(400);
+    const changed = await api
+      .send(headers, 'put', '/me/password', { password: 'baru sekali' })
+      .expect(204);
+
+    headers.Cookie = cookieOf(changed);
+    expect((await api.send(headers, 'get', '/me')).body).toMatchObject({
+      tenantName: 'Toko Maju',
+      mustChangePassword: false,
+    });
+    expect((await api.send(headers, 'get', '/users')).body).toHaveLength(1);
+    await signIn('owner', first, { Host }).expect(401);
+    await api
+      .send(headers, 'put', '/me/password', { password: 'lagi lagi' })
+      .expect(409);
   });
 
-  it.each([
-    ['user_a', 'a@example.com', 'Toko A'],
-    ['user_b', 'b@example.com', 'Toko B'],
-  ])('shows %s only its own Tenant', async (token, email, tenantName) => {
-    expect((await get('/me', token)).body).toEqual({ email, tenantName });
-    expect((await get('/users', token)).body).toEqual([
-      { id: expect.any(String), email },
-    ]);
+  it('refuse a short name or an address that is taken, and save nothing', async () => {
+    const tenants = api.app.get(TenantsService);
+    const input = {
+      shortName: 'maju',
+      shopName: 'Toko Maju',
+      ownerUsername: 'owner',
+      host: 'a.localhost',
+    };
+
+    await expect(tenants.create(input)).rejects.toThrow('already belongs');
+    await expect(
+      tenants.create({ ...input, shortName: 'a', host: 'x.localhost' }),
+    ).rejects.toThrow('already a Tenant');
+    const rows = await api.db.select().from(tenantRows);
+    expect(rows).toHaveLength(2);
+  });
+
+  it('reset the password of an Owner', async () => {
+    for (let i = 0; i < 5; i++) await signIn('a', 'salah');
+
+    const reset = await api.app.get(TenantsService).resetOwnerPassword('a');
+
+    expect(reset.username).toBe('a');
+    await api.a.get('/me').expect(401);
+    const { body } = await signIn('a', reset.password).expect(200);
+    expect(body.mustChangePassword).toBe(true);
   });
 });

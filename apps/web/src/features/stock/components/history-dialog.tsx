@@ -3,6 +3,7 @@ import type {
   StockKind,
   StockMovementKind,
 } from '@kelolakios/shared';
+import { EnteredBy } from '@/components/entered-by';
 import { Modal } from '@/components/modal';
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,7 @@ export function HistoryDialog({
               </p>
               <p className="text-xs text-muted-foreground">
                 {formatDateTime(movement.createdAt)}
-                {movement.enteredBy && ` · ${movement.enteredBy}`}
+                <EnteredBy username={movement.enteredBy} />
               </p>
             </div>
             <strong className="tabular-nums">

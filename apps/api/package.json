@@ -11,12 +11,13 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "seed:owner": "nest build && node --env-file-if-exists=../../.env dist/seed-owner.js"
+    "tenant:create": "nest build && node --env-file-if-exists=../../.env dist/create-tenant.js",
+    "owner:reset": "nest build && node --env-file-if-exists=../../.env dist/reset-owner-password.js"
   },
   "dependencies": {
-    "@clerk/backend": "^3.41.0",
     "@kelolakios/shared": "workspace:*",
     "@nestjs/authentication": "^1.1.0",
+    "@nestjs/authorization": "^1.0.0",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
     "@nestjs/drizzle": "0.0.2",

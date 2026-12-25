@@ -10,7 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, rupiah } from '../../db/columns.js';
-import { tenants } from '../auth/auth.schema.js';
+import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 import { cashSessions } from '../cash-session/cash-session.schema.js';
 
 const tenantId = () =>
@@ -54,9 +54,13 @@ export const expenses = pgTable(
     day: date({ mode: 'string' }).notNull(),
     description: text().notNull(),
     amount: rupiah('amount').notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
-  (table) => [index('expenses_tenant_day_idx').on(table.tenantId, table.day)],
+  (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
+    index('expenses_tenant_day_idx').on(table.tenantId, table.day),
+  ],
 );
 
 export const expenseVoids = pgTable(
@@ -73,9 +77,11 @@ export const expenseVoids = pgTable(
     cashSessionId: cashSessionId(),
     day: date({ mode: 'string' }).notNull(),
     reason: text().notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
   (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
     index('expense_voids_tenant_day_idx').on(table.tenantId, table.day),
   ],
 );

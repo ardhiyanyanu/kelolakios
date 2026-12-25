@@ -99,7 +99,7 @@ describe('starting stock and adjustments', () => {
         kind: 'adjustment',
         change: -10,
         reason: 'rusak',
-        enteredBy: 'a@example.com',
+        enteredBy: 'a',
         createdAt: expect.any(String),
       },
       { kind: 'start', change: 1_000 },

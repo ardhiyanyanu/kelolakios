@@ -1,0 +1,1726 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bedcd15d-0ef7-4eb7-8f38-14d3c7e94a0b",
+  "prevIds": [
+    "bc2841b0-fa71-402a-933e-dd30cea90806"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sessions"
+      ],
+      "writes": [
+        "s|tbl|public.sessions",
+        "n|tbl|public.sessions",
+        "e|tbl|public.sessions",
+        "n|rel|public.sessions",
+        "n|type|public.sessions",
+        "n|rel|public.sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenant_hosts"
+      ],
+      "writes": [
+        "s|tbl|public.tenant_hosts",
+        "n|tbl|public.tenant_hosts",
+        "e|tbl|public.tenant_hosts",
+        "n|rel|public.tenant_hosts",
+        "n|type|public.tenant_hosts",
+        "n|rel|public.tenant_hosts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_email_key",
+        "n|uq|public.users.users_email_key",
+        "e|uq|public.users.users_email_key",
+        "n|con|public.users.users_email_key",
+        "n|rel|public.users_email_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "e|col|public.users.email"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.users.email"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_clerk_user_id_key",
+        "n|uq|public.users.users_clerk_user_id_key",
+        "e|uq|public.users.users_clerk_user_id_key",
+        "n|con|public.users.users_clerk_user_id_key",
+        "n|rel|public.users_clerk_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "e|col|public.users.clerk_user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.users.clerk_user_id"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "users",
+        "users_tenant_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.users_tenant_id_idx",
+        "n|idx|public.users_tenant_id_idx",
+        "e|idx|public.users_tenant_id_idx",
+        "n|rel|public.users_tenant_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.users",
+        "n|sch|public",
+        "e|col|public.users.tenant_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenants",
+        "short_name"
+      ],
+      "writes": [
+        "s|col|public.tenants.short_name",
+        "n|col|public.tenants.short_name",
+        "e|col|public.tenants.short_name"
+      ],
+      "reads": [
+        "n|tbl|public.tenants",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "username"
+      ],
+      "writes": [
+        "s|col|public.users.username",
+        "n|col|public.users.username",
+        "e|col|public.users.username"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "password_hash"
+      ],
+      "writes": [
+        "s|col|public.users.password_hash",
+        "n|col|public.users.password_hash",
+        "e|col|public.users.password_hash"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "must_change_password"
+      ],
+      "writes": [
+        "s|col|public.users.must_change_password",
+        "n|col|public.users.must_change_password",
+        "e|col|public.users.must_change_password"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "role"
+      ],
+      "writes": [
+        "s|col|public.users.role",
+        "n|col|public.users.role",
+        "e|col|public.users.role"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "active"
+      ],
+      "writes": [
+        "s|col|public.users.active",
+        "n|col|public.users.active",
+        "e|col|public.users.active"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "failed_sign_ins"
+      ],
+      "writes": [
+        "s|col|public.users.failed_sign_ins",
+        "n|col|public.users.failed_sign_ins",
+        "e|col|public.users.failed_sign_ins"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "locked_until"
+      ],
+      "writes": [
+        "s|col|public.users.locked_until",
+        "n|col|public.users.locked_until",
+        "e|col|public.users.locked_until"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_entries",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.cash_entries.entered_by",
+        "n|col|public.cash_entries.entered_by",
+        "e|col|public.cash_entries.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.cash_entries",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_sessions",
+        "opened_by"
+      ],
+      "writes": [
+        "s|col|public.cash_sessions.opened_by",
+        "n|col|public.cash_sessions.opened_by",
+        "e|col|public.cash_sessions.opened_by"
+      ],
+      "reads": [
+        "n|tbl|public.cash_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_sessions",
+        "closed_by"
+      ],
+      "writes": [
+        "s|col|public.cash_sessions.closed_by",
+        "n|col|public.cash_sessions.closed_by",
+        "e|col|public.cash_sessions.closed_by"
+      ],
+      "reads": [
+        "n|tbl|public.cash_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "design_job_payment_voids",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.design_job_payment_voids.entered_by",
+        "n|col|public.design_job_payment_voids.entered_by",
+        "e|col|public.design_job_payment_voids.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payment_voids",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "design_job_payments",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.design_job_payments.entered_by",
+        "n|col|public.design_job_payments.entered_by",
+        "e|col|public.design_job_payments.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "design_job_refunds",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.design_job_refunds.entered_by",
+        "n|col|public.design_job_refunds.entered_by",
+        "e|col|public.design_job_refunds.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_refunds",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "expense_voids",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.expense_voids.entered_by",
+        "n|col|public.expense_voids.entered_by",
+        "e|col|public.expense_voids.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.expense_voids",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "expenses",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.expenses.entered_by",
+        "n|col|public.expenses.entered_by",
+        "e|col|public.expenses.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_voids",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.sale_voids.entered_by",
+        "n|col|public.sale_voids.entered_by",
+        "e|col|public.sale_voids.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.sale_voids",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sales",
+        "entered_by"
+      ],
+      "writes": [
+        "s|col|public.sales.entered_by",
+        "n|col|public.sales.entered_by",
+        "e|col|public.sales.entered_by"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "email"
+      ],
+      "writes": [
+        "s|col|public.users.email",
+        "n|col|public.users.email",
+        "e|col|public.users.email"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "clerk_user_id"
+      ],
+      "writes": [
+        "s|col|public.users.clerk_user_id",
+        "n|col|public.users.clerk_user_id",
+        "e|col|public.users.clerk_user_id"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stock_movements",
+        "entered_by"
+      ],
+      "writes": [
+        "s|colprop|public.stock_movements.entered_by.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.entered_by"
+      ],
+      "sqlHash": "2a2cd841248123b0"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|uq|public.users.users_tenant_username_key",
+        "n|uq|public.users.users_tenant_username_key",
+        "e|uq|public.users.users_tenant_username_key",
+        "n|con|public.users.users_tenant_username_key",
+        "n|rel|public.users_tenant_username_key"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenants"
+      ],
+      "writes": [
+        "s|uq|public.tenants.tenants_short_name_key",
+        "n|uq|public.tenants.tenants_short_name_key",
+        "e|uq|public.tenants.tenants_short_name_key",
+        "n|con|public.tenants.tenants_short_name_key",
+        "n|rel|public.tenants_short_name_key"
+      ],
+      "reads": [
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.tenants.short_name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sessions",
+        "sessions_user_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.sessions_user_id_idx",
+        "n|idx|public.sessions_user_id_idx",
+        "e|idx|public.sessions_user_id_idx",
+        "n|rel|public.sessions_user_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "n|col|public.sessions.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tenant_hosts",
+        "tenant_hosts_tenant_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.tenant_hosts_tenant_id_idx",
+        "n|idx|public.tenant_hosts_tenant_id_idx",
+        "e|idx|public.tenant_hosts_tenant_id_idx",
+        "n|rel|public.tenant_hosts_tenant_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_hosts",
+        "n|sch|public",
+        "n|col|public.tenant_hosts.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sessions"
+      ],
+      "writes": [
+        "s|fk|public.sessions.sessions_user_id_users_id_fkey",
+        "n|fk|public.sessions.sessions_user_id_users_id_fkey",
+        "e|fk|public.sessions.sessions_user_id_users_id_fkey",
+        "n|con|public.sessions.sessions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sessions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenant_hosts"
+      ],
+      "writes": [
+        "s|fk|public.tenant_hosts.tenant_hosts_tenant_id_tenants_id_fkey",
+        "n|fk|public.tenant_hosts.tenant_hosts_tenant_id_tenants_id_fkey",
+        "e|fk|public.tenant_hosts.tenant_hosts_tenant_id_tenants_id_fkey",
+        "n|con|public.tenant_hosts.tenant_hosts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_hosts",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.tenant_hosts.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_entries"
+      ],
+      "writes": [
+        "s|fk|public.cash_entries.cash_entries_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|fk|public.cash_entries.cash_entries_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "e|fk|public.cash_entries.cash_entries_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|con|public.cash_entries.cash_entries_tenant_id_entered_by_users_tenant_id_username_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_entries",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.cash_entries.tenant_id",
+        "n|col|public.cash_entries.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_sessions"
+      ],
+      "writes": [
+        "s|fk|public.cash_sessions.cash_sessions_tenant_id_opened_by_users_tenant_id_username_fkey",
+        "n|fk|public.cash_sessions.cash_sessions_tenant_id_opened_by_users_tenant_id_username_fkey",
+        "e|fk|public.cash_sessions.cash_sessions_tenant_id_opened_by_users_tenant_id_username_fkey",
+        "n|con|public.cash_sessions.cash_sessions_tenant_id_opened_by_users_tenant_id_username_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.cash_sessions.tenant_id",
+        "n|col|public.cash_sessions.opened_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_sessions"
+      ],
+      "writes": [
+        "s|fk|public.cash_sessions.cash_sessions_tenant_id_closed_by_users_tenant_id_username_fkey",
+        "n|fk|public.cash_sessions.cash_sessions_tenant_id_closed_by_users_tenant_id_username_fkey",
+        "e|fk|public.cash_sessions.cash_sessions_tenant_id_closed_by_users_tenant_id_username_fkey",
+        "n|con|public.cash_sessions.cash_sessions_tenant_id_closed_by_users_tenant_id_username_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_sessions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.cash_sessions.tenant_id",
+        "n|col|public.cash_sessions.closed_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payment_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payment_voids.design_job_payment_voids_4lRLfYWoYZo5_fkey",
+        "n|fk|public.design_job_payment_voids.design_job_payment_voids_4lRLfYWoYZo5_fkey",
+        "e|fk|public.design_job_payment_voids.design_job_payment_voids_4lRLfYWoYZo5_fkey",
+        "n|con|public.design_job_payment_voids.design_job_payment_voids_4lRLfYWoYZo5_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payment_voids",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.design_job_payment_voids.tenant_id",
+        "n|col|public.design_job_payment_voids.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_payments"
+      ],
+      "writes": [
+        "s|fk|public.design_job_payments.design_job_payments_WDEeqUIHNbcY_fkey",
+        "n|fk|public.design_job_payments.design_job_payments_WDEeqUIHNbcY_fkey",
+        "e|fk|public.design_job_payments.design_job_payments_WDEeqUIHNbcY_fkey",
+        "n|con|public.design_job_payments.design_job_payments_WDEeqUIHNbcY_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_payments",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.design_job_payments.tenant_id",
+        "n|col|public.design_job_payments.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_refunds"
+      ],
+      "writes": [
+        "s|fk|public.design_job_refunds.design_job_refunds_qombvos8uQz0_fkey",
+        "n|fk|public.design_job_refunds.design_job_refunds_qombvos8uQz0_fkey",
+        "e|fk|public.design_job_refunds.design_job_refunds_qombvos8uQz0_fkey",
+        "n|con|public.design_job_refunds.design_job_refunds_qombvos8uQz0_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_refunds",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.design_job_refunds.tenant_id",
+        "n|col|public.design_job_refunds.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expense_voids"
+      ],
+      "writes": [
+        "s|fk|public.expense_voids.expense_voids_q5Q2TnSLdXE4_fkey",
+        "n|fk|public.expense_voids.expense_voids_q5Q2TnSLdXE4_fkey",
+        "e|fk|public.expense_voids.expense_voids_q5Q2TnSLdXE4_fkey",
+        "n|con|public.expense_voids.expense_voids_q5Q2TnSLdXE4_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expense_voids",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.expense_voids.tenant_id",
+        "n|col|public.expense_voids.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|fk|public.expenses.expenses_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "e|fk|public.expenses.expenses_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|con|public.expenses.expenses_tenant_id_entered_by_users_tenant_id_username_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.expenses.tenant_id",
+        "n|col|public.expenses.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_voids"
+      ],
+      "writes": [
+        "s|fk|public.sale_voids.sale_voids_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|fk|public.sale_voids.sale_voids_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "e|fk|public.sale_voids.sale_voids_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|con|public.sale_voids.sale_voids_tenant_id_entered_by_users_tenant_id_username_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_voids",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sale_voids.tenant_id",
+        "n|col|public.sale_voids.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|fk|public.sales.sales_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "e|fk|public.sales.sales_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "n|con|public.sales.sales_tenant_id_entered_by_users_tenant_id_username_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sales.tenant_id",
+        "n|col|public.sales.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_5CVis8SkLbNT_fkey",
+        "n|fk|public.stock_movements.stock_movements_5CVis8SkLbNT_fkey",
+        "e|fk|public.stock_movements.stock_movements_5CVis8SkLbNT_fkey",
+        "n|con|public.stock_movements.stock_movements_5CVis8SkLbNT_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.stock_movements.tenant_id",
+        "n|col|public.stock_movements.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tenant_hosts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "last_active_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_hosts",
+        "name": "host",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_hosts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenants",
+        "name": "short_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "username",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "password_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "must_change_password",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "failed_sign_ins",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "locked_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_sessions",
+        "name": "opened_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_sessions",
+        "name": "closed_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_voids",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "sessions_user_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_hosts",
+        "name": "tenant_hosts_tenant_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "sessions_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_hosts",
+        "name": "tenant_hosts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_sessions",
+        "name": "cash_sessions_tenant_id_opened_by_users_tenant_id_username_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "opened_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_sessions",
+        "name": "cash_sessions_tenant_id_closed_by_users_tenant_id_username_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "closed_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payment_voids",
+        "name": "design_job_payment_voids_4lRLfYWoYZo5_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_payments",
+        "name": "design_job_payments_WDEeqUIHNbcY_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_refunds",
+        "name": "design_job_refunds_qombvos8uQz0_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expense_voids",
+        "name": "expense_voids_q5Q2TnSLdXE4_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_voids",
+        "name": "sale_voids_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_tenant_id_entered_by_users_tenant_id_username_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_5CVis8SkLbNT_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "sessions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_hosts",
+        "name": "tenant_hosts_pkey",
+        "columns": [
+          "host"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_tenant_username_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "username"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenants",
+        "name": "tenants_short_name_key",
+        "nameExplicit": false,
+        "columns": [
+          "short_name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"email\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"clerk_user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"users_tenant_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"users\",\"users_email_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"users\",\"users_clerk_user_id_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"stock_movements\",\"entered_by\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

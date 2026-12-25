@@ -9,7 +9,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, rupiah } from '../../db/columns.js';
-import { tenants } from '../auth/auth.schema.js';
+import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 import { cashSessions } from '../cash-session/cash-session.schema.js';
 
 const tenantId = () =>
@@ -68,9 +68,11 @@ export const designJobPayments = pgTable(
     cashSessionId: cashSessionId(),
     day: date({ mode: 'string' }).notNull(),
     amount: rupiah('amount').notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
   (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
     index('design_job_payments_job_id_idx').on(table.jobId),
     index('design_job_payments_tenant_day_idx').on(table.tenantId, table.day),
   ],
@@ -89,9 +91,11 @@ export const designJobPaymentVoids = pgTable(
     cashSessionId: cashSessionId(),
     day: date({ mode: 'string' }).notNull(),
     reason: text().notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
   (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
     index('design_job_payment_voids_tenant_day_idx').on(
       table.tenantId,
       table.day,
@@ -113,9 +117,11 @@ export const designJobRefunds = pgTable(
     cashSessionId: cashSessionId(),
     day: date({ mode: 'string' }).notNull(),
     amount: rupiah('amount').notNull(),
+    enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
   (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
     index('design_job_refunds_tenant_day_idx').on(table.tenantId, table.day),
   ],
 );

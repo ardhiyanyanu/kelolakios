@@ -139,6 +139,7 @@ export class DesignJobsService {
     tenantId: string,
     id: string,
     input: CreateJobPayment,
+    enteredBy: string,
   ): Promise<DesignJob> {
     return this.changeCash(tenantId, id, async (tx, job, openSession) => {
       const before = job.payments.find((payment) => payment.id === input.id);
@@ -162,6 +163,7 @@ export class DesignJobsService {
           ...input,
           jobId: id,
           cashSessionId,
+          enteredBy,
           day: shopToday(),
         }),
       );
@@ -171,6 +173,7 @@ export class DesignJobsService {
         kind: 'job-payment',
         amount: input.amount,
         note: job.customerName,
+        enteredBy,
       });
     });
   }
@@ -181,6 +184,7 @@ export class DesignJobsService {
     id: string,
     paymentId: string,
     input: VoidInput,
+    enteredBy: string,
   ): Promise<DesignJob> {
     return this.changeCash(tenantId, id, async (tx, job, openSession) => {
       const payment = job.payments.find((p) => p.id === paymentId);
@@ -202,6 +206,7 @@ export class DesignJobsService {
           ...input,
           paymentId,
           cashSessionId,
+          enteredBy,
           day: shopToday(),
         }),
       );
@@ -211,6 +216,7 @@ export class DesignJobsService {
         kind: 'job-payment-void',
         amount: -payment.amount,
         note: input.reason,
+        enteredBy,
       });
       if (job.status === 'completed') {
         await this.repository.update(tx, tenantId, id, {
@@ -226,6 +232,7 @@ export class DesignJobsService {
     tenantId: string,
     id: string,
     input: CancelDesignJob,
+    enteredBy: string,
   ): Promise<DesignJob> {
     return this.changeCash(tenantId, id, async (tx, job, openSession) => {
       if (job.cancellationId === input.id) {
@@ -247,6 +254,7 @@ export class DesignJobsService {
             id: input.id,
             jobId: id,
             cashSessionId,
+            enteredBy,
             day: shopToday(),
             amount: refundIfCancelled,
           }),
@@ -257,6 +265,7 @@ export class DesignJobsService {
           kind: 'job-refund',
           amount: -refundIfCancelled,
           note: job.customerName,
+          enteredBy,
         });
       }
       await this.repository.update(tx, tenantId, id, {
@@ -352,13 +361,16 @@ function toJob(stored: StoredJob): DesignJob {
     payments: stored.payments.map((payment) => ({
       id: payment.id,
       amount: payment.amount,
+      enteredBy: payment.enteredBy,
       createdAt: payment.createdAt.toISOString(),
       void: payment.void && {
         reason: payment.void.reason,
+        enteredBy: payment.void.enteredBy,
         createdAt: payment.void.createdAt.toISOString(),
       },
     })),
     refund: stored.refund,
+    refundedBy: stored.refundedBy,
     finishedAt: stored.finishedAt?.toISOString() ?? null,
   };
 }

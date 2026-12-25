@@ -1,6 +1,6 @@
 # Implementation plan
 
-The V numbers give the order of work, except that V6 comes after V9. All of them together deliver version 1 of the [spec](../spec.md).
+The V numbers give the order of work, except that V6 comes after V10. All of them together deliver version 1 of the [spec](../spec.md).
 
 | Plan | Result | Open questions to settle first | Status |
 |---|---|---|---|
@@ -9,10 +9,11 @@ The V numbers give the order of work, except that V6 comes after V9. All of them
 | [V3 - Price list](V3%20-%20Price%20list.md) | Services, Goods and prices | none | Done |
 | [V4 - Cash Session](V4%20-%20Cash%20Session.md) | Open and close the cash drawer | settled | Done |
 | [V5 - Sales and receipts](V5%20-%20Sales%20and%20receipts.md) | Sell, Void and print | settled | Done |
-| [V6 - Go live at the counter](V6%20-%20Go%20live%20at%20the%20counter.md) | The shop uses the app | none | Postponed until after V9 |
+| [V6 - Go live at the counter](V6%20-%20Go%20live%20at%20the%20counter.md) | The shop uses the app | none | Postponed until after V10 |
 | [V7 - Stock](V7%20-%20Stock.md) | Stock follows sales and purchases | settled | Done |
 | [V8 - Design Jobs](V8%20-%20Design%20Jobs.md) | Design work tracked and paid | settled | Done |
 | [V9 - Expenses and reports](V9%20-%20Expenses%20and%20reports.md) | Profit and loss and exports | settled | Done |
+| [V10 - Tenants and users](V10%20-%20Tenants%20and%20users.md) | Shop addresses, username sign-in and roles | settled | In progress |
 
 Question numbers refer to "Open questions" in the spec.
 

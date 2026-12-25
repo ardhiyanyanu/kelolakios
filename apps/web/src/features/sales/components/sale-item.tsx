@@ -1,4 +1,5 @@
 import type { Sale } from '@kelolakios/shared';
+import { EnteredBy } from '@/components/entered-by';
 import { Button } from '@/components/ui/button';
 import { describeOptions } from '@/features/price-list';
 import {
@@ -26,6 +27,7 @@ export function SaleItem({
           <strong>{sale.number}</strong>
           <span className="text-muted-foreground">
             {formatTime(sale.createdAt)}
+            <EnteredBy username={sale.enteredBy} />
           </span>
           <strong className={cn('ml-auto', sale.void && 'line-through')}>
             {formatRupiah(sale.total)}
@@ -33,7 +35,8 @@ export function SaleItem({
         </p>
         {sale.void && (
           <p className="text-destructive">
-            Dibatalkan {formatDateTime(sale.void.createdAt)}: {sale.void.reason}
+            Dibatalkan {formatDateTime(sale.void.createdAt)}
+            <EnteredBy username={sale.void.enteredBy} />: {sale.void.reason}
           </p>
         )}
         <ul className="text-sm text-muted-foreground">

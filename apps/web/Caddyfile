@@ -4,16 +4,26 @@
 }
 
 :{$PORT:8080} {
-	root * /srv
 	encode gzip
 
-	# Every address of the app is served by the same page.
-	try_files {path} /index.html
-	file_server
+	# The API has no address of its own. It gets the Host header as it came,
+	# because the address decides the Tenant.
+	handle_path /api/* {
+		header Cache-Control "no-store"
+		reverse_proxy {$API_URL}
+	}
 
-	# Files under /assets have a new name in each build.
-	@assets path /assets/*
-	header @assets Cache-Control "public, max-age=31536000, immutable"
-	@rest not path /assets/*
-	header @rest Cache-Control "no-cache"
+	handle {
+		root * /srv
+
+		# Every address of the app is served by the same page.
+		try_files {path} /index.html
+		file_server
+
+		# Files under /assets have a new name in each build.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@rest not path /assets/*
+		header @rest Cache-Control "no-cache"
+	}
 }

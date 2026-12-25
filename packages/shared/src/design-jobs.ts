@@ -80,6 +80,8 @@ export type DesignJobSettings = z.infer<typeof designJobSettingsSchema>;
 export interface JobPayment {
   id: string;
   amount: number;
+  /** The username. `null`: made before the app recorded it. */
+  enteredBy: string | null;
   createdAt: string;
   void: VoidInfo | null;
 }
@@ -92,6 +94,8 @@ export interface DesignJob extends CreateDesignJob {
   payments: JobPayment[];
   /** Given back when the job was cancelled. */
   refund: number;
+  /** Who gave it back. `null` when nothing was, or it was not recorded. */
+  refundedBy: string | null;
   /** When it was Completed or Cancelled. */
   finishedAt: string | null;
 }

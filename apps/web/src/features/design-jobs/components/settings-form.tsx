@@ -7,6 +7,7 @@ import { Field } from '@/components/field';
 import { NumberInput } from '@/components/number-input';
 import { ErrorText, QueryContent } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
+import { useAccess } from '@/lib/access';
 import { useJobSettings, useSaveJobSettings } from '../hooks/use-design-jobs';
 
 export function Settings() {
@@ -23,6 +24,7 @@ function SettingsForm({ settings }: { settings: DesignJobSettings }) {
   );
   const [invalid, setInvalid] = useState<string>();
   const save = useSaveJobSettings();
+  const canChange = useAccess()('shop', 'write');
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -44,6 +46,7 @@ function SettingsForm({ settings }: { settings: DesignJobSettings }) {
       >
         <NumberInput
           value={percent}
+          disabled={!canChange}
           onValueChange={(value) => {
             setPercent(value);
             save.reset();
@@ -52,9 +55,11 @@ function SettingsForm({ settings }: { settings: DesignJobSettings }) {
       </Field>
       <ErrorText error={invalid ?? save.error} />
       {save.isSuccess && <p role="status">Tersimpan.</p>}
-      <Button type="submit" className="h-11" disabled={save.isPending}>
-        Simpan
-      </Button>
+      {canChange && (
+        <Button type="submit" className="h-11" disabled={save.isPending}>
+          Simpan
+        </Button>
+      )}
     </form>
   );
 }

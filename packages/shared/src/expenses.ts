@@ -49,6 +49,8 @@ export interface Expense {
   amount: number;
   day: string;
   fromDrawer: boolean;
+  /** The username. `null`: made before the app recorded it. */
+  enteredBy: string | null;
   createdAt: string;
   void: VoidInfo | null;
 }

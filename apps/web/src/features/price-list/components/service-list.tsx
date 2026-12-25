@@ -2,6 +2,7 @@ import type { Service, ServiceVariant } from '@kelolakios/shared';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { formatNumber, formatRupiah } from '@/lib/format';
+import { useAccess } from '@/lib/access';
 import { useSaveService } from '../hooks/use-price-list';
 import { describeOptions } from './option-labels';
 import { PriceListItem } from './price-list-item';
@@ -11,12 +12,15 @@ import { ServiceFormDialog } from './service-form-dialog';
 export function ServiceList({ services }: { services: Service[] }) {
   const [editing, setEditing] = useState<Service | 'new'>();
   const save = useSaveService(false);
+  const canChange = useAccess()('price-list', 'write');
 
   return (
     <>
-      <Button className="h-11 self-start" onClick={() => setEditing('new')}>
-        Tambah layanan
-      </Button>
+      {canChange && (
+        <Button className="h-11 self-start" onClick={() => setEditing('new')}>
+          Tambah layanan
+        </Button>
+      )}
       {services.length === 0 && (
         <p className="text-muted-foreground">Belum ada layanan.</p>
       )}
@@ -26,6 +30,7 @@ export function ServiceList({ services }: { services: Service[] }) {
             key={service.id}
             name={service.name}
             retired={service.retired}
+            canChange={canChange}
             busy={save.isPending}
             error={save.variables?.id === service.id ? save.error : null}
             onEdit={() => setEditing(service)}

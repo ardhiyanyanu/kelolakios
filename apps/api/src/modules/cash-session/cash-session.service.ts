@@ -22,9 +22,11 @@ const PAGE_SIZE = 30;
 interface SessionRow {
   id: string;
   openedAt: Date;
+  openedBy: string | null;
   openingCash: number;
   expectedCash: number;
   closedAt: Date | null;
+  closedBy: string | null;
   countedCash: number | null;
 }
 
@@ -65,9 +67,17 @@ export class CashSessionService {
     };
   }
 
-  open(tenantId: string, input: OpenCashSession): Promise<CashSession> {
+  open(
+    tenantId: string,
+    input: OpenCashSession,
+    openedBy: string,
+  ): Promise<CashSession> {
     return this.transactions.run(async (tx) => {
-      await this.repository.insertSession(tx, { ...input, tenantId });
+      await this.repository.insertSession(tx, {
+        ...input,
+        tenantId,
+        openedBy,
+      });
       // Also finds the session when this request was sent before.
       const session = await this.repository.findById(tx, tenantId, input.id);
       if (!session) {
@@ -83,11 +93,15 @@ export class CashSessionService {
     tenantId: string,
     id: string,
     countedCash: number,
+    closedBy: string,
   ): Promise<CashSession> {
     return this.transactions.run(async (tx) => {
       // Waits for a Sale that is being saved, so that it is counted.
       await this.repository.lockOpen(tx, tenantId);
-      await this.repository.close(tx, tenantId, id, countedCash);
+      await this.repository.close(tx, tenantId, id, {
+        countedCash,
+        closedBy,
+      });
       const session = await this.repository.findById(tx, tenantId, id);
       if (!session) {
         throw new NotFoundException('Sesi kas tidak ditemukan.');
@@ -102,6 +116,7 @@ export class CashSessionService {
   async addManualEntry(
     tenantId: string,
     { id, kind, amount, note }: CreateCashEntry,
+    enteredBy: string,
   ): Promise<void> {
     await this.transactions.run(async (tx) => {
       if (await this.repository.entryExists(tx, tenantId, id)) {
@@ -114,6 +129,7 @@ export class CashSessionService {
         kind,
         amount: kind === 'cash-out' ? -amount : amount,
         note,
+        enteredBy,
       });
     });
   }
@@ -166,6 +182,7 @@ export class CashSessionService {
       kind: CashEntryKind;
       amount: number;
       note: string;
+      enteredBy: string;
     },
   ): Promise<void> {
     if (await this.repository.insertEntry(tx, tenantId, entry)) {
@@ -182,6 +199,7 @@ function toCashSession(row: SessionRow): CashSession {
   return {
     id: row.id,
     openedAt: row.openedAt.toISOString(),
+    openedBy: row.openedBy,
     openingCash: row.openingCash,
     expectedCash: row.expectedCash,
     closed:
@@ -189,6 +207,7 @@ function toCashSession(row: SessionRow): CashSession {
         ? null
         : {
             closedAt: row.closedAt.toISOString(),
+            closedBy: row.closedBy,
             countedCash: row.countedCash,
             difference: row.countedCash - row.expectedCash,
           },

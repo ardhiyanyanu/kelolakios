@@ -108,8 +108,8 @@ export interface StockMovement {
   kind: StockMovementKind;
   change: number;
   reason: string;
-  /** Who entered it. Empty for Sales. */
-  enteredBy: string;
+  /** The username. `null`: made before the app recorded it. */
+  enteredBy: string | null;
   createdAt: string;
 }
 

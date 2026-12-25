@@ -10,7 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt } from '../../db/columns.js';
-import { tenants } from '../auth/auth.schema.js';
+import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -69,13 +69,13 @@ export const stockMovements = pgTable(
     /** Negative when stock goes down. */
     change: bigint({ mode: 'number' }).notNull(),
     reason: text().notNull(),
-    /** The email address of the user. Empty for Sales. */
-    enteredBy: text('entered_by').notNull(),
+    enteredBy: enteredBy(),
     /** The Sale or the purchase that caused it. */
     sourceId: uuid('source_id'),
     createdAt: createdAt(),
   },
   (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
     check(
       'stock_movements_one_item',
       sql`num_nonnulls(${table.goodsId}, ${table.materialId}) = 1`,
