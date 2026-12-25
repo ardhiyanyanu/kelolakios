@@ -50,11 +50,9 @@ export default defineRailway(() => {
     build: { builder: 'DOCKERFILE', dockerfilePath: 'apps/web/Dockerfile' },
     healthcheck: '/',
     replicas: { [SINGAPORE]: 1 },
-    // The sandbox, and one address for every other Tenant.
-    domains: [
-      { domain: 'kelolakios.ardhiyan.dev', port: 8080 },
-      { domain: '*.kelolakios.ardhiyan.dev', port: 8080 },
-    ],
+    // The sandbox. The wildcard for every other Tenant comes later: Railway
+    // accepts a new domain only in the dashboard (docs/deployment.md, Domains).
+    domains: [{ domain: 'kelolakios.ardhiyan.dev', port: 8080 }],
     env: {
       API_URL: `http://\${{api.RAILWAY_PRIVATE_DOMAIN}}:${API_PORT}`,
     },

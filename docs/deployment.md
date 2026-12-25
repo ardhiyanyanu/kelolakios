@@ -38,15 +38,20 @@ The code must be on `main` first. You need a Railway account on the Hobby plan, 
 
 ## Domains
 
-`web` has two custom domains, both on port 8080: `kelolakios.ardhiyan.dev` for the sandbox, and `*.kelolakios.ardhiyan.dev` for every other Tenant. The Hobby plan allows two for each service.
+`web` has one custom domain, on port 8080: `kelolakios.ardhiyan.dev` for the sandbox. `api` has none: delete any public domain under its **Settings > Networking**.
 
-1. Check under **Settings > Networking** of `web` that both are there. Add one that is missing with **Custom Domain**.
-2. For each, copy the DNS records that Railway shows to the DNS of `ardhiyan.dev`:
-   - `kelolakios.ardhiyan.dev`: a CNAME and a TXT record;
-   - `*.kelolakios.ardhiyan.dev`: a CNAME, a second CNAME for `_acme-challenge`, and a TXT record.
-3. If the DNS is at Cloudflare, set these records to **DNS only**. Its free certificate does not cover names this deep, and the `_acme-challenge` record must never be proxied.
-4. Wait until Railway shows both as active. It can take an hour, sometimes longer.
-5. Under **Settings > Networking** of `api`, delete any public domain.
+If the DNS is at Cloudflare, set all records below to **DNS only**.
+
+For the sandbox, copy the CNAME and TXT records that Railway shows to the DNS of `ardhiyan.dev`.
+
+### Adding the wildcard domain (not done yet)
+
+Every other Tenant needs `*.kelolakios.ardhiyan.dev`. Until it is there, only the sandbox has a working address. Railway does not accept a new custom domain from `railway.ts`, so the order matters:
+
+1. In the dashboard, open **Settings > Networking** of `web` and add the **Custom Domain** `*.kelolakios.ardhiyan.dev` on port 8080. The Hobby plan allows two for each service.
+2. Copy its records to the DNS: a CNAME, a second CNAME for `_acme-challenge`, and a TXT record. The free certificate of Cloudflare does not cover names this deep, and the `_acme-challenge` record must never be proxied.
+3. Wait until Railway shows it as active. It can take an hour, sometimes longer.
+4. Add `{ domain: '*.kelolakios.ardhiyan.dev', port: 8080 }` to `domains` of `web` in `railway.ts`. Then run `railway config plan`: it should show no change to domains.
 
 ## Moving from Clerk (V10)
 
@@ -64,7 +69,7 @@ The deployed database becomes the sandbox: its Tenant gets the short name `sandb
 
 The new API does not start without the bucket, so add it **before** merging:
 
-1. On the branch of V13, run `railway config plan`. It should add the bucket `files` and the `BUCKET_` variables of `api`, and remove nothing.
+1. On the branch of V13, run `railway config plan`. It should add the bucket `files` and the `BUCKET_` variables of `api`. It may also remove `CLERK_SECRET_KEY`, `WEB_ORIGIN` and `VITE_API_URL`, which are left from before V10 and not used. It should remove nothing else.
 2. Run `railway config apply`.
 3. Merge to `main`.
 
@@ -76,7 +81,7 @@ If you merge first, the new API fails its health check and the old one keeps run
 railway ssh --service api node dist/create-tenant.js maju "'Toko Maju'" owner maju.kelolakios.ardhiyan.dev
 ```
 
-The values are the short name, the shop name, the username of the Owner and the full address. The extra quotes keep a shop name with a space together. The script prints a temporary password, which the Owner must change at the first sign-in. The address works at once, because the wildcard domain covers it.
+The values are the short name, the shop name, the username of the Owner and the full address. The extra quotes keep a shop name with a space together. The script prints a temporary password, which the Owner must change at the first sign-in. The address works at once when the [wildcard domain](#adding-the-wildcard-domain-not-done-yet) is there, because that covers it.
 
 On your own computer, use `pnpm tenant:create` with an address such as `maju.localhost`.
 
