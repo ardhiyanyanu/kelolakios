@@ -2,6 +2,7 @@ import type { CreateDesignJob } from '@kelolakios/shared';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { useRefreshAll } from '@/lib/use-refresh-all';
 import {
+  addClicks,
   cancelJob,
   createJob,
   getFinishedJobs,
@@ -11,6 +12,7 @@ import {
   payJob,
   saveSettings,
   updateJob,
+  voidClicks,
   voidPayment,
 } from '../api/design-jobs-api';
 
@@ -51,6 +53,14 @@ export function usePayJob() {
 
 export function useVoidPayment() {
   return useMutation({ mutationFn: voidPayment, onSettled: useRefreshAll() });
+}
+
+export function useAddClicks() {
+  return useMutation({ mutationFn: addClicks, onSettled: useRefreshAll() });
+}
+
+export function useVoidClicks() {
+  return useMutation({ mutationFn: voidClicks, onSettled: useRefreshAll() });
 }
 
 export function useCancelJob() {

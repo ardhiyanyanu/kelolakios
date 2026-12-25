@@ -3,6 +3,7 @@ import {
   MenuIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
+  StoreIcon,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/sheet';
 import { useStoredState } from '@/lib/use-stored-state';
 import { cn } from '@/lib/utils';
+import { ToneIcon } from './tone-icon';
 
 export interface MenuItem {
   label: string;
@@ -23,7 +25,7 @@ export interface MenuItem {
 }
 
 export interface MenuGroup {
-  /** Shown under the line that separates the group from the one above. */
+  /** Shown above the entries of the group. */
   label?: string;
   items: MenuItem[];
 }
@@ -33,6 +35,8 @@ const isBoolean = (value: unknown): value is boolean =>
 
 interface Props {
   title: string;
+  /** The shop, and what the user is there. Shown above the menu. */
+  shop: { name: string; role: string };
   groups: MenuGroup[];
   /** Shown at the top of every screen. */
   status: ReactNode;
@@ -42,7 +46,14 @@ interface Props {
 }
 
 /** The menu on the left on a PC, where it can shrink to icons, and behind a menu button on a phone. */
-export function AppShell({ title, groups, status, footer, children }: Props) {
+export function AppShell({
+  title,
+  shop,
+  groups,
+  status,
+  footer,
+  children,
+}: Props) {
   const { pathname } = useLocation();
   // The page on which the menu was opened. Going to another page closes it.
   const [openedOn, setOpenedOn] = useState<string>();
@@ -55,21 +66,32 @@ export function AppShell({ title, groups, status, footer, children }: Props) {
 
   const menu = (iconsOnly: boolean) => (
     <>
-      <nav aria-label="Menu utama" className="flex flex-col gap-1 p-2">
+      {!iconsOnly && (
+        <div className="mx-2 mb-1 flex items-center gap-2 rounded-lg border bg-card p-2">
+          <ToneIcon icon={StoreIcon} tone="blue" />
+          <p className="min-w-0 leading-tight">
+            <span className="block truncate font-medium" title={shop.name}>
+              {shop.name}
+            </span>
+            <span className="text-xs text-muted-foreground">{shop.role}</span>
+          </p>
+        </div>
+      )}
+      <nav aria-label="Menu utama" className="flex flex-col gap-0.5 p-2">
         {groups.map((group, index) => (
           <div
             key={group.label ?? index}
             role="group"
             aria-label={group.label}
             className={cn(
-              'flex flex-col gap-1',
-              index > 0 && 'mt-1 border-t pt-2',
+              'flex flex-col gap-0.5',
+              index > 0 && (iconsOnly ? 'mt-1 border-t pt-1' : 'mt-3'),
             )}
           >
             {group.label && !iconsOnly && (
               <p
                 aria-hidden
-                className="px-3 text-xs font-semibold text-muted-foreground"
+                className="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
               >
                 {group.label}
               </p>
@@ -83,10 +105,10 @@ export function AppShell({ title, groups, status, footer, children }: Props) {
                 onClick={() => setOpenedOn(undefined)}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium',
+                    'flex min-h-11 items-center gap-3 rounded-lg border px-3 font-medium md:min-h-10',
                     isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted',
+                      ? 'border-border bg-card font-semibold text-primary shadow-xs'
+                      : 'border-transparent hover:bg-sidebar-accent',
                   )
                 }
               >
@@ -106,7 +128,7 @@ export function AppShell({ title, groups, status, footer, children }: Props) {
       <aside
         className={cn(
           'sticky top-0 hidden h-svh shrink-0 flex-col overflow-y-auto border-r bg-sidebar md:flex',
-          isSmall ? 'w-16' : 'w-52',
+          isSmall ? 'w-16' : 'w-56',
         )}
       >
         <div className="flex items-center justify-between p-2">
@@ -115,7 +137,7 @@ export function AppShell({ title, groups, status, footer, children }: Props) {
           )}
           <Button
             variant="ghost"
-            className="size-11"
+            className="size-11 hover:bg-sidebar-accent"
             aria-label={isSmall ? 'Lebarkan menu' : 'Kecilkan menu'}
             title={isSmall ? 'Lebarkan menu' : 'Kecilkan menu'}
             onClick={() => setIsSmall(!isSmall)}
@@ -137,14 +159,20 @@ export function AppShell({ title, groups, status, footer, children }: Props) {
           >
             <MenuIcon />
           </SheetTrigger>
-          <SheetContent side="left" className="gap-0">
+          <SheetContent
+            side="left"
+            className="gap-0 overflow-y-auto bg-sidebar"
+          >
             <SheetTitle className="p-4 text-lg font-bold text-primary">
               {title}
             </SheetTitle>
             {menu(false)}
           </SheetContent>
         </Sheet>
-        <p className="flex-1 text-lg font-bold text-primary">{title}</p>
+        <p className="flex-1 truncate text-lg font-bold text-primary">
+          {/* No room beside the status on a narrow phone. The menu shows it too. */}
+          <span className="max-[30rem]:hidden">{title}</span>
+        </p>
         {status}
       </header>
 

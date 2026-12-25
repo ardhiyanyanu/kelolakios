@@ -4,7 +4,6 @@ import type {
   StockMovementKind,
 } from '@kelolakios/shared';
 import { EnteredBy } from '@/components/entered-by';
-import { Modal } from '@/components/modal';
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -17,24 +16,21 @@ const LABELS: Record<StockMovementKind, string> = {
   'purchase-void': 'Barang masuk dibatalkan',
   sale: 'Terjual',
   'sale-void': 'Transaksi dibatalkan',
+  waste: 'Terbuang di mesin',
+  'waste-void': 'Terbuang dibatalkan',
 };
 
 const describe = (kind: StockMovementKind, item: StockKind) =>
   kind === 'sale' && item === 'material' ? 'Terpakai' : LABELS[kind];
 
 /** Every change of the quantity: when, why and by whom. */
-export function HistoryDialog({
-  item,
-  onClose,
-}: {
-  item: StockItem;
-  onClose: () => void;
-}) {
+export function StockHistory({ item }: { item: StockItem }) {
   const history = useStockMovements(item.id);
   const movements = history.data?.pages.flatMap((page) => page.movements) ?? [];
 
   return (
-    <Modal title={`Riwayat ${item.name}`} onClose={onClose}>
+    <section aria-label={`Riwayat ${item.name}`} className="flex flex-col gap-2">
+      <h3 className="font-bold">Riwayat</h3>
       {history.isPending && <p role="status">Memuat…</p>}
       {history.isSuccess && movements.length === 0 && (
         <p className="text-muted-foreground">Belum ada perubahan stok.</p>
@@ -72,6 +68,6 @@ export function HistoryDialog({
           {history.isError ? 'Coba lagi' : 'Muat lebih banyak'}
         </Button>
       )}
-    </Modal>
+    </section>
   );
 }

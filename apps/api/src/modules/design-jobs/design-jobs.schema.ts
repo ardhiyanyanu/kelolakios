@@ -1,4 +1,4 @@
-import type { JobStatus } from '@kelolakios/shared';
+import type { Counter, JobStatus } from '@kelolakios/shared';
 import {
   date,
   index,
@@ -11,6 +11,7 @@ import {
 import { createdAt, rupiah } from '../../db/columns.js';
 import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 import { cashSessions } from '../cash-session/cash-session.schema.js';
+import { ofMachineCounter } from '../machines/machines.schema.js';
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -124,4 +125,54 @@ export const designJobRefunds = pgTable(
     enteredByUser(table.tenantId, table.enteredBy),
     index('design_job_refunds_tenant_day_idx').on(table.tenantId, table.day),
   ],
+);
+
+export const JOB_MACHINE_KEY = 'design_job_clicks_machine_fkey';
+
+/**
+ * Clicks that a job took on a machine. Append-only: a wrong entry gets a row in
+ * `design_job_click_voids`.
+ */
+export const designJobClicks = pgTable(
+  'design_job_clicks',
+  {
+    id: uuid().primaryKey(),
+    tenantId: tenantId(),
+    jobId: uuid('job_id')
+      .notNull()
+      .references(() => designJobs.id),
+    machineId: uuid('machine_id').notNull(),
+    counter: text().$type<Counter>().notNull(),
+    clicks: integer().notNull(),
+    enteredBy: enteredBy(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    enteredByUser(table.tenantId, table.enteredBy),
+    ofMachineCounter(
+      JOB_MACHINE_KEY,
+      table.tenantId,
+      table.machineId,
+      table.counter,
+    ),
+    index('design_job_clicks_job_id_idx').on(table.jobId),
+    index('design_job_clicks_machine_idx').on(table.machineId, table.createdAt),
+  ],
+);
+
+export const designJobClickVoids = pgTable(
+  'design_job_click_voids',
+  {
+    id: uuid().primaryKey(),
+    tenantId: tenantId(),
+    /** Unique: an entry is voided once. */
+    clicksId: uuid('clicks_id')
+      .notNull()
+      .unique()
+      .references(() => designJobClicks.id),
+    reason: text().notNull(),
+    enteredBy: enteredBy(),
+    createdAt: createdAt(),
+  },
+  (table) => [enteredByUser(table.tenantId, table.enteredBy)],
 );

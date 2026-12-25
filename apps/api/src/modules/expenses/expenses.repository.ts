@@ -1,10 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, gte, lte, ne, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import { sumOf } from '../../db/columns.js';
 import type { Database } from '../../db/database.js';
+import { isUnknownReference } from '../../db/foreign-key.js';
 import type { Transaction } from '../../db/transaction.js';
 import {
+  EXPENSE_MACHINE_KEY,
   expenseCategories,
   expenses,
   expenseVoids,
@@ -102,14 +116,23 @@ export class ExpensesRepository {
     return expense;
   }
 
-  /** `false`: the ID already exists. */
-  async insert(tx: Transaction, tenantId: string, expense: NewExpense) {
-    const inserted = await tx
-      .insert(expenses)
-      .values({ ...expense, tenantId })
-      .onConflictDoNothing()
-      .returning({ id: expenses.id });
-    return inserted.length > 0;
+  /** `no-machine`: this Tenant has no such machine. */
+  async insert(
+    tx: Transaction,
+    tenantId: string,
+    expense: NewExpense,
+  ): Promise<'saved' | 'id-exists' | 'no-machine'> {
+    try {
+      const inserted = await tx
+        .insert(expenses)
+        .values({ ...expense, tenantId })
+        .onConflictDoNothing()
+        .returning({ id: expenses.id });
+      return inserted.length > 0 ? 'saved' : 'id-exists';
+    } catch (error) {
+      if (isUnknownReference(error, EXPENSE_MACHINE_KEY)) return 'no-machine';
+      throw error;
+    }
   }
 
   /** `false`: the Expense is voided already, or the ID exists. */
@@ -143,6 +166,28 @@ export class ExpensesRepository {
         ),
       )
       .groupBy(expenses.day, expenseCategories.name);
+  }
+
+  /** What was paid for each machine, by day. Without what was voided. */
+  machineTotals(tenantId: string, { from, to }: Range) {
+    return this.db
+      .select({
+        machineId: sql<string>`${expenses.machineId}`,
+        day: expenses.day,
+        amount: sumOf(expenses.amount),
+      })
+      .from(expenses)
+      .leftJoin(expenseVoids, eq(expenseVoids.expenseId, expenses.id))
+      .where(
+        and(
+          eq(expenses.tenantId, tenantId),
+          isNotNull(expenses.machineId),
+          gte(expenses.day, from),
+          lte(expenses.day, to),
+          isNull(expenseVoids.id),
+        ),
+      )
+      .groupBy(expenses.machineId, expenses.day);
   }
 
   /** What was voided, by the day of the Void and category. */

@@ -3,6 +3,9 @@ import {
   type DailySalesReport,
   type DayRange,
   daysOf,
+  daysOfMonths,
+  type MachineReport,
+  moveMonth,
   type ProfitLoss,
   type ProfitLossDay,
 } from '@kelolakios/shared';
@@ -10,7 +13,10 @@ import { Injectable } from '@nestjs/common';
 import { CashSessionService } from '../cash-session/cash-session.service.js';
 import { DesignJobsService } from '../design-jobs/design-jobs.service.js';
 import { ExpensesService } from '../expenses/expenses.service.js';
+import { MachinesService } from '../machines/machines.service.js';
 import { SalesService } from '../sales/sales.service.js';
+import { StockService } from '../stock/stock.service.js';
+import { materialCost, resultsOf } from './domain/machine-results.js';
 
 /** Reads through the services of other modules, and stores nothing. */
 @Injectable()
@@ -20,6 +26,8 @@ export class ReportsService {
     private readonly designJobs: DesignJobsService,
     private readonly expenses: ExpensesService,
     private readonly cashSession: CashSessionService,
+    private readonly stock: StockService,
+    private readonly machineList: MachinesService,
   ) {}
 
   async profitLoss(tenantId: string, range: DayRange): Promise<ProfitLoss> {
@@ -62,6 +70,44 @@ export class ReportsService {
       }),
     );
     return { days, total: totalOf(days) };
+  }
+
+  /** The result of each machine in a month, and in the three up to it. */
+  async machines(tenantId: string, month: string): Promise<MachineReport> {
+    const since = moveMonth(month, -2);
+    const range = daysOfMonths(since, month);
+    const machines = await this.machineList.list(tenantId);
+    const readings = new Map(
+      await Promise.all(
+        machines.map(
+          async ({ id }) =>
+            [id, await this.machineList.results(tenantId, id)] as const,
+        ),
+      ),
+    );
+    const records = {
+      machines,
+      readings,
+      revenue: await this.sales.machineRevenue(tenantId, range),
+      materials: await this.sales.machineMaterials(tenantId, range),
+      expenses: await this.expenses.machineTotals(tenantId, range),
+    };
+    const costOf = materialCost(
+      await this.stock.materialCosts(tenantId, range.to),
+    );
+    const ofMonth = resultsOf(records, daysOfMonths(month, month), costOf);
+    const ofThreeMonths = resultsOf(records, range, costOf);
+
+    const items = await this.stock.listItems(tenantId);
+    return {
+      month,
+      since,
+      ofMonth: ofMonth.results,
+      ofThreeMonths: ofThreeMonths.results,
+      withoutCost: items
+        .filter((item) => ofThreeMonths.withoutCost.has(item.id))
+        .map(({ id, name }) => ({ materialId: id, name })),
+    };
   }
 
   /** Cash that came from customers and went back to them, for one day. */

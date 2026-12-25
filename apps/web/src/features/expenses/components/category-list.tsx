@@ -1,15 +1,16 @@
 import {
-  createCategorySchema,
+  createExpenseCategorySchema,
   type ExpenseCategory,
 } from '@kelolakios/shared';
+import { PackageIcon, WalletIcon } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
-import { Badge } from '@/components/badge';
 import { Field } from '@/components/field';
+import { ListRow, RowList } from '@/components/list-row';
 import { Modal } from '@/components/modal';
 import { ErrorText, QueryContent } from '@/components/query-content';
+import { StatusLabel } from '@/components/status-label';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 import { useCategories, useSaveCategory } from '../hooks/use-expenses';
 
 export function CategoryList() {
@@ -24,50 +25,54 @@ export function CategoryList() {
       <ErrorText error={retire.error} />
       <QueryContent query={useCategories()}>
         {(categories) => (
-          <ul className="divide-y rounded-xl border">
+          <RowList>
             {categories.map((category) => (
-              <li
+              <ListRow
                 key={category.id}
-                className="flex flex-wrap items-center gap-2 p-3"
-              >
-                <p
-                  className={cn(
-                    'min-w-0 flex-1 basis-40 break-words',
-                    category.retired && 'opacity-60',
-                  )}
-                >
-                  {category.name}{' '}
-                  {category.retired && <Badge>Tidak dipakai</Badge>}
-                  {category.forPurchases && (
-                    <span className="block text-sm text-muted-foreground">
-                      Terisi dari Terima barang di menu Stok.
-                    </span>
-                  )}
-                </p>
-                <Button
-                  variant="outline"
-                  className="h-11"
-                  aria-label={`Ubah ${category.name}`}
-                  onClick={() => setEditing(category)}
-                >
-                  Ubah
-                </Button>
-                {!category.forPurchases && (
-                  <Button
-                    variant="outline"
-                    className="h-11"
-                    disabled={retire.isPending}
-                    aria-label={`${category.retired ? 'Pakai lagi' : 'Berhenti pakai'} ${category.name}`}
-                    onClick={() =>
-                      retire.mutate({ ...category, retired: !category.retired })
-                    }
-                  >
-                    {category.retired ? 'Pakai lagi' : 'Berhenti pakai'}
-                  </Button>
-                )}
-              </li>
+                icon={category.forPurchases ? PackageIcon : WalletIcon}
+                tone={category.forPurchases ? 'blue' : 'orange'}
+                title={category.name}
+                detail={
+                  category.forPurchases &&
+                  'Terisi dari Terima barang di menu Stok.'
+                }
+                status={
+                  category.retired && (
+                    <StatusLabel tone="gray">Tidak dipakai</StatusLabel>
+                  )
+                }
+                faded={category.retired}
+                actions={
+                  <>
+                    <Button
+                      variant="outline"
+                      className="h-11"
+                      aria-label={`Ubah ${category.name}`}
+                      onClick={() => setEditing(category)}
+                    >
+                      Ubah
+                    </Button>
+                    {!category.forPurchases && (
+                      <Button
+                        variant="outline"
+                        className="h-11"
+                        disabled={retire.isPending}
+                        aria-label={`${category.retired ? 'Pakai lagi' : 'Berhenti pakai'} ${category.name}`}
+                        onClick={() =>
+                          retire.mutate({
+                            ...category,
+                            retired: !category.retired,
+                          })
+                        }
+                      >
+                        {category.retired ? 'Pakai lagi' : 'Berhenti pakai'}
+                      </Button>
+                    )}
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </RowList>
         )}
       </QueryContent>
       {editing && (
@@ -94,7 +99,7 @@ function CategoryForm({
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    const parsed = createCategorySchema.safeParse({
+    const parsed = createExpenseCategorySchema.safeParse({
       id,
       name,
       retired: category?.retired ?? false,

@@ -31,7 +31,8 @@ export function ChangePasswordPage({
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-xs flex-col justify-center gap-4 p-4">
+    <main className="grid min-h-svh place-items-center bg-sidebar p-4">
+      <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border bg-card p-6 shadow-xs">
       <h1 className="text-2xl font-bold">Ganti kata sandi</h1>
       <p>
         Kata sandi Anda masih sementara. Buat kata sandi baru untuk melanjutkan.
@@ -68,6 +69,7 @@ export function ChangePasswordPage({
         </Button>
       </form>
       {children}
+      </div>
     </main>
   );
 }

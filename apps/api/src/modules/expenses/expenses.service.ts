@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  type CreateCategory,
+  type CreateExpenseCategory,
   type CreateExpense,
   type DayRange,
   type Expense,
@@ -69,7 +69,7 @@ export class ExpensesService {
 
   async createCategory(
     tenantId: string,
-    input: CreateCategory,
+    input: CreateExpenseCategory,
   ): Promise<ExpenseCategory> {
     // Otherwise a first category of their own would replace the starter list.
     await this.listCategories(tenantId);
@@ -85,7 +85,7 @@ export class ExpensesService {
 
   async updateCategory(
     tenantId: string,
-    input: CreateCategory,
+    input: CreateExpenseCategory,
   ): Promise<ExpenseCategory> {
     const category = await this.findCategory(tenantId, input.id);
     if (!category) {
@@ -148,6 +148,7 @@ export class ExpensesService {
       ...purchase,
       categoryId: categories.find((c) => c.forPurchases)!.id,
       day: shopToday(),
+      machineId: null,
     });
   }
 
@@ -196,6 +197,11 @@ export class ExpensesService {
     ];
   }
 
+  /** What was paid for each machine, by day. Without what was voided. */
+  machineTotals(tenantId: string, range: DayRange) {
+    return this.repository.machineTotals(tenantId, range);
+  }
+
   private async pay(
     tx: Transaction,
     tenantId: string,
@@ -213,13 +219,16 @@ export class ExpensesService {
     const cashSessionId = fromDrawer
       ? await this.cashSession.lockOpen(tx, tenantId)
       : null;
-    const isNew = await this.repository.insert(tx, tenantId, {
+    const answer = await this.repository.insert(tx, tenantId, {
       ...expense,
       // Cash can only leave the drawer now.
       day: fromDrawer ? today : expense.day,
       cashSessionId,
     });
-    if (!isNew) {
+    if (answer === 'no-machine') {
+      throw new NotFoundException('Mesin tidak ditemukan.');
+    }
+    if (answer === 'id-exists') {
       // The same request, sent twice at once, was saved while this one waited.
       const saved = await this.repository.findById(tx, tenantId, expense.id);
       if (!saved) {
@@ -302,6 +311,7 @@ function sentAgain(
   if (
     expense.amount !== sent.amount ||
     expense.categoryId !== sent.categoryId ||
+    expense.machineId !== sent.machineId ||
     expense.description !== sent.description
   ) {
     throw new ConflictException(
@@ -322,6 +332,7 @@ function toExpense(stored: StoredExpense): Expense {
     amount: expense.amount,
     day: expense.day,
     fromDrawer: expense.cashSessionId !== null,
+    machineId: expense.machineId,
     enteredBy: expense.enteredBy,
     createdAt: expense.createdAt.toISOString(),
     void: stored.void && {

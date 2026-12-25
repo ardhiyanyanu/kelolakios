@@ -8,21 +8,31 @@ import {
   eq,
   gte,
   inArray,
+  isNotNull,
+  isNull,
   lte,
   max,
   type SQL,
   sql,
 } from 'drizzle-orm';
-import { dayIn, sumOf } from '../../db/columns.js';
+import { dayIn, intervalIn, sumOf } from '../../db/columns.js';
 import type { Database } from '../../db/database.js';
 import type { Transaction } from '../../db/transaction.js';
-import { saleLines, sales, saleVoids } from './sales.schema.js';
+import {
+  saleLineMaterials,
+  saleLines,
+  sales,
+  saleVoids,
+} from './sales.schema.js';
 
 type NewSale = Omit<typeof sales.$inferInsert, 'tenantId' | 'createdAt'>;
 type NewLine = Omit<
   typeof saleLines.$inferInsert,
   'tenantId' | 'saleId' | 'position'
->;
+> & {
+  /** Only of a line that a machine worked on. */
+  materials: { materialId: string; quantity: number }[];
+};
 type NewVoid = Omit<typeof saleVoids.$inferInsert, 'tenantId' | 'createdAt'>;
 
 @Injectable()
@@ -80,6 +90,86 @@ export class SalesRepository {
       .groupBy(sql`1`);
   }
 
+  /** By the interval between these times. Without Sales that are voided. */
+  clicksBetween(tenantId: string, machineId: string, times: Date[]) {
+    const interval = intervalIn(sales.createdAt, times);
+    return this.db
+      .select({
+        interval,
+        // Never null together with a machine.
+        counter: sql<
+          NonNullable<typeof saleLines.$inferSelect.counter>
+        >`${saleLines.counter}`,
+        clicks: sumOf(saleLines.clicks),
+      })
+      .from(saleLines)
+      .innerJoin(sales, eq(sales.id, saleLines.saleId))
+      .leftJoin(saleVoids, eq(saleVoids.saleId, sales.id))
+      .where(
+        and(
+          eq(saleLines.tenantId, tenantId),
+          eq(saleLines.machineId, machineId),
+          gte(sales.createdAt, times[0]!),
+          isNull(saleVoids.id),
+        ),
+      )
+      .groupBy(sql`1`, saleLines.counter);
+  }
+
+  /** What each machine brought in, by day. Without Sales that are voided. */
+  machineRevenue(tenantId: string, range: { from: string; to: string }) {
+    return this.db
+      .select({
+        machineId: sql<string>`${saleLines.machineId}`,
+        day: sales.day,
+        amount: sumOf(saleLines.revenue),
+      })
+      .from(saleLines)
+      .innerJoin(sales, eq(sales.id, saleLines.saleId))
+      .leftJoin(saleVoids, eq(saleVoids.saleId, sales.id))
+      .where(
+        and(
+          eq(saleLines.tenantId, tenantId),
+          isNotNull(saleLines.machineId),
+          gte(sales.day, range.from),
+          lte(sales.day, range.to),
+          isNull(saleVoids.id),
+        ),
+      )
+      .groupBy(saleLines.machineId, sales.day);
+  }
+
+  /** What each machine used up, by day. Without Sales that are voided. */
+  machineMaterials(tenantId: string, range: { from: string; to: string }) {
+    return this.db
+      .select({
+        machineId: sql<string>`${saleLines.machineId}`,
+        day: sales.day,
+        materialId: saleLineMaterials.materialId,
+        quantity: sumOf(saleLineMaterials.quantity),
+      })
+      .from(saleLineMaterials)
+      .innerJoin(
+        saleLines,
+        and(
+          eq(saleLines.saleId, saleLineMaterials.saleId),
+          eq(saleLines.position, saleLineMaterials.position),
+        ),
+      )
+      .innerJoin(sales, eq(sales.id, saleLines.saleId))
+      .leftJoin(saleVoids, eq(saleVoids.saleId, sales.id))
+      .where(
+        and(
+          eq(saleLineMaterials.tenantId, tenantId),
+          isNotNull(saleLines.machineId),
+          gte(sales.day, range.from),
+          lte(sales.day, range.to),
+          isNull(saleVoids.id),
+        ),
+      )
+      .groupBy(saleLines.machineId, sales.day, saleLineMaterials.materialId);
+  }
+
   /** Call only while the open Cash Session is locked, so no number repeats. */
   async nextDailyNumber(tx: Transaction, tenantId: string, day: string) {
     const [row] = await tx
@@ -114,6 +204,17 @@ export class SalesRepository {
           tenantId,
         })),
       );
+    const materials = lines.flatMap((line, position) =>
+      line.materials.map((use) => ({
+        ...use,
+        position,
+        saleId: sale.id,
+        tenantId,
+      })),
+    );
+    if (materials.length > 0) {
+      await tx.insert(saleLineMaterials).values(materials);
+    }
     return true;
   }
 

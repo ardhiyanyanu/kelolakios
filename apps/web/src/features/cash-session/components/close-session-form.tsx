@@ -36,7 +36,7 @@ export function CloseSessionForm({
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-4 rounded-xl border p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
     >
       <h2 className="font-bold">Tutup sesi kas</h2>
       <Field label="Uang di laci setelah dihitung (Rp)">

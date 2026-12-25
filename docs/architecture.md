@@ -68,11 +68,14 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 | `cash-session` | Cash Sessions and cash entries | none |
 | `expenses` | Expenses and their categories | `cash-session` |
 | `stock` | Goods and Material items, quantities, adjustments | `expenses` |
-| `price-list` | Services, selling prices, Material used | `stock` |
+| `price-list` | Services, selling prices, Material and Clicks used, Categories | `stock` |
 | `sales` | Sales, Voids, Discounts | `price-list`, `stock`, `cash-session` |
-| `design-jobs` | Design Jobs, Down Payments, statuses | `cash-session` |
-| `reports` | no tables | `sales`, `design-jobs`, `expenses`, `stock`, `cash-session` |
+| `design-jobs` | Design Jobs, Down Payments, statuses, Clicks used | `cash-session` |
+| `machines` | Machines, Meter Readings, confirmed Waste | `stock`, `sales`, `design-jobs` |
+| `reports` | no tables | `sales`, `design-jobs`, `expenses`, `stock`, `cash-session`, `machines` |
 | `health` | no tables | none |
+
+No module that `machines` uses may use it. `price-list`, `sales`, `expenses` and `design-jobs` therefore refer to a Machine only by a foreign key that includes the Tenant ID.
 
 A new module or dependency between modules is added to this table, and to `.dependency-cruiser.mjs`, in the same change.
 

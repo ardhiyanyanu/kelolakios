@@ -1,13 +1,13 @@
 import {
-  type CreateCategory,
-  createCategorySchema,
+  type CreateExpenseCategory,
+  createExpenseCategorySchema,
   type CreateExpense,
   createExpenseSchema,
   type DayRange,
   dayRangeSchema,
   idSchema,
-  type SaveCategory,
-  saveCategorySchema,
+  type SaveExpenseCategory,
+  saveExpenseCategorySchema,
   type VoidInput,
   voidSchema,
 } from '@kelolakios/shared';
@@ -72,7 +72,7 @@ export class ExpensesController {
   @Post('categories')
   createCategory(
     @TenantId() tenantId: string,
-    @Body({ schema: createCategorySchema }) body: CreateCategory,
+    @Body({ schema: createExpenseCategorySchema }) body: CreateExpenseCategory,
   ) {
     return this.service.createCategory(tenantId, body);
   }
@@ -82,7 +82,7 @@ export class ExpensesController {
   updateCategory(
     @TenantId() tenantId: string,
     @Param('id', { schema: idSchema }) id: string,
-    @Body({ schema: saveCategorySchema }) body: SaveCategory,
+    @Body({ schema: saveExpenseCategorySchema }) body: SaveExpenseCategory,
   ) {
     return this.service.updateCategory(tenantId, { id, ...body });
   }

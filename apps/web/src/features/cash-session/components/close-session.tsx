@@ -12,7 +12,7 @@ export function CloseSession({
 }) {
   return (
     <div className="flex max-w-md flex-col gap-4">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border p-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border bg-card p-4">
         <dt>Dibuka</dt>
         <dd className="text-right">
           {formatDateTime(session.openedAt)}

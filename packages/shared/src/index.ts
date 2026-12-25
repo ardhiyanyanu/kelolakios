@@ -12,6 +12,7 @@ export {
 } from './common.js';
 export * from './design-jobs.js';
 export * from './expenses.js';
+export * from './machines.js';
 export * from './price-list.js';
 export * from './reports.js';
 export * from './sales.js';

@@ -7,6 +7,7 @@ import { CashSessionModule } from './modules/cash-session/cash-session.module.js
 import { DesignJobsModule } from './modules/design-jobs/design-jobs.module.js';
 import { ExpensesModule } from './modules/expenses/expenses.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { MachinesModule } from './modules/machines/machines.module.js';
 import { PriceListModule } from './modules/price-list/price-list.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { SalesModule } from './modules/sales/sales.module.js';
@@ -23,6 +24,7 @@ import { StockModule } from './modules/stock/stock.module.js';
     PriceListModule,
     SalesModule,
     DesignJobsModule,
+    MachinesModule,
     ReportsModule,
   ],
   providers: [{ provide: APP_PIPE, useValue: validationPipe }],

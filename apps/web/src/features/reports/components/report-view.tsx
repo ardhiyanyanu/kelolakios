@@ -1,6 +1,11 @@
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
-import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
+import {
+  formatDate,
+  formatNumber,
+  formatPercent,
+  formatRupiah,
+} from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AnyReportTable } from '../hooks/report-table';
 import { useExportReport } from '../hooks/use-reports';
@@ -58,7 +63,7 @@ function Table({ table }: { table: AnyReportTable }) {
       {rows.length === 0 ? (
         <p className="text-muted-foreground">Belum ada data.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted">
               <tr>
@@ -98,6 +103,7 @@ function show(
 ): string {
   if (value === null) return '–';
   if (typeof value === 'number') {
+    if (type === 'percent') return formatPercent(value);
     return type === 'rupiah' ? formatRupiah(value) : formatNumber(value);
   }
   // The total has a word where the rows have a day.

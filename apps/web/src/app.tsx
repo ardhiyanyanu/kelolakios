@@ -8,6 +8,7 @@ import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
 import {
   ChangePasswordPage,
+  ROLE_LABELS,
   ShopDetailsPage,
   SignInPage,
   useForgetMe,
@@ -18,6 +19,7 @@ import {
 import { CashSessionStatus, SessionHistoryPage } from '@/features/cash-session';
 import { DesignJobsPage } from '@/features/design-jobs';
 import { ExpensesPage } from '@/features/expenses';
+import { MachinesPage } from '@/features/machines';
 import { PriceListPage } from '@/features/price-list';
 import { ReportsPage } from '@/features/reports';
 import { CounterPage, SalesPage } from '@/features/sales';
@@ -33,6 +35,7 @@ const PAGES: Record<string, ReactNode> = {
   '/desain': <DesignJobsPage />,
   '/stok': <StockPage />,
   '/harga': <PriceListPage />,
+  '/mesin': <MachinesPage />,
   '/biaya': <ExpensesPage />,
   '/laporan': <ReportsPage />,
   '/riwayat-kas': <SessionHistoryPage />,
@@ -128,9 +131,10 @@ function SignedInApp({
   return (
     <AppShell
       title={APP_NAME}
+      shop={{ name: me.tenantName, role: ROLE_LABELS[me.role] }}
       groups={menu}
       status={
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <LowStockNotice />
           <CashSessionStatus />
         </div>

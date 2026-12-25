@@ -1,3 +1,4 @@
+import { StatusLabel } from '@/components/status-label';
 import { formatRupiah } from '@/lib/format';
 import { useCurrentCashSession } from '../hooks/use-cash-session';
 
@@ -5,16 +6,18 @@ import { useCurrentCashSession } from '../hooks/use-cash-session';
 export function CashSessionStatus() {
   const { data } = useCurrentCashSession();
   if (!data) return null;
+  if (!data.session) {
+    return <StatusLabel tone="gray">Sesi kas belum dibuka</StatusLabel>;
+  }
 
   return (
-    <p className="text-right text-xs text-muted-foreground">
-      Sesi kas: <strong>{data.session ? 'Buka' : 'Belum dibuka'}</strong>
-      {data.session && (
-        <>
-          <br />
-          Kas seharusnya {formatRupiah(data.session.expectedCash)}
-        </>
-      )}
-    </p>
+    <StatusLabel tone="green">
+      <span className="text-right leading-tight max-md:whitespace-normal">
+        Sesi kas buka<span className="max-md:hidden"> · </span>
+        <br className="md:hidden" />
+        <span className="max-md:sr-only">kas seharusnya </span>
+        {formatRupiah(data.session.expectedCash)}
+      </span>
+    </StatusLabel>
   );
 }

@@ -25,7 +25,7 @@ export function PricePreview({ services }: { services: Service[] }) {
   return (
     <section
       aria-label="Cek harga"
-      className="flex flex-col gap-3 rounded-xl border p-4"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-4"
     >
       <h2 className="font-bold">Cek harga</h2>
       <div className="flex flex-wrap gap-2">

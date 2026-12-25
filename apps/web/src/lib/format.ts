@@ -20,6 +20,24 @@ const dayFormat = new Intl.DateTimeFormat('id-ID', {
 /** 2026-12-24 → Kamis, 24 Desember 2026 */
 export const formatDay = (day: string) => dayFormat.format(new Date(day));
 
+const monthFormat = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** 2026-12 → Desember 2026 */
+export const formatMonth = (month: string) =>
+  monthFormat.format(new Date(`${month}-01`));
+
+const percentFormat = new Intl.NumberFormat('id-ID', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+});
+
+/** 0.045 → 4,5% */
+export const formatPercent = (part: number) => percentFormat.format(part);
+
 const timeFormat = new Intl.DateTimeFormat('id-ID', {
   timeZone: SHOP_TIME_ZONE,
   hour: '2-digit',

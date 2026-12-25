@@ -1,3 +1,4 @@
+import type { Category } from '@kelolakios/shared';
 import {
   type KeyboardEvent,
   type RefObject,
@@ -6,24 +7,48 @@ import {
   useState,
 } from 'react';
 import { ChoiceButton } from '@/components/choice-button';
+import { ToneIcon } from '@/components/tone-icon';
 import { Input } from '@/components/ui/input';
+import { categoryMark } from '@/features/price-list';
 import { defaultLine, type Item, type OrderLine, search } from '../hooks/order';
+import { CategoryBlocks } from './category-blocks';
 import { ItemOptions } from './item-options';
 
-/** Search, tiles and the options of the picked item. */
+/** Search, Categories, tiles and the options of the picked item. */
 export function ItemChooser({
+  categories,
   items,
   searchRef,
   onAdd,
 }: {
+  /** `null` stands for the items without a Category. */
+  categories: (Category | null)[];
   items: Item[];
   searchRef: RefObject<HTMLInputElement | null>;
   onAdd: (line: OrderLine) => void;
 }) {
   const [text, setText] = useState('');
   const [pickedId, setPickedId] = useState<string>();
+  /** `undefined`: the items of every Category are shown. */
+  const [categoryId, setCategoryId] = useState<string | null>();
   const quantityRef = useRef<HTMLInputElement>(null);
-  const { quantity, matches } = search(items, text);
+  const optionsRef = useRef<HTMLElement>(null);
+
+  // The options are below the tiles, which can fill the screen.
+  useEffect(() => {
+    optionsRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [pickedId]);
+
+  // Forgets a Category that was retired or that has nothing left to sell.
+  const isChosen = categories.some((c) => (c?.id ?? null) === categoryId);
+  const isTyping = text.trim() !== '';
+  const { quantity, matches } = search(
+    // Typing looks in every Category.
+    isChosen && !isTyping
+      ? items.filter((item) => (item.category?.id ?? null) === categoryId)
+      : items,
+    text,
+  );
   const picked = items.find((item) => item.id === pickedId);
 
   useEffect(() => {
@@ -60,6 +85,13 @@ export function ItemChooser({
         onChange={(event) => setText(event.currentTarget.value)}
         onKeyDown={addFirstMatch}
       />
+      {categories.length > 0 && (
+        <CategoryBlocks
+          categories={categories}
+          chosenId={isTyping ? undefined : categoryId}
+          onChoose={setCategoryId}
+        />
+      )}
       {matches.length === 0 ? (
         <p role="status" className="text-muted-foreground">
           {items.length === 0
@@ -72,16 +104,22 @@ export function ItemChooser({
             <ChoiceButton
               key={item.id}
               chosen={item.id === pickedId}
-              className="h-auto min-h-14 justify-start px-2 text-left break-words whitespace-normal"
+              className="h-auto min-h-14 justify-start gap-2 p-2 text-left leading-tight break-words whitespace-normal max-md:flex-col max-md:items-start"
               onClick={() => setPickedId(item.id)}
             >
-              <span className="min-w-0">{item.name}</span>
+              <ToneIcon {...categoryMark(item.category)} />
+              <span className="min-w-0 max-md:w-full">{item.name}</span>
             </ChoiceButton>
           ))}
         </div>
       )}
       {picked && (
-        <section className="rounded-xl border p-4" aria-label={picked.name}>
+        <section
+          ref={optionsRef}
+          aria-label={picked.name}
+          // Room for the bar at the bottom of a phone.
+          className="scroll-mb-4 rounded-xl border bg-card p-4 max-md:scroll-mb-20"
+        >
           <h2 className="mb-2 font-bold break-words">{picked.name}</h2>
           <ItemOptions
             // Starts again for another item, and when the price list changes.

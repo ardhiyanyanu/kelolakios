@@ -47,7 +47,7 @@ A counter transaction for Services or Goods, paid in full in cash.
 _Avoid_: Transaction, order
 
 **Void**:
-Cancelling a wrongly entered Sale, Expense or Design Job Payment, with a reason. None of these is ever edited or deleted.
+Cancelling a wrongly entered Sale, Expense, Design Job Payment, Meter Reading or Clicks of a Design Job, with a reason. None of these is ever edited or deleted.
 _Avoid_: Delete, edit
 
 **Discount**:
@@ -83,8 +83,34 @@ _Avoid_: Order, restock
 A correction of a stock quantity by the Owner, with a reason.
 
 **Stock Movement**:
-One change of a stock quantity: Starting Stock, a Purchase, a Sale, an Adjustment or a Void.
+One change of a stock quantity: Starting Stock, a Purchase, a Sale, an Adjustment, Waste or a Void.
 _Avoid_: Mutation
 
 **Refund**:
 Cash returned to the customer when a Design Job is cancelled: what was paid above the Down Payment.
+
+**Category**:
+A group of Services and Goods with a name, colour and icon, used to find them on the counter screen. The groups of Expenses are always called Expense categories.
+_Avoid_: Group, tag
+
+**Expense category**:
+A group of Expenses, used in the profit and loss. It has nothing to do with a Category.
+
+**Machine**:
+A copier or printer that counts the pages it makes.
+_Avoid_: Printer, device
+
+**Counter**:
+A number on a Machine that goes up with each page: black-and-white, colour, or the total. The place where customers are served is written "the counter", in lower case.
+_Avoid_: Meter
+
+**Click**:
+One step of a Counter. A two-sided sheet usually takes two.
+_Avoid_: Page, impression
+
+**Meter Reading**:
+The number of each Counter of a Machine, entered at one moment.
+
+**Waste**:
+Clicks that no Sale or Design Job explains, such as misprints and test pages, and the sheets they used.
+_Avoid_: Loss, spoilage

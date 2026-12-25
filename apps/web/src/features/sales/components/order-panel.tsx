@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { Modal } from '@/components/modal';
+import { Notice } from '@/components/notice';
 import { NumberInput } from '@/components/number-input';
 import { ErrorText } from '@/components/query-content';
 import { Button } from '@/components/ui/button';
@@ -139,13 +140,13 @@ export function OrderPanel({
       </Row>
 
       {short.length > 0 && (
-        <p role="status" className="rounded-lg bg-amber-100 p-2 text-xs">
+        <Notice role="status" className="p-2 text-xs">
           Stok tidak cukup:{' '}
           {short
             .map((item) => `${item.name} (sisa ${formatNumber(item.quantity)})`)
             .join(', ')}
           . Transaksi tetap bisa disimpan.
-        </p>
+        </Notice>
       )}
       <ErrorText error={order.error} />
       <Button

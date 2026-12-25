@@ -4,7 +4,7 @@ A web app that runs the business side of a photocopy and creative design shop: p
 
 ## Status
 
-Version 1 is being built. The [implementation plan](docs/plan/README.md) shows what is done.
+Version 1 and two later steps (Machines, new look) are being built. The [implementation plan](docs/plan/README.md) shows what is done.
 
 ## Setup
 
@@ -62,7 +62,7 @@ The tests use their own database, `kelolakios_test`, and create it when it is mi
 
 ## Documents
 
-- [Version 1 spec](docs/spec.md): features, build order and open questions
+- [Spec](docs/spec.md): features, build order and open questions
 - [Implementation plan](docs/plan/README.md): steps in order, each with a deliverable and a check
 - [UI design](docs/design.md): layout, behaviour and Indonesian labels
 - [Code structure](docs/architecture.md): folders, modules, layers and import rules

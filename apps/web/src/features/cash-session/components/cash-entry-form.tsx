@@ -36,7 +36,7 @@ export function CashEntryForm() {
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-4 rounded-xl border p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
     >
       <h2 className="font-bold">Kas masuk atau keluar</h2>
       <p className="text-sm text-muted-foreground">

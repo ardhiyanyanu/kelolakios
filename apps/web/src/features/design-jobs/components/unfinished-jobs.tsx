@@ -1,16 +1,16 @@
+import { calculateJobMoney } from '@kelolakios/shared';
 import { useState } from 'react';
 import { QueryContent } from '@/components/query-content';
+import { SummaryCard, SummaryCards } from '@/components/summary-card';
 import { Button } from '@/components/ui/button';
+import { formatNumber, formatRupiah } from '@/lib/format';
 import { useUnfinishedJobs } from '../hooks/use-design-jobs';
-import { JobDialog } from './job-dialog';
 import { JobForm } from './job-form';
-import { JobItem } from './job-item';
+import { JobSplitView } from './job-split-view';
+import { isOverdue } from './status-labels';
 
 export function UnfinishedJobs() {
   const [isAdding, setIsAdding] = useState(false);
-  // By ID, so that the open job follows its changes. It closes by itself when
-  // the job is finished and leaves this list.
-  const [openId, setOpenId] = useState<string>();
 
   return (
     <>
@@ -18,30 +18,33 @@ export function UnfinishedJobs() {
         Pesanan baru
       </Button>
       <QueryContent query={useUnfinishedJobs()}>
-        {(jobs) => {
-          const open = jobs.find((job) => job.id === openId);
-          return (
+        {(jobs) =>
+          jobs.length === 0 ? (
+            <p className="text-muted-foreground">
+              Tidak ada pesanan yang belum selesai.
+            </p>
+          ) : (
             <>
-              {jobs.length === 0 && (
-                <p className="text-muted-foreground">
-                  Tidak ada pesanan yang belum selesai.
-                </p>
-              )}
-              <ul className="divide-y rounded-xl border empty:hidden">
-                {jobs.map((job) => (
-                  <JobItem
-                    key={job.id}
-                    job={job}
-                    onOpen={() => setOpenId(job.id)}
-                  />
-                ))}
-              </ul>
-              {open && (
-                <JobDialog job={open} onClose={() => setOpenId(undefined)} />
-              )}
+              <SummaryCards>
+                <SummaryCard label="Dikerjakan" tone="blue">
+                  {formatNumber(jobs.length)}
+                </SummaryCard>
+                <SummaryCard label="Lewat target" tone="red">
+                  {formatNumber(jobs.filter(isOverdue).length)}
+                </SummaryCard>
+                <SummaryCard label="Sisa tagihan" tone="orange">
+                  {formatRupiah(
+                    jobs.reduce(
+                      (sum, job) => sum + calculateJobMoney(job).remaining,
+                      0,
+                    ),
+                  )}
+                </SummaryCard>
+              </SummaryCards>
+              <JobSplitView jobs={jobs} />
             </>
-          );
-        }}
+          )
+        }
       </QueryContent>
       {isAdding && <JobForm onClose={() => setIsAdding(false)} />}
     </>

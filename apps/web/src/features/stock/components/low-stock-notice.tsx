@@ -12,7 +12,7 @@ export function LowStockNotice() {
     <Link
       to="/stok"
       title={low.map((item) => item.name).join(', ')}
-      className="flex min-h-11 items-center gap-1 rounded-lg bg-amber-100 px-2 text-xs font-medium text-amber-950 md:min-h-8"
+      className="flex min-h-11 items-center gap-1 tone-orange rounded-full bg-tint px-2.5 text-xs font-semibold text-tone md:min-h-8"
     >
       <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
       {low.length} stok menipis

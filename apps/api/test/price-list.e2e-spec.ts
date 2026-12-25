@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Category } from '@kelolakios/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { type Api, pen, photocopy, startApi } from './api.js';
 
@@ -20,7 +21,7 @@ describe('Goods', () => {
     await api.a.put(`/price-list/goods/${id}`, changed).expect(200);
 
     const { body } = await api.a.get('/price-list');
-    expect(body).toEqual({ services: [], goods: [{ id, ...changed }] });
+    expect(body).toMatchObject({ services: [], goods: [{ id, ...changed }] });
   });
 
   it('are created once when the same request comes twice at once', async () => {
@@ -84,6 +85,99 @@ describe('Services', () => {
   });
 });
 
+describe('Categories', () => {
+  const list = async (user = api.a): Promise<Category[]> =>
+    (await user.get('/price-list')).body.categories;
+  const banner = () => ({
+    id: randomUUID(),
+    name: 'Banner',
+    colour: 'violet',
+    icon: 'image',
+    retired: false,
+  });
+
+  it('start with four, also when two people look at once', async () => {
+    await Promise.all([list(), list()]);
+
+    expect((await list()).map(({ name }) => name).toSorted()).toEqual([
+      'Barang',
+      'Cetak',
+      'Fotokopi',
+      'Jilid & Laminating',
+    ]);
+  });
+
+  it('are added once, after the four, and changed', async () => {
+    const category = banner();
+    await api.a.post('/price-list/categories', category).expect(201);
+    await api.a.post('/price-list/categories', category).expect(201);
+    const { id, ...rest } = category;
+    const changed = { ...rest, name: 'Spanduk', colour: 'pink', retired: true };
+
+    await api.a.put(`/price-list/categories/${id}`, changed).expect(200);
+
+    const all = await list();
+    expect(all).toHaveLength(5);
+    expect(all.at(-1)).toEqual({ id, ...changed });
+  });
+
+  it('have different names, and a colour and icon of the fixed set', async () => {
+    const path = '/price-list/categories';
+    const [first] = await list();
+    await api.a.post(path, { ...banner(), name: first!.name }).expect(409);
+    const { body } = await api.a.post(path, banner()).expect(201);
+    await api.a
+      .put(`${path}/${body.id}`, { ...body, name: first!.name })
+      .expect(409);
+    await api.a.post(path, { ...banner(), colour: 'gray' }).expect(400);
+    await api.a.post(path, { ...banner(), icon: 'rocket' }).expect(400);
+  });
+
+  it('are kept by Services and Goods', async () => {
+    const [first, second] = await list();
+    const goods = { ...pen(), categoryId: first!.id };
+    const service = { ...photocopy(), categoryId: first!.id };
+    await api.a.post('/price-list/goods', goods).expect(201);
+    await api.a.post('/price-list/services', service).expect(201);
+    goods.categoryId = second!.id;
+    const uncategorised = { ...service, categoryId: null };
+    await api.a.put(`/price-list/goods/${goods.id}`, goods).expect(200);
+    await api.a
+      .put(`/price-list/services/${service.id}`, uncategorised)
+      .expect(200);
+
+    expect((await api.a.get('/price-list')).body).toMatchObject({
+      goods: [goods],
+      services: [uncategorised],
+    });
+  });
+
+  it('belong to one Tenant', async () => {
+    const [own] = await list();
+    const categoryId = own!.id;
+    const goods = pen();
+    const service = photocopy();
+    await api.b.post('/price-list/goods', goods).expect(201);
+    await api.b.post('/price-list/services', service).expect(201);
+
+    const answers = [
+      await api.b.put(`/price-list/categories/${categoryId}`, banner()),
+      await api.b.post('/price-list/goods', { ...pen(), categoryId }),
+      await api.b.put(`/price-list/goods/${goods.id}`, { ...goods, categoryId }),
+      await api.b.post('/price-list/services', { ...photocopy(), categoryId }),
+      await api.b.put(`/price-list/services/${service.id}`, {
+        ...service,
+        categoryId,
+      }),
+    ];
+
+    expect(answers.map((answer) => answer.status)).toEqual([
+      404, 404, 404, 404, 404,
+    ]);
+    expect((await list(api.b)).some(({ id }) => id === categoryId)).toBe(false);
+  });
+});
+
 describe('Tenant separation', () => {
   it('hides the price list and refuses changes to it', async () => {
     const goods = pen();
@@ -91,7 +185,7 @@ describe('Tenant separation', () => {
     await api.a.post('/price-list/goods', goods);
     await api.a.post('/price-list/services', service);
 
-    expect((await api.b.get('/price-list')).body).toEqual({
+    expect((await api.b.get('/price-list')).body).toMatchObject({
       services: [],
       goods: [],
     });
@@ -112,7 +206,7 @@ describe('Tenant separation', () => {
     expect(answers.map((answer) => answer.status)).toEqual([
       404, 404, 409, 409, 409,
     ]);
-    expect((await api.a.get('/price-list')).body).toEqual({
+    expect((await api.a.get('/price-list')).body).toMatchObject({
       services: [service],
       goods: [goods],
     });

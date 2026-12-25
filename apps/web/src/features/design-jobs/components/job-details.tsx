@@ -6,20 +6,22 @@ import {
   type JobPayment,
   whyNotMove,
 } from '@kelolakios/shared';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { ChoiceButton } from '@/components/choice-button';
+import { Detail, Details } from '@/components/details';
 import { EnteredBy } from '@/components/entered-by';
-import { Modal } from '@/components/modal';
 import { ErrorText } from '@/components/query-content';
+import { StatusLabel } from '@/components/status-label';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatDay, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useMoveJob } from '../hooks/use-design-jobs';
 import { CancelJobDialog } from './cancel-job-dialog';
+import { JobClicksSection } from './job-clicks';
 import { JobForm } from './job-form';
 import { PaymentForm } from './payment-form';
 import { PaymentReceiptDialog } from './payment-receipt-dialog';
-import { isOverdue, STATUS_LABELS } from './status-labels';
+import { isOverdue, STATUS_LABELS, STATUS_TONES } from './status-labels';
 import { VoidPaymentDialog } from './void-payment-dialog';
 
 type Opened =
@@ -27,22 +29,16 @@ type Opened =
   | { as: 'receipt' | 'void'; payment: JobPayment };
 
 /** Everything about one job: its money, its status and its Payments. */
-export function JobDialog({
-  job,
-  onClose,
-}: {
-  job: DesignJob;
-  onClose: () => void;
-}) {
+export function JobDetails({ job }: { job: DesignJob }) {
   const [opened, setOpened] = useState<Opened>();
   const closeOpened = () => setOpened(undefined);
   const { paid, remaining, downPayment } = calculateJobMoney(job);
   const finished = isFinished(job.status);
 
   return (
-    <Modal wide title={job.customerName} onClose={onClose}>
+    <>
       <div className="flex min-w-0 flex-col gap-4">
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 break-words">
+        <Details>
           <Detail label="Telepon">{job.phone}</Detail>
           {job.description && (
             <Detail label="Pesanan">{job.description}</Detail>
@@ -65,9 +61,9 @@ export function JobDialog({
               </a>
             </Detail>
           )}
-        </dl>
+        </Details>
 
-        <dl className="grid grid-cols-2 gap-3 rounded-xl border p-3 md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 rounded-xl border bg-muted p-3">
           <Figure label="Harga">{job.price}</Figure>
           <Figure label={`Uang muka (${job.downPaymentPercent}%)`}>
             {downPayment}
@@ -82,7 +78,9 @@ export function JobDialog({
 
         {finished ? (
           <p>
-            <strong>{STATUS_LABELS[job.status]}</strong>
+            <StatusLabel tone={STATUS_TONES[job.status]}>
+              {STATUS_LABELS[job.status]}
+            </StatusLabel>
             {job.finishedAt && ` ${formatDateTime(job.finishedAt)}`}
             {job.refundedBy && ` · uang dikembalikan oleh ${job.refundedBy}`}
           </p>
@@ -115,6 +113,8 @@ export function JobDialog({
             />
           )}
         </section>
+
+        <JobClicksSection job={job} />
 
         {!finished && (
           <div className="flex flex-wrap gap-2 border-t pt-4">
@@ -154,7 +154,7 @@ export function JobDialog({
           onClose={closeOpened}
         />
       )}
-    </Modal>
+    </>
   );
 }
 
@@ -248,15 +248,6 @@ function Payment({
         </>
       )}
     </li>
-  );
-}
-
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
-    </>
   );
 }
 

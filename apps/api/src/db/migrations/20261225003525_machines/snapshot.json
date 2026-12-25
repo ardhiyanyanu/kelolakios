@@ -1,0 +1,3188 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "873da0e8-99cd-45c2-82e6-2c28dc4f1f68",
+  "prevIds": [
+    "bedcd15d-0ef7-4eb7-8f38-14d3c7e94a0b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_click_voids"
+      ],
+      "writes": [
+        "s|tbl|public.design_job_click_voids",
+        "n|tbl|public.design_job_click_voids",
+        "e|tbl|public.design_job_click_voids",
+        "n|rel|public.design_job_click_voids",
+        "n|type|public.design_job_click_voids",
+        "n|rel|public.design_job_click_voids_pkey",
+        "n|rel|public.design_job_click_voids_clicks_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_clicks"
+      ],
+      "writes": [
+        "s|tbl|public.design_job_clicks",
+        "n|tbl|public.design_job_clicks",
+        "e|tbl|public.design_job_clicks",
+        "n|rel|public.design_job_clicks",
+        "n|type|public.design_job_clicks",
+        "n|rel|public.design_job_clicks_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "machine_counters"
+      ],
+      "writes": [
+        "s|tbl|public.machine_counters",
+        "n|tbl|public.machine_counters",
+        "e|tbl|public.machine_counters",
+        "n|rel|public.machine_counters",
+        "n|type|public.machine_counters",
+        "n|rel|public.machine_counters_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "machines"
+      ],
+      "writes": [
+        "s|tbl|public.machines",
+        "n|tbl|public.machines",
+        "e|tbl|public.machines",
+        "n|rel|public.machines",
+        "n|type|public.machines",
+        "n|rel|public.machines_pkey",
+        "n|rel|public.machines_tenant_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_values"
+      ],
+      "writes": [
+        "s|tbl|public.meter_reading_values",
+        "n|tbl|public.meter_reading_values",
+        "e|tbl|public.meter_reading_values",
+        "n|rel|public.meter_reading_values",
+        "n|type|public.meter_reading_values",
+        "n|rel|public.meter_reading_values_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_voids"
+      ],
+      "writes": [
+        "s|tbl|public.meter_reading_voids",
+        "n|tbl|public.meter_reading_voids",
+        "e|tbl|public.meter_reading_voids",
+        "n|rel|public.meter_reading_voids",
+        "n|type|public.meter_reading_voids",
+        "n|rel|public.meter_reading_voids_pkey",
+        "n|rel|public.meter_reading_voids_reading_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_readings"
+      ],
+      "writes": [
+        "s|tbl|public.meter_readings",
+        "n|tbl|public.meter_readings",
+        "e|tbl|public.meter_readings",
+        "n|rel|public.meter_readings",
+        "n|type|public.meter_readings",
+        "n|rel|public.meter_readings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_confirmations"
+      ],
+      "writes": [
+        "s|tbl|public.waste_confirmations",
+        "n|tbl|public.waste_confirmations",
+        "e|tbl|public.waste_confirmations",
+        "n|rel|public.waste_confirmations",
+        "n|type|public.waste_confirmations",
+        "n|rel|public.waste_confirmations_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_line_materials"
+      ],
+      "writes": [
+        "s|tbl|public.sale_line_materials",
+        "n|tbl|public.sale_line_materials",
+        "e|tbl|public.sale_line_materials",
+        "n|rel|public.sale_line_materials",
+        "n|type|public.sale_line_materials",
+        "n|rel|public.sale_line_materials_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "expenses",
+        "machine_id"
+      ],
+      "writes": [
+        "s|col|public.expenses.machine_id",
+        "n|col|public.expenses.machine_id",
+        "e|col|public.expenses.machine_id"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "service_variants",
+        "machine_id"
+      ],
+      "writes": [
+        "s|col|public.service_variants.machine_id",
+        "n|col|public.service_variants.machine_id",
+        "e|col|public.service_variants.machine_id"
+      ],
+      "reads": [
+        "n|tbl|public.service_variants",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "service_variants",
+        "counter"
+      ],
+      "writes": [
+        "s|col|public.service_variants.counter",
+        "n|col|public.service_variants.counter",
+        "e|col|public.service_variants.counter"
+      ],
+      "reads": [
+        "n|tbl|public.service_variants",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "service_variants",
+        "clicks"
+      ],
+      "writes": [
+        "s|col|public.service_variants.clicks",
+        "n|col|public.service_variants.clicks",
+        "e|col|public.service_variants.clicks"
+      ],
+      "reads": [
+        "n|tbl|public.service_variants",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_lines",
+        "machine_id"
+      ],
+      "writes": [
+        "s|col|public.sale_lines.machine_id",
+        "n|col|public.sale_lines.machine_id",
+        "e|col|public.sale_lines.machine_id"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_lines",
+        "counter"
+      ],
+      "writes": [
+        "s|col|public.sale_lines.counter",
+        "n|col|public.sale_lines.counter",
+        "e|col|public.sale_lines.counter"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_lines",
+        "clicks"
+      ],
+      "writes": [
+        "s|col|public.sale_lines.clicks",
+        "n|col|public.sale_lines.clicks",
+        "e|col|public.sale_lines.clicks"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_lines",
+        "revenue"
+      ],
+      "writes": [
+        "s|col|public.sale_lines.revenue",
+        "n|col|public.sale_lines.revenue",
+        "e|col|public.sale_lines.revenue"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stock_movements",
+        "amount"
+      ],
+      "writes": [
+        "s|col|public.stock_movements.amount",
+        "n|col|public.stock_movements.amount",
+        "e|col|public.stock_movements.amount"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_job_clicks",
+        "design_job_clicks_job_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_job_clicks_job_id_idx",
+        "n|idx|public.design_job_clicks_job_id_idx",
+        "e|idx|public.design_job_clicks_job_id_idx",
+        "n|rel|public.design_job_clicks_job_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|col|public.design_job_clicks.job_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "design_job_clicks",
+        "design_job_clicks_machine_idx"
+      ],
+      "writes": [
+        "s|idx|public.design_job_clicks_machine_idx",
+        "n|idx|public.design_job_clicks_machine_idx",
+        "e|idx|public.design_job_clicks_machine_idx",
+        "n|rel|public.design_job_clicks_machine_idx"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|col|public.design_job_clicks.machine_id",
+        "n|col|public.design_job_clicks.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "meter_readings",
+        "meter_readings_machine_idx"
+      ],
+      "writes": [
+        "s|idx|public.meter_readings_machine_idx",
+        "n|idx|public.meter_readings_machine_idx",
+        "e|idx|public.meter_readings_machine_idx",
+        "n|rel|public.meter_readings_machine_idx"
+      ],
+      "reads": [
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|col|public.meter_readings.machine_id",
+        "n|col|public.meter_readings.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "waste_confirmations",
+        "waste_confirmations_one_for_reading_idx"
+      ],
+      "writes": [
+        "s|idx|public.waste_confirmations_one_for_reading_idx",
+        "n|idx|public.waste_confirmations_one_for_reading_idx",
+        "e|idx|public.waste_confirmations_one_for_reading_idx",
+        "n|rel|public.waste_confirmations_one_for_reading_idx"
+      ],
+      "reads": [
+        "n|tbl|public.waste_confirmations",
+        "n|sch|public",
+        "n|col|public.waste_confirmations.reading_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_lines",
+        "sale_lines_machine_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_lines_machine_idx",
+        "n|idx|public.sale_lines_machine_idx",
+        "e|idx|public.sale_lines_machine_idx",
+        "n|rel|public.sale_lines_machine_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|col|public.sale_lines.machine_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_click_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_click_voids.design_job_click_voids_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_job_click_voids.design_job_click_voids_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_job_click_voids.design_job_click_voids_tenant_id_tenants_id_fkey",
+        "n|con|public.design_job_click_voids.design_job_click_voids_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_click_voids",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_job_click_voids.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_click_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_click_voids.design_job_click_voids_clicks_id_design_job_clicks_id_fkey",
+        "n|fk|public.design_job_click_voids.design_job_click_voids_clicks_id_design_job_clicks_id_fkey",
+        "e|fk|public.design_job_click_voids.design_job_click_voids_clicks_id_design_job_clicks_id_fkey",
+        "n|con|public.design_job_click_voids.design_job_click_voids_clicks_id_design_job_clicks_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_click_voids",
+        "n|sch|public",
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|col|public.design_job_click_voids.clicks_id",
+        "n|col|public.design_job_clicks.id",
+        "e|uniqueness|public.design_job_clicks.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_click_voids"
+      ],
+      "writes": [
+        "s|fk|public.design_job_click_voids.design_job_click_voids_3CEyoTDoAXrT_fkey",
+        "n|fk|public.design_job_click_voids.design_job_click_voids_3CEyoTDoAXrT_fkey",
+        "e|fk|public.design_job_click_voids.design_job_click_voids_3CEyoTDoAXrT_fkey",
+        "n|con|public.design_job_click_voids.design_job_click_voids_3CEyoTDoAXrT_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_click_voids",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.design_job_click_voids.tenant_id",
+        "n|col|public.design_job_click_voids.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_clicks"
+      ],
+      "writes": [
+        "s|fk|public.design_job_clicks.design_job_clicks_tenant_id_tenants_id_fkey",
+        "n|fk|public.design_job_clicks.design_job_clicks_tenant_id_tenants_id_fkey",
+        "e|fk|public.design_job_clicks.design_job_clicks_tenant_id_tenants_id_fkey",
+        "n|con|public.design_job_clicks.design_job_clicks_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.design_job_clicks.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_clicks"
+      ],
+      "writes": [
+        "s|fk|public.design_job_clicks.design_job_clicks_job_id_design_jobs_id_fkey",
+        "n|fk|public.design_job_clicks.design_job_clicks_job_id_design_jobs_id_fkey",
+        "e|fk|public.design_job_clicks.design_job_clicks_job_id_design_jobs_id_fkey",
+        "n|con|public.design_job_clicks.design_job_clicks_job_id_design_jobs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|tbl|public.design_jobs",
+        "n|sch|public",
+        "n|col|public.design_job_clicks.job_id",
+        "n|col|public.design_jobs.id",
+        "e|uniqueness|public.design_jobs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_clicks"
+      ],
+      "writes": [
+        "s|fk|public.design_job_clicks.design_job_clicks_BWr5lhrRXqhm_fkey",
+        "n|fk|public.design_job_clicks.design_job_clicks_BWr5lhrRXqhm_fkey",
+        "e|fk|public.design_job_clicks.design_job_clicks_BWr5lhrRXqhm_fkey",
+        "n|con|public.design_job_clicks.design_job_clicks_BWr5lhrRXqhm_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.design_job_clicks.tenant_id",
+        "n|col|public.design_job_clicks.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "design_job_clicks"
+      ],
+      "writes": [
+        "s|fk|public.design_job_clicks.design_job_clicks_machine_fkey",
+        "n|fk|public.design_job_clicks.design_job_clicks_machine_fkey",
+        "e|fk|public.design_job_clicks.design_job_clicks_machine_fkey",
+        "n|con|public.design_job_clicks.design_job_clicks_machine_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.design_job_clicks",
+        "n|sch|public",
+        "n|tbl|public.machine_counters",
+        "n|sch|public",
+        "n|col|public.design_job_clicks.tenant_id",
+        "n|col|public.design_job_clicks.machine_id",
+        "n|col|public.design_job_clicks.counter",
+        "n|col|public.machine_counters.tenant_id",
+        "n|col|public.machine_counters.machine_id",
+        "n|col|public.machine_counters.counter",
+        "e|uniqueness|public.machine_counters.counter.machine_id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_machine_fkey",
+        "n|fk|public.expenses.expenses_machine_fkey",
+        "e|fk|public.expenses.expenses_machine_fkey",
+        "n|con|public.expenses.expenses_machine_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.machines",
+        "n|sch|public",
+        "n|col|public.expenses.tenant_id",
+        "n|col|public.expenses.machine_id",
+        "n|col|public.machines.tenant_id",
+        "n|col|public.machines.id",
+        "e|uniqueness|public.machines.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "machine_counters"
+      ],
+      "writes": [
+        "s|fk|public.machine_counters.machine_counters_tenant_id_tenants_id_fkey",
+        "n|fk|public.machine_counters.machine_counters_tenant_id_tenants_id_fkey",
+        "e|fk|public.machine_counters.machine_counters_tenant_id_tenants_id_fkey",
+        "n|con|public.machine_counters.machine_counters_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.machine_counters",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.machine_counters.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "machine_counters"
+      ],
+      "writes": [
+        "s|fk|public.machine_counters.machine_counters_machine_fkey",
+        "n|fk|public.machine_counters.machine_counters_machine_fkey",
+        "e|fk|public.machine_counters.machine_counters_machine_fkey",
+        "n|con|public.machine_counters.machine_counters_machine_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.machine_counters",
+        "n|sch|public",
+        "n|tbl|public.machines",
+        "n|sch|public",
+        "n|col|public.machine_counters.tenant_id",
+        "n|col|public.machine_counters.machine_id",
+        "n|col|public.machines.tenant_id",
+        "n|col|public.machines.id",
+        "e|uniqueness|public.machines.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "machines"
+      ],
+      "writes": [
+        "s|fk|public.machines.machines_tenant_id_tenants_id_fkey",
+        "n|fk|public.machines.machines_tenant_id_tenants_id_fkey",
+        "e|fk|public.machines.machines_tenant_id_tenants_id_fkey",
+        "n|con|public.machines.machines_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.machines",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.machines.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "machines"
+      ],
+      "writes": [
+        "s|fk|public.machines.machines_material_id_materials_id_fkey",
+        "n|fk|public.machines.machines_material_id_materials_id_fkey",
+        "e|fk|public.machines.machines_material_id_materials_id_fkey",
+        "n|con|public.machines.machines_material_id_materials_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.machines",
+        "n|sch|public",
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|col|public.machines.material_id",
+        "n|col|public.materials.id",
+        "e|uniqueness|public.materials.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_values"
+      ],
+      "writes": [
+        "s|fk|public.meter_reading_values.meter_reading_values_reading_id_meter_readings_id_fkey",
+        "n|fk|public.meter_reading_values.meter_reading_values_reading_id_meter_readings_id_fkey",
+        "e|fk|public.meter_reading_values.meter_reading_values_reading_id_meter_readings_id_fkey",
+        "n|con|public.meter_reading_values.meter_reading_values_reading_id_meter_readings_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_reading_values",
+        "n|sch|public",
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|col|public.meter_reading_values.reading_id",
+        "n|col|public.meter_readings.id",
+        "e|uniqueness|public.meter_readings.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_values"
+      ],
+      "writes": [
+        "s|fk|public.meter_reading_values.meter_reading_values_tenant_id_tenants_id_fkey",
+        "n|fk|public.meter_reading_values.meter_reading_values_tenant_id_tenants_id_fkey",
+        "e|fk|public.meter_reading_values.meter_reading_values_tenant_id_tenants_id_fkey",
+        "n|con|public.meter_reading_values.meter_reading_values_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_reading_values",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.meter_reading_values.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_voids"
+      ],
+      "writes": [
+        "s|fk|public.meter_reading_voids.meter_reading_voids_tenant_id_tenants_id_fkey",
+        "n|fk|public.meter_reading_voids.meter_reading_voids_tenant_id_tenants_id_fkey",
+        "e|fk|public.meter_reading_voids.meter_reading_voids_tenant_id_tenants_id_fkey",
+        "n|con|public.meter_reading_voids.meter_reading_voids_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_reading_voids",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.meter_reading_voids.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_voids"
+      ],
+      "writes": [
+        "s|fk|public.meter_reading_voids.meter_reading_voids_reading_id_meter_readings_id_fkey",
+        "n|fk|public.meter_reading_voids.meter_reading_voids_reading_id_meter_readings_id_fkey",
+        "e|fk|public.meter_reading_voids.meter_reading_voids_reading_id_meter_readings_id_fkey",
+        "n|con|public.meter_reading_voids.meter_reading_voids_reading_id_meter_readings_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_reading_voids",
+        "n|sch|public",
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|col|public.meter_reading_voids.reading_id",
+        "n|col|public.meter_readings.id",
+        "e|uniqueness|public.meter_readings.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_reading_voids"
+      ],
+      "writes": [
+        "s|fk|public.meter_reading_voids.meter_reading_voids_zvqvRpQALRjo_fkey",
+        "n|fk|public.meter_reading_voids.meter_reading_voids_zvqvRpQALRjo_fkey",
+        "e|fk|public.meter_reading_voids.meter_reading_voids_zvqvRpQALRjo_fkey",
+        "n|con|public.meter_reading_voids.meter_reading_voids_zvqvRpQALRjo_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_reading_voids",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.meter_reading_voids.tenant_id",
+        "n|col|public.meter_reading_voids.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_readings"
+      ],
+      "writes": [
+        "s|fk|public.meter_readings.meter_readings_tenant_id_tenants_id_fkey",
+        "n|fk|public.meter_readings.meter_readings_tenant_id_tenants_id_fkey",
+        "e|fk|public.meter_readings.meter_readings_tenant_id_tenants_id_fkey",
+        "n|con|public.meter_readings.meter_readings_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.meter_readings.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_readings"
+      ],
+      "writes": [
+        "s|fk|public.meter_readings.meter_readings_MblImd3hD6JX_fkey",
+        "n|fk|public.meter_readings.meter_readings_MblImd3hD6JX_fkey",
+        "e|fk|public.meter_readings.meter_readings_MblImd3hD6JX_fkey",
+        "n|con|public.meter_readings.meter_readings_MblImd3hD6JX_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.meter_readings.tenant_id",
+        "n|col|public.meter_readings.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meter_readings"
+      ],
+      "writes": [
+        "s|fk|public.meter_readings.meter_readings_machine_fkey",
+        "n|fk|public.meter_readings.meter_readings_machine_fkey",
+        "e|fk|public.meter_readings.meter_readings_machine_fkey",
+        "n|con|public.meter_readings.meter_readings_machine_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|tbl|public.machines",
+        "n|sch|public",
+        "n|col|public.meter_readings.tenant_id",
+        "n|col|public.meter_readings.machine_id",
+        "n|col|public.machines.tenant_id",
+        "n|col|public.machines.id",
+        "e|uniqueness|public.machines.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_confirmations"
+      ],
+      "writes": [
+        "s|fk|public.waste_confirmations.waste_confirmations_tenant_id_tenants_id_fkey",
+        "n|fk|public.waste_confirmations.waste_confirmations_tenant_id_tenants_id_fkey",
+        "e|fk|public.waste_confirmations.waste_confirmations_tenant_id_tenants_id_fkey",
+        "n|con|public.waste_confirmations.waste_confirmations_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.waste_confirmations",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.waste_confirmations.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_confirmations"
+      ],
+      "writes": [
+        "s|fk|public.waste_confirmations.waste_confirmations_reading_id_meter_readings_id_fkey",
+        "n|fk|public.waste_confirmations.waste_confirmations_reading_id_meter_readings_id_fkey",
+        "e|fk|public.waste_confirmations.waste_confirmations_reading_id_meter_readings_id_fkey",
+        "n|con|public.waste_confirmations.waste_confirmations_reading_id_meter_readings_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.waste_confirmations",
+        "n|sch|public",
+        "n|tbl|public.meter_readings",
+        "n|sch|public",
+        "n|col|public.waste_confirmations.reading_id",
+        "n|col|public.meter_readings.id",
+        "e|uniqueness|public.meter_readings.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_confirmations"
+      ],
+      "writes": [
+        "s|fk|public.waste_confirmations.waste_confirmations_material_id_materials_id_fkey",
+        "n|fk|public.waste_confirmations.waste_confirmations_material_id_materials_id_fkey",
+        "e|fk|public.waste_confirmations.waste_confirmations_material_id_materials_id_fkey",
+        "n|con|public.waste_confirmations.waste_confirmations_material_id_materials_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.waste_confirmations",
+        "n|sch|public",
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|col|public.waste_confirmations.material_id",
+        "n|col|public.materials.id",
+        "e|uniqueness|public.materials.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_confirmations"
+      ],
+      "writes": [
+        "s|fk|public.waste_confirmations.waste_confirmations_ZMDd5tvm72zl_fkey",
+        "n|fk|public.waste_confirmations.waste_confirmations_ZMDd5tvm72zl_fkey",
+        "e|fk|public.waste_confirmations.waste_confirmations_ZMDd5tvm72zl_fkey",
+        "n|con|public.waste_confirmations.waste_confirmations_ZMDd5tvm72zl_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.waste_confirmations",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.waste_confirmations.tenant_id",
+        "n|col|public.waste_confirmations.entered_by",
+        "n|col|public.users.tenant_id",
+        "n|col|public.users.username",
+        "e|uniqueness|public.users.tenant_id.username"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_variants"
+      ],
+      "writes": [
+        "s|fk|public.service_variants.service_variants_machine_fkey",
+        "n|fk|public.service_variants.service_variants_machine_fkey",
+        "e|fk|public.service_variants.service_variants_machine_fkey",
+        "n|con|public.service_variants.service_variants_machine_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.service_variants",
+        "n|sch|public",
+        "n|tbl|public.machine_counters",
+        "n|sch|public",
+        "n|col|public.service_variants.tenant_id",
+        "n|col|public.service_variants.machine_id",
+        "n|col|public.service_variants.counter",
+        "n|col|public.machine_counters.tenant_id",
+        "n|col|public.machine_counters.machine_id",
+        "n|col|public.machine_counters.counter",
+        "e|uniqueness|public.machine_counters.counter.machine_id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_line_materials"
+      ],
+      "writes": [
+        "s|fk|public.sale_line_materials.sale_line_materials_material_id_materials_id_fkey",
+        "n|fk|public.sale_line_materials.sale_line_materials_material_id_materials_id_fkey",
+        "e|fk|public.sale_line_materials.sale_line_materials_material_id_materials_id_fkey",
+        "n|con|public.sale_line_materials.sale_line_materials_material_id_materials_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_line_materials",
+        "n|sch|public",
+        "n|tbl|public.materials",
+        "n|sch|public",
+        "n|col|public.sale_line_materials.material_id",
+        "n|col|public.materials.id",
+        "e|uniqueness|public.materials.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_line_materials"
+      ],
+      "writes": [
+        "s|fk|public.sale_line_materials.sale_line_materials_tenant_id_tenants_id_fkey",
+        "n|fk|public.sale_line_materials.sale_line_materials_tenant_id_tenants_id_fkey",
+        "e|fk|public.sale_line_materials.sale_line_materials_tenant_id_tenants_id_fkey",
+        "n|con|public.sale_line_materials.sale_line_materials_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_line_materials",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.sale_line_materials.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_line_materials"
+      ],
+      "writes": [
+        "s|fk|public.sale_line_materials.sale_line_materials_line_fkey",
+        "n|fk|public.sale_line_materials.sale_line_materials_line_fkey",
+        "e|fk|public.sale_line_materials.sale_line_materials_line_fkey",
+        "n|con|public.sale_line_materials.sale_line_materials_line_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_line_materials",
+        "n|sch|public",
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|col|public.sale_line_materials.sale_id",
+        "n|col|public.sale_line_materials.position",
+        "n|col|public.sale_lines.sale_id",
+        "n|col|public.sale_lines.position",
+        "e|uniqueness|public.sale_lines.position.sale_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_lines.sale_lines_machine_fkey",
+        "n|fk|public.sale_lines.sale_lines_machine_fkey",
+        "e|fk|public.sale_lines.sale_lines_machine_fkey",
+        "n|con|public.sale_lines.sale_lines_machine_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|tbl|public.machine_counters",
+        "n|sch|public",
+        "n|col|public.sale_lines.tenant_id",
+        "n|col|public.sale_lines.machine_id",
+        "n|col|public.sale_lines.counter",
+        "n|col|public.machine_counters.tenant_id",
+        "n|col|public.machine_counters.machine_id",
+        "n|col|public.machine_counters.counter",
+        "e|uniqueness|public.machine_counters.counter.machine_id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "service_variants"
+      ],
+      "writes": [
+        "s|ck|public.service_variants.service_variants_machine_complete",
+        "n|ck|public.service_variants.service_variants_machine_complete",
+        "e|ck|public.service_variants.service_variants_machine_complete",
+        "n|con|public.service_variants.service_variants_machine_complete"
+      ],
+      "reads": [
+        "n|tbl|public.service_variants",
+        "n|sch|public",
+        "n|col|public.service_variants.machine_id",
+        "n|col|public.service_variants.counter",
+        "n|col|public.service_variants.clicks"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|ck|public.sale_lines.sale_lines_machine_complete",
+        "n|ck|public.sale_lines.sale_lines_machine_complete",
+        "e|ck|public.sale_lines.sale_lines_machine_complete",
+        "n|con|public.sale_lines.sale_lines_machine_complete"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|col|public.sale_lines.machine_id",
+        "n|col|public.sale_lines.counter",
+        "n|col|public.sale_lines.clicks",
+        "n|col|public.sale_lines.revenue"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_job_click_voids",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "design_job_clicks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "machine_counters",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "machines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "meter_reading_values",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "meter_reading_voids",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "meter_readings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "waste_confirmations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sale_line_materials",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "clicks_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "job_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "machine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "counter",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "clicks",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "machine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machine_counters",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machine_counters",
+        "name": "machine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machine_counters",
+        "name": "counter",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "counting",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "material_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "retired",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "reading_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "counter",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "value",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "reading_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "machine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "is_reset",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "reading_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "material_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "sheets",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "entered_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "undone_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variants",
+        "name": "machine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variants",
+        "name": "counter",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variants",
+        "name": "clicks",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "material_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "machine_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "counter",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "clicks",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "revenue",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_job_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "job_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_machine_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "machine_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "meter_readings_machine_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "machine_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "waste_confirmations_one_for_reading_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "reading_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"undone_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_machine_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "machine_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "design_job_click_voids_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "design_job_click_voids_clicks_id_design_job_clicks_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clicks_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "design_job_clicks",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "design_job_click_voids_3CEyoTDoAXrT_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_job_id_design_jobs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "job_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "design_jobs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_BWr5lhrRXqhm_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_machine_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "schemaTo": "public",
+        "tableTo": "machine_counters",
+        "columnsTo": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_machine_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "machine_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "machines",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machine_counters",
+        "name": "machine_counters_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machine_counters",
+        "name": "machine_counters_machine_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "machine_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "machines",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "machines_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "machines_material_id_materials_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "material_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "materials",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "meter_reading_values_reading_id_meter_readings_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reading_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "meter_readings",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "meter_reading_values_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "meter_reading_voids_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "meter_reading_voids_reading_id_meter_readings_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reading_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "meter_readings",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "meter_reading_voids_zvqvRpQALRjo_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "meter_readings_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "meter_readings_MblImd3hD6JX_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "meter_readings_machine_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "machine_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "machines",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "waste_confirmations_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "waste_confirmations_reading_id_meter_readings_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reading_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "meter_readings",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "waste_confirmations_material_id_materials_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "material_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "materials",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "waste_confirmations_ZMDd5tvm72zl_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id",
+          "entered_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "tenant_id",
+          "username"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variants",
+        "name": "service_variants_machine_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "schemaTo": "public",
+        "tableTo": "machine_counters",
+        "columnsTo": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "sale_line_materials_material_id_materials_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "material_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "materials",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "sale_line_materials_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "sale_line_materials_line_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "sale_id",
+          "position"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_lines",
+        "columnsTo": [
+          "sale_id",
+          "position"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_machine_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "schemaTo": "public",
+        "tableTo": "machine_counters",
+        "columnsTo": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machine_counters",
+        "name": "machine_counters_pkey",
+        "columns": [
+          "tenant_id",
+          "machine_id",
+          "counter"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_values",
+        "name": "meter_reading_values_pkey",
+        "columns": [
+          "reading_id",
+          "counter"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_line_materials",
+        "name": "sale_line_materials_pkey",
+        "columns": [
+          "sale_id",
+          "position",
+          "material_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "design_job_click_voids_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_clicks",
+        "name": "design_job_clicks_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "machines_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "meter_reading_voids_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_readings",
+        "name": "meter_readings_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "waste_confirmations",
+        "name": "waste_confirmations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "machines",
+        "name": "machines_tenant_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "design_job_click_voids",
+        "name": "design_job_click_voids_clicks_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "clicks_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "meter_reading_voids",
+        "name": "meter_reading_voids_reading_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "reading_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "service_variants",
+        "name": "service_variants_machine_complete",
+        "value": "num_nonnulls(\"machine_id\", \"counter\", \"clicks\") in (0, 3)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_machine_complete",
+        "value": "num_nonnulls(\"machine_id\", \"counter\", \"clicks\", \"revenue\") in (0, 4)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

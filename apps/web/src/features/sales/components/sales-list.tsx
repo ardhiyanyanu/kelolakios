@@ -1,22 +1,25 @@
 import { type Sale, shopToday } from '@kelolakios/shared';
+import { ReceiptTextIcon } from 'lucide-react';
 import { useState } from 'react';
+import { EnteredBy } from '@/components/entered-by';
 import { Field } from '@/components/field';
+import { ListRow, RowList } from '@/components/list-row';
 import { QueryContent } from '@/components/query-content';
+import { SplitView } from '@/components/split-view';
+import { SummaryCard, SummaryCards } from '@/components/summary-card';
 import { Input } from '@/components/ui/input';
-import { formatRupiah } from '@/lib/format';
-import { ReceiptDialog } from './receipt-dialog';
-import { SaleItem } from './sale-item';
-import { VoidDialog } from './void-dialog';
+import { formatNumber, formatRupiah, formatTime } from '@/lib/format';
 import { useSales } from '../hooks/use-sales';
+import { ReceiptDialog } from './receipt-dialog';
+import { SaleDetails, saleStatus } from './sale-details';
+import { VoidDialog } from './void-dialog';
 
 /** The Sales of a day, to print a receipt again or to Void. */
 export function SalesList() {
   const [day, setDay] = useState(shopToday);
-  const [opened, setOpened] = useState<{ sale: Sale; as: 'receipt' | 'void' }>();
-  const close = () => setOpened(undefined);
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex max-w-6xl flex-col gap-4">
       <div className="w-44">
         <Field label="Tanggal">
           <Input
@@ -38,39 +41,80 @@ export function SalesList() {
               Belum ada transaksi pada tanggal ini.
             </p>
           ) : (
-            <>
-              <p>
-                {sales.filter((sale) => !sale.void).length} transaksi, total{' '}
-                <strong>
-                  {formatRupiah(
-                    sales.reduce(
-                      (sum, sale) => sum + (sale.void ? 0 : sale.total),
-                      0,
-                    ),
-                  )}
-                </strong>
-                , tanpa yang dibatalkan.
-              </p>
-              <ul className="divide-y rounded-xl border">
-                {sales.map((sale) => (
-                  <SaleItem
-                    key={sale.id}
-                    sale={sale}
-                    onReceipt={() => setOpened({ sale, as: 'receipt' })}
-                    onVoid={() => setOpened({ sale, as: 'void' })}
-                  />
-                ))}
-              </ul>
-            </>
+            <SalesOfDay sales={sales} />
           )
         }
       </QueryContent>
-      {opened?.as === 'receipt' && (
-        <ReceiptDialog sale={opened.sale} closeLabel="Tutup" onClose={close} />
-      )}
-      {opened?.as === 'void' && (
-        <VoidDialog sale={opened.sale} onClose={close} />
-      )}
     </div>
+  );
+}
+
+function SalesOfDay({ sales }: { sales: Sale[] }) {
+  const [openId, setOpenId] = useState<string>();
+  const [dialog, setDialog] = useState<'receipt' | 'void'>();
+  const closeDialog = () => setDialog(undefined);
+  const open = sales.find((sale) => sale.id === openId);
+  const valid = sales.filter((sale) => !sale.void);
+
+  return (
+    <>
+      <SummaryCards>
+        <SummaryCard label="Penjualan" tone="blue">
+          {formatRupiah(valid.reduce((sum, sale) => sum + sale.total, 0))}
+        </SummaryCard>
+        <SummaryCard label="Transaksi" tone="green">
+          {formatNumber(valid.length)}
+        </SummaryCard>
+        <SummaryCard label="Dibatalkan" tone="red">
+          {formatNumber(sales.length - valid.length)}
+        </SummaryCard>
+      </SummaryCards>
+      <SplitView
+        panel={
+          open && {
+            id: open.id,
+            title: open.number,
+            content: (
+              <SaleDetails
+                sale={open}
+                onReceipt={() => setDialog('receipt')}
+                onVoid={() => setDialog('void')}
+              />
+            ),
+          }
+        }
+        onClose={() => setOpenId(undefined)}
+      >
+        <RowList>
+          {sales.map((sale) => (
+            <ListRow
+              key={sale.id}
+              icon={ReceiptTextIcon}
+              tone={sale.void ? 'red' : 'blue'}
+              title={sale.lines
+                .map((line) => `${line.name} ×${formatNumber(line.quantity)}`)
+                .join(', ')}
+              detail={
+                <>
+                  {sale.number} · {formatTime(sale.createdAt)}
+                  <EnteredBy username={sale.enteredBy} />
+                </>
+              }
+              status={saleStatus(sale)}
+              value={formatRupiah(sale.total)}
+              faded={sale.void !== null}
+              chosen={sale.id === openId}
+              onOpen={() => setOpenId(sale.id)}
+            />
+          ))}
+        </RowList>
+      </SplitView>
+      {open && dialog === 'receipt' && (
+        <ReceiptDialog sale={open} closeLabel="Tutup" onClose={closeDialog} />
+      )}
+      {open && dialog === 'void' && (
+        <VoidDialog sale={open} onClose={closeDialog} />
+      )}
+    </>
   );
 }

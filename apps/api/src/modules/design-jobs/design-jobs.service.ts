@@ -2,6 +2,7 @@ import {
   calculateJobMoney,
   type CancelDesignJob,
   type CreateDesignJob,
+  type CreateJobClicks,
   type CreateJobPayment,
   type DayRange,
   type DesignJob,
@@ -276,6 +277,77 @@ export class DesignJobsService {
     });
   }
 
+  /** Allowed in every status: the clicks are often known only afterwards. */
+  addClicks(
+    tenantId: string,
+    id: string,
+    input: CreateJobClicks,
+    enteredBy: string,
+  ): Promise<DesignJob> {
+    return this.change(tenantId, id, async (tx, job) => {
+      const before = job.clicks.find((clicks) => clicks.id === input.id);
+      if (before) {
+        if (
+          before.clicks !== input.clicks ||
+          before.machineId !== input.machineId ||
+          before.counter !== input.counter
+        ) {
+          throw new ConflictException(
+            'Klik ini sudah tersimpan dengan isi yang berbeda.',
+          );
+        }
+        return;
+      }
+      const answer = await this.repository.insertClicks(tx, tenantId, {
+        ...input,
+        jobId: id,
+        enteredBy,
+      });
+      if (answer === 'no-machine') {
+        throw new NotFoundException('Mesin atau penghitungnya tidak ditemukan.');
+      }
+      if (answer === 'id-exists') {
+        throw new ConflictException('ID sudah dipakai.');
+      }
+    });
+  }
+
+  voidClicks(
+    tenantId: string,
+    id: string,
+    clicksId: string,
+    input: VoidInput,
+    enteredBy: string,
+  ): Promise<DesignJob> {
+    return this.change(tenantId, id, async (tx, job) => {
+      const clicks = job.clicks.find((c) => c.id === clicksId);
+      if (!clicks) {
+        throw new NotFoundException('Klik tidak ditemukan.');
+      }
+      if (clicks.void) {
+        if (clicks.void.id === input.id) return;
+        throw new ConflictException('Klik ini sudah dibatalkan.');
+      }
+      await this.saved(
+        this.repository.insertClicksVoid(tx, tenantId, {
+          ...input,
+          clicksId,
+          enteredBy,
+        }),
+      );
+    });
+  }
+
+  /**
+   * Clicks that jobs took on a machine, by the interval between these times. 1
+   * is from the first time to the second.
+   */
+  async clicksBetween(tenantId: string, machineId: string, times: Date[]) {
+    return times.length < 2
+      ? []
+      : this.repository.clicksBetween(tenantId, machineId, times);
+  }
+
   paymentsByDay(tenantId: string, range: DayRange) {
     return this.repository.paymentsByDay(tenantId, range);
   }
@@ -367,6 +439,19 @@ function toJob(stored: StoredJob): DesignJob {
         reason: payment.void.reason,
         enteredBy: payment.void.enteredBy,
         createdAt: payment.void.createdAt.toISOString(),
+      },
+    })),
+    clicks: stored.clicks.map((clicks) => ({
+      id: clicks.id,
+      machineId: clicks.machineId,
+      counter: clicks.counter,
+      clicks: clicks.clicks,
+      enteredBy: clicks.enteredBy,
+      createdAt: clicks.createdAt.toISOString(),
+      void: clicks.void && {
+        reason: clicks.void.reason,
+        enteredBy: clicks.void.enteredBy,
+        createdAt: clicks.void.createdAt.toISOString(),
       },
     })),
     refund: stored.refund,

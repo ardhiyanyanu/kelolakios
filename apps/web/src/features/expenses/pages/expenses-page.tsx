@@ -12,7 +12,7 @@ export function ExpensesPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('expenses');
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex max-w-6xl flex-col gap-4">
       <h1 className="text-2xl font-bold">Biaya</h1>
       <TabBar label="Bagian biaya" tabs={TABS} value={tab} onChange={setTab} />
       {tab === 'expenses' ? <ExpenseList /> : <CategoryList />}

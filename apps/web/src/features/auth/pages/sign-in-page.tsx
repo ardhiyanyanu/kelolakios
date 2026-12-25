@@ -6,7 +6,8 @@ import { useSignInInfo } from '../hooks/use-me';
 /** Names the shop, or says that the address belongs to none. */
 export function SignInPage() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-xs flex-col justify-center gap-4 p-4">
+    <main className="grid min-h-svh place-items-center bg-sidebar p-4">
+      <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border bg-card p-6 shadow-xs">
       <h1 className="text-center text-3xl font-bold text-primary">
         {APP_NAME}
       </h1>
@@ -18,6 +19,7 @@ export function SignInPage() {
           </>
         )}
       </QueryContent>
+      </div>
     </main>
   );
 }

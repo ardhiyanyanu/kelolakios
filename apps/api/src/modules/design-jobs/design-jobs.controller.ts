@@ -3,6 +3,8 @@ import {
   cancelDesignJobSchema,
   type CreateDesignJob,
   createDesignJobSchema,
+  type CreateJobClicks,
+  createJobClicksSchema,
   type CreateJobPayment,
   createJobPaymentSchema,
   type DesignJobSettings,
@@ -117,6 +119,30 @@ export class DesignJobsController {
     @Body({ schema: voidSchema }) body: VoidInput,
   ) {
     return this.service.voidPayment(tenantId, id, paymentId, body, user.username);
+  }
+
+  @Access('design-jobs', 'write')
+  @Post(':id/clicks')
+  addClicks(
+    @TenantId() tenantId: string,
+    @CurrentUser() user: SignedInUser,
+    @Param('id', { schema: idSchema }) id: string,
+    @Body({ schema: createJobClicksSchema }) body: CreateJobClicks,
+  ) {
+    return this.service.addClicks(tenantId, id, body, user.username);
+  }
+
+  @Access('design-jobs', 'write')
+  @Post(':id/clicks/:clicksId/void')
+  @HttpCode(200)
+  voidClicks(
+    @TenantId() tenantId: string,
+    @CurrentUser() user: SignedInUser,
+    @Param('id', { schema: idSchema }) id: string,
+    @Param('clicksId', { schema: idSchema }) clicksId: string,
+    @Body({ schema: voidSchema }) body: VoidInput,
+  ) {
+    return this.service.voidClicks(tenantId, id, clicksId, body, user.username);
   }
 
   @Access('design-jobs', 'write')

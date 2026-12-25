@@ -9,6 +9,7 @@ import { ErrorText } from '@/components/query-content';
 import { Select } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatRupiah } from '@/lib/format';
 import { useReceivePurchase } from '../hooks/use-stock';
 
 const PAID_FROM = [
@@ -20,6 +21,7 @@ const emptyLine = () => ({
   key: crypto.randomUUID(),
   itemId: '',
   quantity: null as number | null,
+  amount: null as number | null,
 });
 
 /** Stock that was bought: raises the quantities and records an Expense. */
@@ -33,7 +35,6 @@ export function PurchaseForm({
   // Made once, so that a double click makes one purchase.
   const [id] = useState(() => crypto.randomUUID());
   const [lines, setLines] = useState(() => [emptyLine()]);
-  const [amount, setAmount] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [fromDrawer, setFromDrawer] = useState<boolean>();
   const [invalid, setInvalid] = useState<string>();
@@ -54,11 +55,11 @@ export function PurchaseForm({
     }
     const parsed = createPurchaseSchema.safeParse({
       id,
-      lines: lines.map(({ itemId, quantity }) => ({
+      lines: lines.map(({ itemId, quantity, amount }) => ({
         itemId,
         quantity: quantity ?? 0,
+        amount: amount ?? 0,
       })),
-      amount: amount ?? 0,
       note,
       fromDrawer,
     });
@@ -73,10 +74,14 @@ export function PurchaseForm({
           {lines.map((line, at) => {
             const unit = items.find((item) => item.id === line.itemId)?.unit;
             return (
-              <li key={line.key} className="flex items-center gap-2">
+              // The amount is for the whole line, not for one sheet.
+              <li
+                key={line.key}
+                className="grid grid-cols-[6rem_3rem_minmax(0,1fr)_2.75rem] items-center gap-2 border-b pb-3"
+              >
                 <Select
                   aria-label={`Barang atau bahan, baris ${at + 1}`}
-                  className="flex-1"
+                  className="col-span-4"
                   value={line.itemId}
                   onChange={(event) =>
                     changeLine(at, { itemId: event.currentTarget.value })
@@ -92,11 +97,16 @@ export function PurchaseForm({
                 <NumberInput
                   aria-label={`Jumlah, baris ${at + 1}`}
                   placeholder="Jumlah"
-                  className="w-24"
                   value={line.quantity}
                   onValueChange={(quantity) => changeLine(at, { quantity })}
                 />
-                <span className="w-12 truncate text-sm">{unit}</span>
+                <span className="truncate text-sm">{unit}</span>
+                <NumberInput
+                  aria-label={`Dibayar (Rp), baris ${at + 1}`}
+                  placeholder="Dibayar (Rp)"
+                  value={line.amount}
+                  onValueChange={(amount) => changeLine(at, { amount })}
+                />
                 {lines.length > 1 && (
                   <Button
                     type="button"
@@ -120,9 +130,14 @@ export function PurchaseForm({
         >
           Tambah baris
         </Button>
-        <Field label="Total yang dibayar (Rp)">
-          <NumberInput value={amount} onValueChange={setAmount} />
-        </Field>
+        <p className="flex items-baseline justify-between font-medium">
+          Total yang dibayar
+          <strong className="text-xl tabular-nums">
+            {formatRupiah(
+              lines.reduce((sum, { amount }) => sum + (amount ?? 0), 0),
+            )}
+          </strong>
+        </p>
         <ChoiceGroup
           label="Dibayar dari"
           options={PAID_FROM}

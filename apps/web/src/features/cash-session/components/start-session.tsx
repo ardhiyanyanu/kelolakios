@@ -1,5 +1,6 @@
 import type { CashSession } from '@kelolakios/shared';
 import { Link } from 'react-router';
+import { Notice } from '@/components/notice';
 import { describeDifference } from './difference';
 import { OpenSessionForm } from './open-session-form';
 
@@ -17,10 +18,10 @@ export function StartSession({ justClosed }: { justClosed?: CashSession }) {
         </Link>
       </div>
       {justClosed?.closed && (
-        <p role="status" className="rounded-xl bg-blue-50 p-3">
+        <Notice tone="blue" role="status">
           Sesi kas ditutup.{' '}
           <strong>{describeDifference(justClosed.closed.difference)}</strong>
-        </p>
+        </Notice>
       )}
       <OpenSessionForm />
     </div>

@@ -42,12 +42,16 @@ const ROUTES: Record<AccessModule, { read: string[]; write: string[] }> = {
       `put /design-jobs/${id}/status`,
       `post /design-jobs/${id}/payments`,
       `post /design-jobs/${id}/payments/${id}/void`,
+      `post /design-jobs/${id}/clicks`,
+      `post /design-jobs/${id}/clicks/${id}/void`,
       `post /design-jobs/${id}/cancel`,
     ],
   },
   'price-list': {
     read: ['/price-list'],
     write: [
+      'post /price-list/categories',
+      `put /price-list/categories/${id}`,
       'post /price-list/goods',
       `put /price-list/goods/${id}`,
       'post /price-list/services',
@@ -66,6 +70,21 @@ const ROUTES: Record<AccessModule, { read: string[]; write: string[] }> = {
       `post /stock/purchases/${id}/void`,
     ],
   },
+  machines: {
+    read: ['/machines'],
+    write: [
+      'post /machines',
+      `put /machines/${id}`,
+      `post /machines/${id}/readings/${id}/waste`,
+    ],
+  },
+  'meter-readings': {
+    read: [`/machines/${id}/readings`],
+    write: [
+      `post /machines/${id}/readings`,
+      `post /machines/${id}/readings/${id}/void`,
+    ],
+  },
   expenses: {
     read: [`/expenses?${range}`, '/expenses/categories'],
     write: [
@@ -76,7 +95,11 @@ const ROUTES: Record<AccessModule, { read: string[]; write: string[] }> = {
     ],
   },
   reports: {
-    read: [`/reports/profit-loss?${range}`, `/reports/daily-sales?${range}`],
+    read: [
+      `/reports/profit-loss?${range}`,
+      `/reports/daily-sales?${range}`,
+      '/reports/machines?month=2026-12',
+    ],
     write: [],
   },
   shop: {

@@ -20,6 +20,7 @@ const variant = (
   sides: null,
   ...options,
   materials: [],
+  machine: null,
   tiers: tiers.map(([minQuantity, unitPrice]) => ({ minQuantity, unitPrice })),
 });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Role } from '@kelolakios/shared';
+import type { MachineClicks, Role } from '@kelolakios/shared';
 import { PasswordHasher, SessionService } from '@nestjs/authentication';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -112,6 +112,7 @@ export const pen = () => ({
   id: randomUUID(),
   name: 'Pulpen',
   retired: false,
+  categoryId: null as string | null,
   price: 3_000,
 });
 
@@ -120,6 +121,7 @@ export const photocopy = () => ({
   id: randomUUID(),
   name: 'Fotokopi',
   retired: false,
+  categoryId: null as string | null,
   variants: [
     {
       id: randomUUID(),
@@ -127,6 +129,7 @@ export const photocopy = () => ({
       colour: 'black-and-white',
       sides: null,
       materials: [] as { materialId: string; quantity: number }[],
+      machine: null as MachineClicks | null,
       tiers: [
         { minQuantity: 1, unitPrice: 300 },
         { minQuantity: 100, unitPrice: 250 },
@@ -138,6 +141,7 @@ export const photocopy = () => ({
       colour: 'colour',
       sides: null,
       materials: [],
+      machine: null as MachineClicks | null,
       tiers: [{ minQuantity: 1, unitPrice: 1_500 }],
     },
   ],

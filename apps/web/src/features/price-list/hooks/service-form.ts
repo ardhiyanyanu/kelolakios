@@ -1,4 +1,5 @@
 import {
+  type MachineClicks,
   optionsKey,
   type SaveService,
   type Service,
@@ -6,10 +7,16 @@ import {
   type ServiceVariant,
 } from '@kelolakios/shared';
 
+/** The number of clicks is empty while it is typed. */
+export type MachineUse = Omit<MachineClicks, 'clicks'> & {
+  clicks: number | null;
+};
+
 /** A table of prices: a row for each combination, a column for each tier. */
 export interface ServiceForm {
   name: string;
   retired: boolean;
+  categoryId: string | null;
   usesPaperSize: boolean;
   /** Separated by commas, such as "A4, F4". */
   paperSizes: string;
@@ -23,11 +30,14 @@ export interface ServiceForm {
   materialIds: string[];
   /** Used by one unit, by `optionsKey`, then by Material. Empty: none. */
   materialUses: Record<string, (number | null)[]>;
+  /** What makes one unit, by `optionsKey`. Without a key: no machine. */
+  machines: Record<string, MachineUse | null>;
 }
 
 export const EMPTY_SERVICE_FORM: ServiceForm = {
   name: '',
   retired: false,
+  categoryId: null,
   usesPaperSize: false,
   paperSizes: 'A4, F4',
   usesColour: false,
@@ -36,6 +46,7 @@ export const EMPTY_SERVICE_FORM: ServiceForm = {
   prices: {},
   materialIds: [],
   materialUses: {},
+  machines: {},
 };
 
 export function toServiceForm(service: Service): ServiceForm {
@@ -51,6 +62,7 @@ export function toServiceForm(service: Service): ServiceForm {
   return {
     name: service.name,
     retired: service.retired,
+    categoryId: service.categoryId,
     usesPaperSize: !paperSizes.has(null),
     paperSizes: paperSizes.has(null)
       ? EMPTY_SERVICE_FORM.paperSizes
@@ -76,6 +88,9 @@ export function toServiceForm(service: Service): ServiceForm {
             v.materials.find((use) => use.materialId === id)?.quantity ?? null,
         ),
       ]),
+    ),
+    machines: Object.fromEntries(
+      variants.map((v) => [optionsKey(v), v.machine]),
     ),
   };
 }
@@ -130,6 +145,9 @@ export function fromServiceForm(
       const quantity = form.materialUses[key]?.[i] || null;
       return quantity === null ? [] : [{ materialId, quantity }];
     });
+    const use = form.machines[key];
+    // An empty number becomes 0, which the schema refuses.
+    const machine = use ? { ...use, clicks: use.clicks ?? 0 } : null;
     return tiers.length === 0
       ? []
       : [
@@ -137,10 +155,12 @@ export function fromServiceForm(
             id: ids.get(key) ?? crypto.randomUUID(),
             ...options,
             materials,
+            machine,
             tiers,
           },
         ];
   });
 
-  return { name: form.name, retired: form.retired, variants };
+  const { name, retired, categoryId } = form;
+  return { name, retired, categoryId, variants };
 }

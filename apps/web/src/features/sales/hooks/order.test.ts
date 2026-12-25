@@ -9,6 +9,7 @@ import {
   search,
   sellableItems,
   shortages,
+  usedCategories,
 } from './order';
 
 const variant = (id: string, paperSize: string, unitPrice: number) => ({
@@ -17,23 +18,45 @@ const variant = (id: string, paperSize: string, unitPrice: number) => ({
   colour: null,
   sides: null,
   materials: [{ materialId: `${paperSize} paper`, quantity: 2 }],
+  machine: null,
   tiers: [
     { minQuantity: 1, unitPrice },
     { minQuantity: 100, unitPrice: unitPrice - 50 },
   ],
 });
+const category = (id: string, retired = false) => ({
+  id,
+  name: id,
+  colour: 'blue' as const,
+  icon: 'copy' as const,
+  retired,
+});
 const priceList: PriceList = {
+  categories: [category('copies'), category('gone', true), category('unused')],
   services: [
     {
       id: 'copy',
       name: 'Fotokopi',
       retired: false,
+      categoryId: 'copies',
       variants: [variant('a4', 'A4', 300), variant('f4', 'F4', 350)],
     },
   ],
   goods: [
-    { id: 'album', name: 'Album foto', retired: false, price: 20_000 },
-    { id: 'old', name: 'Foto lama', retired: true, price: 1 },
+    {
+      id: 'album',
+      name: 'Album foto',
+      retired: false,
+      categoryId: 'gone',
+      price: 20_000,
+    },
+    {
+      id: 'old',
+      name: 'Foto lama',
+      retired: true,
+      categoryId: 'unused',
+      price: 1,
+    },
   ],
 };
 const items = sellableItems(priceList);
@@ -56,6 +79,14 @@ describe('quick typing', () => {
     expect(found.quantity).toBe(quantity);
     expect(found.matches.map((item) => item.name)).toEqual(names);
   });
+});
+
+it('offers Categories with something to sell, and the rest as others', () => {
+  const names = (list: typeof items) =>
+    usedCategories(priceList.categories, list).map((c) => c?.name ?? null);
+
+  expect(names(items)).toEqual(['copies', null]);
+  expect(names(items.slice(1))).toEqual([]);
 });
 
 it('sells the first variant unless another is chosen', () => {

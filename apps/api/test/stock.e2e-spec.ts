@@ -82,8 +82,7 @@ const sale = (pens = 2) => ({
 
 const purchase = (change = {}) => ({
   id: randomUUID(),
-  lines: [{ itemId: a4.id, quantity: 500 }],
-  amount: 30_000,
+  lines: [{ itemId: a4.id, quantity: 500, amount: 30_000 }],
   note: '',
   fromDrawer: false,
   ...change,
@@ -216,6 +215,28 @@ describe('purchases', () => {
       description: 'Kertas A4 500 lembar',
       fromDrawer: false,
     });
+  });
+
+  it('cost the sum of their lines', async () => {
+    const received = purchase({
+      lines: [
+        { itemId: a4.id, quantity: 500, amount: 30_000 },
+        { itemId: goods.id, quantity: 12, amount: 18_000 },
+      ],
+    });
+    await api.a.post('/stock/purchases', received).expect(201);
+    expect((await expenses())[0]).toMatchObject({ amount: 48_000 });
+    expect(await quantities()).toEqual({ paper: 1_500, pens: 32 });
+
+    await api.a
+      .post(`/stock/purchases/${received.id}/void`, {
+        id: randomUUID(),
+        reason: 'salah',
+      })
+      .expect(200);
+
+    expect(await quantities()).toEqual({ paper: 1_000, pens: 20 });
+    expect((await expenses())[0]!.void).not.toBeNull();
   });
 
   it('from the drawer need an open session and lower its cash', async () => {
