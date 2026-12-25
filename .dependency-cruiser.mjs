@@ -9,6 +9,7 @@ const allowedModules = {
   'price-list': ['stock'],
   sales: ['price-list', 'stock', 'cash-session'],
   'design-jobs': ['cash-session'],
+  'print-orders': ['auth', 'cash-session'],
   machines: ['stock', 'sales', 'design-jobs'],
   reports: [
     'sales',

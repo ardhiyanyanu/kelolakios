@@ -126,7 +126,8 @@ export class AuthService {
     return details;
   }
 
-  private async requireTenant(host: string | undefined) {
+  /** The same as `findTenant`, but refuses an address of no Tenant. */
+  async requireTenant(host: string | undefined) {
     const tenant = await this.findTenant(host);
     if (!tenant) {
       throw new NotFoundException(

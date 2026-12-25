@@ -1,4 +1,6 @@
 const TIME_LIMIT_MS = 20_000;
+/** An upload may take long, but not stand still. */
+const STALLED_UPLOAD_MS = 60_000;
 
 /** `message` is what the API said, in Indonesian for the errors users meet. */
 export class HttpError extends Error {
@@ -37,6 +39,42 @@ function readMessage(text: string): string {
     return '';
   }
 }
+
+/** Sends the file as it is. `fetch` cannot tell how much was sent. */
+export function putFile(
+  path: string,
+  file: Blob,
+  onProgress: (sentBytes: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    let timer: number | undefined;
+    const waitAgain = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => request.abort(), STALLED_UPLOAD_MS);
+    };
+    request.upload.onprogress = (event) => {
+      waitAgain();
+      onProgress(event.loaded);
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve();
+      else {
+        reject(new HttpError(request.status, readMessage(request.responseText)));
+      }
+    };
+    request.onerror = () => reject(new Error('The upload failed'));
+    request.onabort = () => reject(new Error('The upload stood still'));
+    request.onloadend = () => window.clearTimeout(timer);
+    request.open('PUT', `/api${path}`);
+    request.setRequestHeader('Content-Type', 'application/octet-stream');
+    waitAgain();
+    request.send(file);
+  });
+}
+
+/** For a link that downloads. The session cookie goes along. */
+export const downloadUrl = (path: string) => `/api${path}`;
 
 export const getJson = <T>(path: string) => send<T>('GET', path);
 export const postJson = <T>(path: string, body: unknown) =>

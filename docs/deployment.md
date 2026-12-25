@@ -1,12 +1,13 @@
 # Deployment
 
-The app runs on Railway in Singapore as three services, described in [.railway/railway.ts](../.railway/railway.ts):
+The app runs on Railway in Singapore as three services and a storage bucket, described in [.railway/railway.ts](../.railway/railway.ts):
 
 | Service | Runs | Built from |
 |---|---|---|
 | `web` | the built web app, served by Caddy | [apps/web/Dockerfile](../apps/web/Dockerfile) |
 | `api` | the NestJS API | [apps/api/Dockerfile](../apps/api/Dockerfile) |
 | `postgres` | PostgreSQL | Railway's database |
+| `files` | the files of Print Orders | Railway's storage bucket |
 
 A merge to `main` deploys, after the GitHub checks pass. New migrations are applied before the new API starts. If a migration fails, the old API keeps running.
 
@@ -20,6 +21,7 @@ Only `web` has public addresses. It passes `/api` to `api` over the private netw
 |---|---|---|
 | `api` | `DATABASE_URL` | from `postgres` |
 | `api` | `PORT` | 8080, where `web` looks for it |
+| `api` | `BUCKET_ENDPOINT`, `BUCKET_NAME`, `BUCKET_REGION`, `BUCKET_ACCESS_KEY_ID`, `BUCKET_SECRET_ACCESS_KEY` | from `files` |
 | `web` | `API_URL` | the private address of `api` |
 
 ## First setup
@@ -58,6 +60,16 @@ The deployed database becomes the sandbox: its Tenant gets the short name `sandb
 6. [Reset the password](#reset-the-password-of-an-owner) of `sandbox`, and sign in as `owner`.
 7. Delete the application in the Clerk dashboard.
 
+## Adding the storage bucket (V13)
+
+The new API does not start without the bucket, so add it **before** merging:
+
+1. On the branch of V13, run `railway config plan`. It should add the bucket `files` and the `BUCKET_` variables of `api`, and remove nothing.
+2. Run `railway config apply`.
+3. Merge to `main`.
+
+If you merge first, the new API fails its health check and the old one keeps running. Do steps 1 and 2 on `main`, then redeploy `api`.
+
 ## Create a Tenant
 
 ```bash
@@ -86,6 +98,7 @@ On your own computer, use `pnpm owner:reset`.
 | A domain answers 404 from Railway | The TXT record is missing. |
 | The app opens, but every action fails | `web` does not reach `api`. Check that `api` runs, and that `API_URL` of `web` ends in `:8080`. |
 | "Tidak ada toko di alamat ini" | No Tenant has this address. Compare it with the table `tenant_hosts`. |
+| The log of `api` says "BUCKET_NAME is not set" | The bucket is missing. See [Adding the storage bucket](#adding-the-storage-bucket-v13). |
 | A merge does not deploy | The service has no deployment trigger, for example because the repository was connected before the Railway GitHub App was installed. Run `railway service source connect --service api --repo <owner>/kelolakios --branch main`, the same for `web`, then `railway config apply` to turn on Wait for CI. |
 
 ## Changing the setup

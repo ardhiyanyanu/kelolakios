@@ -142,7 +142,7 @@
   }
 }
 
-/* Receipts: see components/print-area.tsx. */
+/* Receipts and posters: see components/print-area.tsx. */
 .print-area {
   position: absolute;
   top: 0;
@@ -152,6 +152,10 @@
   /* The printer cannot reach the edges of the paper. */
   padding: 0 5mm;
   visibility: hidden;
+}
+.print-area[data-paper='A4'] {
+  width: 210mm;
+  padding: 20mm;
 }
 @media print {
   body > :not(.print-area) {

@@ -136,6 +136,35 @@ Machine report:
 - A Tenant starts with Fotokopi, Cetak, Jilid & Laminating and Barang.
 - A Category changes only how Kasir looks. Prices, Sales and reports do not use it.
 
+### 8. Print Orders
+
+A customer in the shop sends files and printing instructions from their own phone. A Print Order is not a Sale and not a Design Job.
+
+Sending:
+
+- Each Tenant has one fixed link, `<shop address>/pesan`, which needs no sign-in. The app prints it as a QR code on an A4 poster.
+- The customer enters a name, and a phone number and one note if they want to.
+- An order has 1 to 10 files of up to 50 MB each: PDF, Word, Excel, PowerPoint, JPG and PNG. The content of a file must fit its name.
+- Each file has a colour (black-and-white, colour), a paper (plain, photo, sticker), a size (A4, F4, A3), one or two sides, and a number of copies. The first value of each is chosen beforehand.
+- An order is accepted only while a Cash Session is open.
+- At most 3 orders of one browser and 30 of one shop can wait at once. Orders that are still being uploaded count for the shop.
+- The customer sees no price. The Sale is entered in Kasir as usual, and is not linked to the order.
+
+Following it:
+
+- A sent order gets a number such as `A-07`. Numbers restart each day, and none is used twice on one day.
+- An order is Waiting, Taken or Done. The customer's page shows this and updates by itself, also when it is opened again in the same browser.
+- The customer tells the operator the number, which proves that they are in the shop.
+- The customer can cancel an order while it is Waiting, but not change it.
+
+In the shop:
+
+- Taking an order stops others from taking it. Its instructions and files can be seen only after that.
+- Any user can put a Taken order back to Waiting or mark it Done. Done is final.
+- Any order can be deleted, together with its files.
+- After the end of each day (WIB), all orders of that day and their files are deleted, whatever their status. An upload that is not finished within an hour is deleted too.
+- Print Orders hold no money, so they are really deleted and leave no record.
+
 ## Access
 
 `write` includes `read`. The app hides what a user cannot use, and the API refuses it. The table is `packages/shared/src/access.ts`.
@@ -145,6 +174,7 @@ Machine report:
 | `sales` | Sales, receipts, Void | write | write |
 | `cash-session` | open, close, cash-in and cash-out, past sessions | write | write |
 | `design-jobs` | jobs, Payments, statuses | write | write |
+| `print-orders` | Print Orders, their files, the QR poster | write | write |
 | `price-list` | Services, Goods, prices, Categories | write | read |
 | `stock` | quantities, movements, low-stock warnings | write | read |
 | `expenses` | Expenses and their categories | write | none |
@@ -165,7 +195,7 @@ Version 1 does not record anything offline. It must allow offline cash Sales to 
 
 ## Hosting
 
-The web app, API and PostgreSQL database run on Railway (Hobby plan), in the Singapore region.
+The web app, API, PostgreSQL database and storage bucket run on Railway (Hobby plan), in the Singapore region.
 
 - Database backups are scheduled during setup, because Hobby databases have no schedule by default.
 - A restore is tested before the shop relies on the app.
@@ -173,7 +203,7 @@ The web app, API and PostgreSQL database run on Railway (Hobby plan), in the Sin
 
 ## Not included
 
-Offline use, pay-later, non-cash payments, more than one Outlet, a screen to manage Tenants, a screen to edit roles, subscriptions or public sign-up, file uploads, one-click printing, spreadsheet import, double-entry accounting and cost of goods sold.
+Offline use, pay-later, non-cash payments, more than one Outlet, a screen to manage Tenants, a screen to edit roles, subscriptions or public sign-up, file uploads other than in Print Orders, prices or payment for Print Orders on the customer's phone, one-click printing, spreadsheet import, double-entry accounting and cost of goods sold.
 
 ## Open questions
 

@@ -36,6 +36,12 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://kelolakios:kelolakios@localhost:5432/kelolakios
+      BUCKET_ENDPOINT: http://localhost:7070
+      BUCKET_NAME: kelolakios
+      BUCKET_REGION: us-east-1
+      BUCKET_ACCESS_KEY_ID: kelolakios
+      BUCKET_SECRET_ACCESS_KEY: kelolakios
+      BUCKET_PATH_STYLE: 'true'
 
     steps:
       - uses: actions/checkout@v7
@@ -45,6 +51,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Not under services, because it needs its own start command.
+      - run: docker compose up -d --wait files
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

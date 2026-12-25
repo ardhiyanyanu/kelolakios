@@ -47,6 +47,14 @@ const ROUTES: Record<AccessModule, { read: string[]; write: string[] }> = {
       `post /design-jobs/${id}/cancel`,
     ],
   },
+  'print-orders': {
+    read: [
+      '/print-orders',
+      `/print-orders/${id}`,
+      `/print-orders/${id}/files/${id}`,
+    ],
+    write: [`put /print-orders/${id}/status`, `post /print-orders/${id}/delete`],
+  },
   'price-list': {
     read: ['/price-list'],
     write: [

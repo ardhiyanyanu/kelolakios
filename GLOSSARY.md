@@ -23,6 +23,10 @@ _Avoid_: Product
 Custom design work that runs over time and can be paid in parts before pickup.
 _Avoid_: Project, custom order
 
+**Print Order**:
+Files with printing instructions that a customer sends from their own phone while in the shop. It holds no money: the Sale is entered separately.
+_Avoid_: Order, upload, print job
+
 **Owner**:
 The Role with full access to the Tenant's data, including its users.
 _Avoid_: Super admin, admin

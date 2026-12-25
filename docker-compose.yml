@@ -1,4 +1,5 @@
-# PostgreSQL for local development and tests. Not used in production.
+# PostgreSQL and file storage for local development and tests. Not used in
+# production.
 services:
   db:
     image: postgres:18
@@ -17,5 +18,24 @@ services:
       timeout: 5s
       retries: 30
 
+  # Speaks S3, like the storage bucket in production. Every folder in /data is a
+  # bucket. The tests have their own.
+  files:
+    image: versity/versitygw:v1.12.0
+    entrypoint: sh -c "mkdir -p /data/kelolakios /data/kelolakios-test && exec versitygw --port :7070 --health /health posix /data"
+    ports:
+      - '127.0.0.1:7070:7070'
+    environment:
+      ROOT_ACCESS_KEY: kelolakios
+      ROOT_SECRET_KEY: kelolakios
+    volumes:
+      - files-data:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7070/health']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
 volumes:
   db-data:
+  files-data:

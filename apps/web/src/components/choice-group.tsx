@@ -1,7 +1,7 @@
 import { ChoiceButton } from './choice-button';
 
 /** A labelled choice of a few. Nothing is chosen while `value` is undefined. */
-export function ChoiceGroup<T extends string | boolean>({
+export function ChoiceGroup<T extends string | number | boolean>({
   label,
   options,
   value,

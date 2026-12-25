@@ -1,6 +1,6 @@
 # Implementation plan
 
-The V numbers give the order of work, and V6 is discarded for now. V1 to V10 deliver version 1 of the [spec](../spec.md), and V11 and V12 come after it.
+The V numbers give the order of work, and V6 is discarded for now. V1 to V10 deliver version 1 of the [spec](../spec.md), and V11 to V13 come after it.
 
 | Plan | Result | Open questions to settle first | Status |
 |---|---|---|---|
@@ -16,6 +16,7 @@ The V numbers give the order of work, and V6 is discarded for now. V1 to V10 del
 | [V10 - Tenants and users](V10%20-%20Tenants%20and%20users.md) | Shop addresses, username sign-in and roles | settled | Done |
 | [V11 - Machines](V11%20-%20Machines.md) | Revenue, cost and waste of each machine | settled | Done |
 | [V12 - New look](V12%20-%20New%20look.md) | A more colourful screen and categories on Kasir | settled | Done |
+| [V13 - Print Orders](V13%20-%20Print%20Orders.md) | Customers send files to print from their phones | settled | In progress |
 
 Question numbers refer to "Open questions" in the spec.
 

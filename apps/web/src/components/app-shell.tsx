@@ -22,6 +22,8 @@ export interface MenuItem {
   label: string;
   path: string;
   icon: LucideIcon;
+  /** How many things wait there. Not shown when there are none. */
+  waiting?: number;
 }
 
 export interface MenuGroup {
@@ -63,6 +65,10 @@ export function AppShell({
     false,
     isBoolean,
   );
+
+  const waiting = groups
+    .flatMap((group) => group.items)
+    .reduce((sum, item) => sum + (item.waiting ?? 0), 0);
 
   const menu = (iconsOnly: boolean) => (
     <>
@@ -112,8 +118,19 @@ export function AppShell({
                   )
                 }
               >
-                <item.icon aria-hidden className="size-5 shrink-0" />
+                <span className="relative shrink-0">
+                  <item.icon aria-hidden className="size-5" />
+                  {iconsOnly && !!item.waiting && (
+                    <WaitingCount
+                      count={item.waiting}
+                      className="absolute -top-2 -right-3"
+                    />
+                  )}
+                </span>
                 <span className={cn(iconsOnly && 'sr-only')}>{item.label}</span>
+                {!iconsOnly && !!item.waiting && (
+                  <WaitingCount count={item.waiting} className="ml-auto" />
+                )}
               </NavLink>
             ))}
           </div>
@@ -154,10 +171,15 @@ export function AppShell({
           onOpenChange={(open) => setOpenedOn(open ? pathname : undefined)}
         >
           <SheetTrigger
-            render={<Button variant="ghost" className="size-11" />}
-            aria-label="Buka menu"
+            render={<Button variant="ghost" className="relative size-11" />}
+            aria-label={
+              waiting > 0 ? `Buka menu, ${waiting} menunggu` : 'Buka menu'
+            }
           >
             <MenuIcon />
+            {waiting > 0 && (
+              <WaitingCount count={waiting} className="absolute top-0 right-0" />
+            )}
           </SheetTrigger>
           <SheetContent
             side="left"
@@ -183,5 +205,25 @@ export function AppShell({
         <main className="p-4">{children}</main>
       </div>
     </div>
+  );
+}
+
+function WaitingCount({
+  count,
+  className,
+}: {
+  count: number;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        'min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-semibold text-primary-foreground tabular-nums',
+        className,
+      )}
+    >
+      <span aria-hidden>{count}</span>
+      <span className="sr-only">{`${count} menunggu`}</span>
+    </span>
   );
 }

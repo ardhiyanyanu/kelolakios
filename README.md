@@ -4,7 +4,7 @@ A web app that runs the business side of a photocopy and creative design shop: p
 
 ## Status
 
-Version 1 and two later steps (Machines, new look) are being built. The [implementation plan](docs/plan/README.md) shows what is done.
+Version 1 and three later steps (Machines, new look, Print Orders) are being built. The [implementation plan](docs/plan/README.md) shows what is done.
 
 ## Setup
 
@@ -22,6 +22,10 @@ pnpm dev
 Open http://sandbox.localhost:5173 and sign in as `owner` with the temporary password that `pnpm tenant:create` prints. The address decides the Tenant. To try a second one, create it with another address that ends in `.localhost`.
 
 If your database is from before usernames, skip `pnpm tenant:create` and run `pnpm owner:reset sandbox`.
+
+The page for customers is http://sandbox.localhost:5173/pesan. It accepts orders while a Cash Session is open.
+
+If your `.env` is from before Print Orders, copy the `BUCKET_` lines from `.env.example`.
 
 The API runs on http://localhost:3000, and the web app passes `/api` to it; change `PORT` in `.env` if that port is taken. http://localhost:3000/health shows whether the API can reach the database.
 
@@ -43,7 +47,7 @@ Run these in the repository root.
 |---|---|
 | `pnpm dev` | starts the API and the web app, and reloads on changes |
 | `pnpm build` | builds everything into `dist/` folders |
-| `pnpm test` | runs all tests; the database must be running |
+| `pnpm test` | runs all tests; the database and the file storage must be running |
 | `pnpm lint` | checks the code with oxlint and the import rules with dependency-cruiser |
 | `pnpm typecheck` | checks the types |
 | `pnpm db:generate` | writes a migration from changes in the `*.schema.ts` files |
@@ -51,11 +55,11 @@ Run these in the repository root.
 | `pnpm tenant:create <short name> "<shop name>" <username> <address>` | creates a Tenant with its Owner, and prints a temporary password |
 | `pnpm owner:reset <short name> [<username>]` | gives an Owner a new temporary password |
 
-The tests use their own database, `kelolakios_test`, and create it when it is missing.
+The tests use their own database, `kelolakios_test`, and create it when it is missing. They also have their own bucket.
 
 ## Stack
 
-- API: NestJS, TypeScript, PostgreSQL, Drizzle
+- API: NestJS, TypeScript, PostgreSQL, Drizzle, S3 storage for files
 - Web: React, Vite, Tailwind CSS, shadcn/ui, installable as a PWA
 - Sign-in: username and password, with the NestJS authentication and authorization packages
 - Hosting: Railway
