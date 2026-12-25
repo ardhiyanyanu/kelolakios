@@ -1,6 +1,7 @@
 import type {
   CancelDesignJob,
   CreateDesignJob,
+  CreateJobClicks,
   CreateJobPayment,
   DesignJob,
   DesignJobSettings,
@@ -42,6 +43,16 @@ export const voidPayment = ({
     `/design-jobs/${jobId}/payments/${paymentId}/void`,
     body,
   );
+
+export const addClicks = ({ jobId, ...body }: OfJob<CreateJobClicks>) =>
+  postJson<DesignJob>(`/design-jobs/${jobId}/clicks`, body);
+
+export const voidClicks = ({
+  jobId,
+  clicksId,
+  ...body
+}: OfJob<VoidInput> & { clicksId: string }) =>
+  postJson<DesignJob>(`/design-jobs/${jobId}/clicks/${clicksId}/void`, body);
 
 export const cancelJob = ({ jobId, ...body }: OfJob<CancelDesignJob>) =>
   postJson<DesignJob>(`/design-jobs/${jobId}/cancel`, body);

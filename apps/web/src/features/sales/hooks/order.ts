@@ -1,6 +1,7 @@
 import {
   calculateGoodsPrice,
   calculatePrice,
+  type Category,
   type Goods,
   type Price,
   type PriceList,
@@ -11,9 +12,12 @@ import {
 } from '@kelolakios/shared';
 
 /** Something that can be sold at the counter. */
-export type Item =
-  | { kind: 'service'; id: string; name: string; service: Service }
-  | { kind: 'goods'; id: string; name: string; goods: Goods };
+export type Item = {
+  id: string;
+  name: string;
+  /** `null`: in none, or in one that is retired. */
+  category: Category | null;
+} & ({ kind: 'service'; service: Service } | { kind: 'goods'; goods: Goods });
 
 /** A line of the order that is being made. Prices come from the price list. */
 export interface OrderLine {
@@ -27,6 +31,8 @@ const MAX_QUANTITY = 100_000;
 
 /** Services first, without retired items. */
 export function sellableItems(priceList: PriceList): Item[] {
+  const categoryOf = ({ categoryId }: Service | Goods) =>
+    priceList.categories.find((c) => c.id === categoryId && !c.retired) ?? null;
   return [
     ...priceList.services
       .filter((service) => !service.retired)
@@ -34,6 +40,7 @@ export function sellableItems(priceList: PriceList): Item[] {
         kind: 'service',
         id: service.id,
         name: service.name,
+        category: categoryOf(service),
         service,
       })),
     ...priceList.goods
@@ -42,9 +49,23 @@ export function sellableItems(priceList: PriceList): Item[] {
         kind: 'goods',
         id: goods.id,
         name: goods.name,
+        category: categoryOf(goods),
         goods,
       })),
   ];
+}
+
+/** Those that have something to sell. `null` is for items without a Category. */
+export function usedCategories(
+  categories: Category[],
+  items: Item[],
+): (Category | null)[] {
+  const used = categories.filter(({ id }) =>
+    items.some((item) => item.category?.id === id),
+  );
+  // Without any Category there is nothing to choose between.
+  const hasOthers = items.some((item) => item.category === null);
+  return used.length > 0 && hasOthers ? [...used, null] : used;
 }
 
 /** "150 fotokopi" → 150 and the items named like "fotokopi". */

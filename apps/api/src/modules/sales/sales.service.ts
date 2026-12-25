@@ -8,6 +8,7 @@ import {
   type Sale,
   type SaleLine,
   type SaleLineInput,
+  shareDiscount,
   SHOP_TIME_ZONE,
   shopToday,
   type VoidInput,
@@ -51,6 +52,26 @@ export class SalesService {
     return this.repository.voidsByDay(tenantId, range, SHOP_TIME_ZONE);
   }
 
+  /**
+   * Clicks that were sold on a machine, by the interval between these times. 1
+   * is from the first time to the second.
+   */
+  async clicksBetween(tenantId: string, machineId: string, times: Date[]) {
+    return times.length < 2
+      ? []
+      : this.repository.clicksBetween(tenantId, machineId, times);
+  }
+
+  /** What each machine brought in, by day. Without Sales that are voided. */
+  machineRevenue(tenantId: string, range: DayRange) {
+    return this.repository.machineRevenue(tenantId, range);
+  }
+
+  /** What each machine used up, by day. Without Sales that are voided. */
+  machineMaterials(tenantId: string, range: DayRange) {
+    return this.repository.machineMaterials(tenantId, range);
+  }
+
   create(
     tenantId: string,
     input: CreateSale,
@@ -88,6 +109,10 @@ export class SalesService {
         throw new BadRequestException('Uang yang diterima kurang.');
       }
 
+      const revenues = shareDiscount(
+        lines.map((line) => line.total),
+        input.discount,
+      );
       const day = shopToday();
       const inserted = await this.repository.insertSale(
         tx,
@@ -104,7 +129,10 @@ export class SalesService {
           cashReceived: input.cashReceived,
           enteredBy,
         },
-        lines,
+        lines.map(({ machine, ...line }, i) => ({
+          ...line,
+          ...(machine && { ...machine, revenue: revenues[i]! }),
+        })),
       );
       if (!inserted) {
         throw new ConflictException('ID sudah dipakai.');
@@ -217,6 +245,8 @@ function priceLine(priceList: PriceList, input: SaleLineInput) {
     return {
       ...input,
       name: goods.name,
+      machine: null,
+      materials: [],
       ...calculateGoodsPrice(goods, input.quantity),
     };
   }
@@ -236,6 +266,16 @@ function priceLine(priceList: PriceList, input: SaleLineInput) {
     sides: variant.sides,
     quantity: input.quantity,
     ...calculatePrice(variant.tiers, input.quantity),
+    machine: variant.machine && {
+      ...variant.machine,
+      clicks: variant.machine.clicks * input.quantity,
+    },
+    materials: variant.machine
+      ? variant.materials.map(({ materialId, quantity }) => ({
+          materialId,
+          quantity: quantity * input.quantity,
+        }))
+      : [],
   };
 }
 
@@ -281,6 +321,14 @@ function toSale(stored: StoredSale): Sale {
         quantity: line.quantity,
         unitPrice: line.unitPrice,
         total: line.total,
+        machine:
+          line.machineId && line.counter && line.clicks !== null
+            ? {
+                machineId: line.machineId,
+                counter: line.counter,
+                clicks: line.clicks,
+              }
+            : null,
       }),
     ),
     subtotal: stored.subtotal,

@@ -1,30 +1,35 @@
-import type { StockItem } from '@kelolakios/shared';
+import { isLow, type StockItem } from '@kelolakios/shared';
+import { FileIcon, PackageIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Badge } from '@/components/badge';
+import { ListRow, RowList } from '@/components/list-row';
+import { SplitView } from '@/components/split-view';
+import { StatusLabel } from '@/components/status-label';
+import { SummaryCard, SummaryCards } from '@/components/summary-card';
 import { Button } from '@/components/ui/button';
 import { useAccess } from '@/lib/access';
 import { formatNumber } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import type { Tone } from '@/lib/tone';
 import { AdjustForm } from './adjust-form';
-import { HistoryDialog } from './history-dialog';
 import { ItemForm } from './item-form';
 import { PurchaseForm } from './purchase-form';
 import { StartForm } from './start-form';
-import { StockQuantity } from './stock-quantity';
+import { StockHistory } from './stock-history';
 
 type Opened =
   | { form: 'purchase' | 'new-material' }
-  | { form: 'start' | 'adjust' | 'history' | 'edit'; item: StockItem };
+  | { form: 'start' | 'adjust' | 'edit'; item: StockItem };
 
 const GROUPS = [
   {
     kind: 'goods',
     title: 'Barang',
+    icon: PackageIcon,
     empty: 'Belum ada barang. Tambahkan di menu Harga.',
   },
   {
     kind: 'material',
     title: 'Bahan',
+    icon: FileIcon,
     empty: 'Belum ada bahan, misalnya kertas A4.',
   },
 ] as const;
@@ -34,13 +39,28 @@ export function StockList({ items }: { items: StockItem[] }) {
   const close = () => setOpened(undefined);
   const canChange = useAccess()('stock', 'write');
 
+  const [openId, setOpenId] = useState<string>();
+  const open = items.find((item) => item.id === openId);
+  const inUse = items.filter((item) => !item.retired);
+
   return (
-    <>
+    <SplitView
+      panel={
+        open && {
+          id: open.id,
+          title: open.name,
+          content: (
+            <ItemDetails item={open} canChange={canChange} onOpen={setOpened} />
+          ),
+        }
+      }
+      onClose={() => setOpenId(undefined)}
+    >
       {canChange && (
         <div className="flex flex-wrap gap-2">
           <Button
             className="h-11"
-            disabled={items.every((item) => item.retired)}
+            disabled={inUse.length === 0}
             onClick={() => setOpened({ form: 'purchase' })}
           >
             Terima barang
@@ -54,7 +74,20 @@ export function StockList({ items }: { items: StockItem[] }) {
           </Button>
         </div>
       )}
-      {GROUPS.map(({ kind, title, empty }) => {
+      {items.length > 0 && (
+        <SummaryCards>
+          <SummaryCard label="Barang dan bahan" tone="blue">
+            {formatNumber(inUse.length)}
+          </SummaryCard>
+          <SummaryCard label="Menipis" tone="orange">
+            {formatNumber(inUse.filter(isLow).length)}
+          </SummaryCard>
+          <SummaryCard label="Belum diisi" tone="gray">
+            {formatNumber(inUse.filter((item) => !item.started).length)}
+          </SummaryCard>
+        </SummaryCards>
+      )}
+      {GROUPS.map(({ kind, title, icon, empty }) => {
         // Items in use first. The API sorts by name.
         const ofKind = items
           .filter((item) => item.kind === kind)
@@ -65,23 +98,32 @@ export function StockList({ items }: { items: StockItem[] }) {
             {ofKind.length === 0 ? (
               <p className="text-muted-foreground">{empty}</p>
             ) : (
-              <ul className="divide-y rounded-xl border">
+              <RowList>
                 {ofKind.map((item) => (
-                  <Item
+                  <ListRow
                     key={item.id}
-                    item={item}
-                    canChange={canChange}
-                    onOpen={setOpened}
+                    icon={icon}
+                    tone={toneOf(item)}
+                    title={item.name}
+                    detail={
+                      item.lowStockLevel !== null &&
+                      `Batas menipis ${formatNumber(item.lowStockLevel)}`
+                    }
+                    status={statusOf(item)}
+                    value={item.started ? formatNumber(item.quantity) : '–'}
+                    valueDetail={item.unit}
+                    chosen={item.id === openId}
+                    onOpen={() => setOpenId(item.id)}
                   />
                 ))}
-              </ul>
+              </RowList>
             )}
           </section>
         );
       })}
       {opened?.form === 'purchase' && (
         <PurchaseForm
-          items={items.filter((item) => !item.retired)}
+          items={inUse}
           onClose={close}
         />
       )}
@@ -95,14 +137,30 @@ export function StockList({ items }: { items: StockItem[] }) {
       {opened?.form === 'adjust' && (
         <AdjustForm item={opened.item} onClose={close} />
       )}
-      {opened?.form === 'history' && (
-        <HistoryDialog item={opened.item} onClose={close} />
-      )}
-    </>
+    </SplitView>
   );
 }
 
-function Item({
+function toneOf(item: StockItem): Tone {
+  if (item.retired || !item.started) return 'gray';
+  return isLow(item) ? 'orange' : 'blue';
+}
+
+function statusOf(item: StockItem) {
+  if (item.retired) {
+    return (
+      <StatusLabel tone="gray">
+        {item.kind === 'goods' ? 'Tidak dijual' : 'Tidak dipakai'}
+      </StatusLabel>
+    );
+  }
+  if (!item.started) {
+    return <StatusLabel tone="gray">Stok awal belum diisi</StatusLabel>;
+  }
+  return isLow(item) && <StatusLabel tone="orange">Stok menipis</StatusLabel>;
+}
+
+function ItemDetails({
   item,
   canChange,
   onOpen,
@@ -113,51 +171,24 @@ function Item({
 }) {
   const { name } = item;
   return (
-    <li className="flex flex-col gap-2 p-3 md:flex-row md:items-center">
-      <div className={cn('min-w-0 flex-1', item.retired && 'opacity-60')}>
-        <p className="font-medium break-words">
-          {name}{' '}
-          {item.retired && (
-            <Badge>
-              {item.kind === 'goods' ? 'Tidak dijual' : 'Tidak dipakai'}
-            </Badge>
-          )}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          <StockQuantity item={item} />
-          {item.lowStockLevel !== null &&
-            ` · batas ${formatNumber(item.lowStockLevel)}`}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {canChange &&
-          (item.started ? (
-            <Button
-              variant="outline"
-              className="h-11"
-              aria-label={`Sesuaikan ${name}`}
-              onClick={() => onOpen({ form: 'adjust', item })}
-            >
-              Sesuaikan
-            </Button>
-          ) : (
-            <Button
-              className="h-11"
-              aria-label={`Isi stok awal ${name}`}
-              onClick={() => onOpen({ form: 'start', item })}
-            >
-              Isi stok awal
-            </Button>
-          ))}
-        <Button
-          variant="outline"
-          className="h-11"
-          aria-label={`Riwayat ${name}`}
-          onClick={() => onOpen({ form: 'history', item })}
-        >
-          Riwayat
-        </Button>
-        {canChange && (
+    <>
+      <p className="flex flex-wrap items-center gap-2">
+        <strong className="text-2xl tabular-nums">
+          {item.started ? formatNumber(item.quantity) : '–'} {item.unit}
+        </strong>
+        {statusOf(item)}
+      </p>
+      {canChange && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            className="h-11"
+            aria-label={`${item.started ? 'Sesuaikan' : 'Isi stok awal'} ${name}`}
+            onClick={() =>
+              onOpen({ form: item.started ? 'adjust' : 'start', item })
+            }
+          >
+            {item.started ? 'Sesuaikan' : 'Isi stok awal'}
+          </Button>
           <Button
             variant="outline"
             className="h-11"
@@ -166,8 +197,9 @@ function Item({
           >
             Ubah
           </Button>
-        )}
-      </div>
-    </li>
+        </div>
+      )}
+      <StockHistory item={item} />
+    </>
   );
 }

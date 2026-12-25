@@ -1,11 +1,17 @@
 import type { Expense } from '@kelolakios/shared';
+import { PackageIcon, WalletIcon } from 'lucide-react';
 import { useState } from 'react';
 import { DateRange, thisMonth } from '@/components/date-range';
+import { Detail, Details } from '@/components/details';
 import { EnteredBy } from '@/components/entered-by';
+import { ListRow, RowList } from '@/components/list-row';
 import { QueryContent } from '@/components/query-content';
+import { SplitView } from '@/components/split-view';
+import { StatusLabel } from '@/components/status-label';
+import { SummaryCard, SummaryCards } from '@/components/summary-card';
 import { Button } from '@/components/ui/button';
+import { useMachines } from '@/features/machines';
 import { formatDateTime, formatDay, formatRupiah } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import { useCategories, useExpenses } from '../hooks/use-expenses';
 import { ExpenseForm } from './expense-form';
 import { VoidExpenseDialog } from './void-expense-dialog';
@@ -34,36 +40,7 @@ export function ExpenseList() {
               Belum ada pengeluaran pada tanggal ini.
             </p>
           ) : (
-            <>
-              <p>
-                Total{' '}
-                <strong>
-                  {formatRupiah(
-                    expenses.reduce(
-                      (sum, expense) => sum + (expense.void ? 0 : expense.amount),
-                      0,
-                    ),
-                  )}
-                </strong>
-                , tanpa yang dibatalkan.
-              </p>
-              {[...Map.groupBy(expenses, (expense) => expense.day)].map(
-                ([day, ofDay]) => (
-                  <section key={day}>
-                    <h2 className="mb-1 font-medium">{formatDay(day)}</h2>
-                    <ul className="divide-y rounded-xl border">
-                      {ofDay.map((expense) => (
-                        <Item
-                          key={expense.id}
-                          expense={expense}
-                          onVoid={() => setVoiding(expense)}
-                        />
-                      ))}
-                    </ul>
-                  </section>
-                ),
-              )}
-            </>
+            <Expenses expenses={expenses} onVoid={setVoiding} />
           )
         }
       </QueryContent>
@@ -83,38 +60,130 @@ export function ExpenseList() {
   );
 }
 
-function Item({ expense, onVoid }: { expense: Expense; onVoid: () => void }) {
+function Expenses({
+  expenses,
+  onVoid,
+}: {
+  expenses: Expense[];
+  onVoid: (expense: Expense) => void;
+}) {
+  const [openId, setOpenId] = useState<string>();
+  const open = expenses.find((expense) => expense.id === openId);
+  const machines = useMachines().data ?? [];
+  const machineOf = ({ machineId }: Expense) =>
+    machines.find((machine) => machine.id === machineId)?.name;
+  const totalOf = (list: Expense[]) =>
+    formatRupiah(
+      list.reduce((sum, { amount, ...e }) => sum + (e.void ? 0 : amount), 0),
+    );
+
   return (
-    <li className="flex items-center gap-3 p-3">
-      <div className="min-w-0 flex-1 break-words">
-        <p className="font-medium">{expense.description}</p>
-        <p className="text-sm text-muted-foreground">
-          {expense.categoryName}
-          {expense.fromDrawer ? ' · dari laci' : ' · bukan dari laci'}
-          <EnteredBy username={expense.enteredBy} />
-        </p>
-        {expense.void && (
-          <p className="text-sm text-destructive">
-            Dibatalkan {formatDateTime(expense.void.createdAt)}
-            <EnteredBy username={expense.void.enteredBy} />: {expense.void.reason}
-          </p>
-        )}
-      </div>
-      <strong
-        className={cn('tabular-nums', expense.void && 'line-through')}
+    <>
+      <SummaryCards>
+        <SummaryCard label="Total" tone="red">
+          {totalOf(expenses)}
+        </SummaryCard>
+        <SummaryCard label="Belanja stok" tone="blue">
+          {totalOf(expenses.filter((expense) => expense.isPurchase))}
+        </SummaryCard>
+        <SummaryCard label="Dari laci" tone="green">
+          {totalOf(expenses.filter((expense) => expense.fromDrawer))}
+        </SummaryCard>
+      </SummaryCards>
+      <SplitView
+        panel={
+          open && {
+            id: open.id,
+            title: open.description,
+            content: (
+              <ExpenseDetails
+                expense={open}
+                machine={machineOf(open)}
+                onVoid={() => onVoid(open)}
+              />
+            ),
+          }
+        }
+        onClose={() => setOpenId(undefined)}
       >
-        {formatRupiah(expense.amount)}
-      </strong>
-      {!expense.void && (
+        {[...Map.groupBy(expenses, (expense) => expense.day)].map(
+          ([day, ofDay]) => (
+            <section key={day}>
+              <h2 className="mb-1 font-medium">{formatDay(day)}</h2>
+              <RowList>
+                {ofDay.map((expense) => (
+                  <ListRow
+                    key={expense.id}
+                    icon={expense.isPurchase ? PackageIcon : WalletIcon}
+                    tone={expense.isPurchase ? 'blue' : 'orange'}
+                    title={expense.description}
+                    detail={[expense.categoryName, machineOf(expense)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    status={
+                      expense.void ? (
+                        <StatusLabel tone="red">Dibatalkan</StatusLabel>
+                      ) : (
+                        expense.fromDrawer && (
+                          <StatusLabel tone="green">Dari laci</StatusLabel>
+                        )
+                      )
+                    }
+                    value={formatRupiah(expense.amount)}
+                    faded={expense.void !== null}
+                    chosen={expense.id === openId}
+                    onOpen={() => setOpenId(expense.id)}
+                  />
+                ))}
+              </RowList>
+            </section>
+          ),
+        )}
+      </SplitView>
+    </>
+  );
+}
+
+function ExpenseDetails({
+  expense,
+  machine,
+  onVoid,
+}: {
+  expense: Expense;
+  machine: string | undefined;
+  onVoid: () => void;
+}) {
+  return (
+    <>
+      <Details>
+        <Detail label="Jumlah">
+          <strong className="text-xl">{formatRupiah(expense.amount)}</strong>
+        </Detail>
+        <Detail label="Kategori">{expense.categoryName}</Detail>
+        {machine && <Detail label="Mesin">{machine}</Detail>}
+        <Detail label="Dibayar dari">
+          {expense.fromDrawer ? 'Laci kasir' : 'Bukan dari laci'}
+        </Detail>
+        <Detail label="Tanggal">{formatDay(expense.day)}</Detail>
+        {expense.enteredBy && (
+          <Detail label="Dicatat oleh">{expense.enteredBy}</Detail>
+        )}
+      </Details>
+      {expense.void ? (
+        <p className="break-words text-destructive">
+          Dibatalkan {formatDateTime(expense.void.createdAt)}
+          <EnteredBy username={expense.void.enteredBy} />: {expense.void.reason}
+        </p>
+      ) : (
         <Button
           variant="outline"
-          className="h-11"
+          className="h-11 text-destructive"
           aria-label={`Batalkan ${expense.description}`}
           onClick={onVoid}
         >
           Batalkan
         </Button>
       )}
-    </li>
+    </>
   );
 }

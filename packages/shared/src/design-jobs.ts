@@ -5,6 +5,7 @@ import {
   positiveRupiahSchema,
   type VoidInfo,
 } from './common.js';
+import { type Counter, counterSchema } from './machines.js';
 import { daySchema } from './time.js';
 
 /** In the order of the work. */
@@ -60,6 +61,19 @@ export const createJobPaymentSchema = z.object({
 });
 export type CreateJobPayment = z.infer<typeof createJobPaymentSchema>;
 
+/** Clicks that the job took on a machine. Only to explain them: optional. */
+export const createJobClicksSchema = z.object({
+  id: idSchema,
+  machineId: z.uuid('Mesin harus dipilih.'),
+  counter: counterSchema,
+  clicks: z
+    .number('Jumlah klik harus diisi.')
+    .int('Jumlah klik harus bilangan bulat.')
+    .min(1, 'Jumlah klik minimal 1.')
+    .max(1_000_000, 'Jumlah klik terlalu besar.'),
+});
+export type CreateJobClicks = z.infer<typeof createJobClicksSchema>;
+
 export const cancelDesignJobSchema = z.object({
   id: idSchema,
   /** What the user was told to give back. Refused when it has changed. */
@@ -86,12 +100,24 @@ export interface JobPayment {
   void: VoidInfo | null;
 }
 
+export interface JobClicks {
+  id: string;
+  machineId: string;
+  counter: Counter;
+  clicks: number;
+  enteredBy: string | null;
+  createdAt: string;
+  void: VoidInfo | null;
+}
+
 export interface DesignJob extends CreateDesignJob {
   status: JobStatus;
   downPaymentPercent: number;
   createdAt: string;
   /** Oldest first, with those that were voided. */
   payments: JobPayment[];
+  /** Oldest first, with those that were voided. */
+  clicks: JobClicks[];
   /** Given back when the job was cancelled. */
   refund: number;
   /** Who gave it back. `null` when nothing was, or it was not recorded. */

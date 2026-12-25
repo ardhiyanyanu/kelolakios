@@ -2,6 +2,7 @@ import type { DayRange, ProfitLossDay } from '@kelolakios/shared';
 import { useState } from 'react';
 import { DateRange, thisMonth } from '@/components/date-range';
 import { QueryContent } from '@/components/query-content';
+import { SummaryCard, SummaryCards } from '@/components/summary-card';
 import { formatRupiah } from '@/lib/format';
 import { type ReportColumn, toTable } from '../hooks/report-table';
 import { useProfitLoss } from '../hooks/use-reports';
@@ -26,14 +27,20 @@ export function ProfitLossReport() {
       <QueryContent query={useProfitLoss(range)}>
         {({ days, total, expensesByCategory }) => (
           <>
-            <dl className="grid grid-cols-2 gap-3 rounded-xl border p-4 md:grid-cols-3">
-              <Figure label="Pemasukan" amount={total.income} />
-              <Figure label="Pengeluaran" amount={total.expenses} />
-              <Figure
+            <SummaryCards>
+              <SummaryCard label="Pemasukan" tone="green">
+                {formatRupiah(total.income)}
+              </SummaryCard>
+              <SummaryCard label="Pengeluaran" tone="red">
+                {formatRupiah(total.expenses)}
+              </SummaryCard>
+              <SummaryCard
                 label={total.profit < 0 ? 'Rugi' : 'Laba'}
-                amount={Math.abs(total.profit)}
-              />
-            </dl>
+                tone={total.profit < 0 ? 'orange' : 'blue'}
+              >
+                {formatRupiah(Math.abs(total.profit))}
+              </SummaryCard>
+            </SummaryCards>
             <p className="text-sm text-muted-foreground">
               Uang yang diterima dikurangi pengeluaran. Kas masuk dan kas keluar
               tidak dihitung.
@@ -73,14 +80,5 @@ export function ProfitLossReport() {
         )}
       </QueryContent>
     </>
-  );
-}
-
-function Figure({ label, amount }: { label: string; amount: number }) {
-  return (
-    <div>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-xl font-bold tabular-nums">{formatRupiah(amount)}</dd>
-    </div>
   );
 }

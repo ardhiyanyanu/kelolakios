@@ -4,6 +4,7 @@ import {
   HistoryIcon,
   PackageIcon,
   PaletteIcon,
+  PrinterIcon,
   ReceiptTextIcon,
   ShoppingCartIcon,
   StoreIcon,
@@ -35,6 +36,12 @@ export const MENU: AppMenuGroup[] = [
     items: [
       { label: 'Stok', path: '/stok', icon: PackageIcon, module: 'stock' },
       { label: 'Harga', path: '/harga', icon: TagIcon, module: 'price-list' },
+      {
+        label: 'Mesin',
+        path: '/mesin',
+        icon: PrinterIcon,
+        module: 'machines',
+      },
       {
         label: 'Biaya',
         path: '/biaya',

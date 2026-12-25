@@ -1,9 +1,13 @@
 import {
+  type CreateCategory,
+  createCategorySchema,
   type CreateGoods,
   createGoodsSchema,
   type CreateService,
   createServiceSchema,
   idSchema,
+  type SaveCategory,
+  saveCategorySchema,
   type SaveGoods,
   saveGoodsSchema,
   type SaveService,
@@ -22,6 +26,25 @@ export class PriceListController {
   @Get()
   get(@TenantId() tenantId: string) {
     return this.service.getPriceList(tenantId);
+  }
+
+  @Access('price-list', 'write')
+  @Post('categories')
+  createCategory(
+    @TenantId() tenantId: string,
+    @Body({ schema: createCategorySchema }) body: CreateCategory,
+  ) {
+    return this.service.createCategory(tenantId, body);
+  }
+
+  @Access('price-list', 'write')
+  @Put('categories/:id')
+  updateCategory(
+    @TenantId() tenantId: string,
+    @Param('id', { schema: idSchema }) id: string,
+    @Body({ schema: saveCategorySchema }) body: SaveCategory,
+  ) {
+    return this.service.updateCategory(tenantId, id, body);
   }
 
   @Access('price-list', 'write')

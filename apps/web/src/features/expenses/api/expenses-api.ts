@@ -1,5 +1,5 @@
 import type {
-  CreateCategory,
+  CreateExpenseCategory,
   CreateExpense,
   DayRange,
   Expense,
@@ -27,8 +27,8 @@ export const voidExpense = ({
 export const getCategories = () =>
   getJson<ExpenseCategory[]>('/expenses/categories');
 
-export const createCategory = (category: CreateCategory) =>
+export const createCategory = (category: CreateExpenseCategory) =>
   postJson<void>('/expenses/categories', category);
 
-export const updateCategory = ({ id, name, retired }: CreateCategory) =>
+export const updateCategory = ({ id, name, retired }: CreateExpenseCategory) =>
   putJson<void>(`/expenses/categories/${id}`, { name, retired });

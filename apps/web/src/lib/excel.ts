@@ -1,4 +1,5 @@
-export type ExcelValue = string | number | Date | null;
+/** `percent` is a part of 1. */
+export type ExcelValue = string | number | Date | { percent: number } | null;
 
 export interface ExcelSheet {
   name: string;
@@ -34,12 +35,15 @@ export async function downloadExcel(fileName: string, sheets: ExcelSheet[]) {
 }
 
 const widthOf = (value: ExcelValue | undefined) =>
-  value instanceof Date ? 12 : String(value ?? '').length + 4;
+  typeof value === 'object' && value !== null
+    ? 12
+    : String(value ?? '').length + 4;
 
 function toCell(value: ExcelValue, bold = false) {
   const style = bold ? { fontWeight: 'bold' as const } : {};
   if (value === null) return null;
   if (typeof value === 'number') return { ...style, value, format: '#,##0' };
   if (typeof value === 'string') return { ...style, value };
-  return { ...style, value, format: 'dd/mm/yyyy' };
+  if (value instanceof Date) return { ...style, value, format: 'dd/mm/yyyy' };
+  return { ...style, value: value.percent, format: '0.0%' };
 }

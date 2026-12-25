@@ -14,3 +14,12 @@ export const dayIn = (time: AnyColumn, timeZone: string) =>
 /** A sum of whole numbers. PostgreSQL returns it as text. */
 export const sumOf = (value: AnyColumn) =>
   sql<number>`coalesce(sum(${value}), 0)`.mapWith(Number);
+
+/**
+ * In which interval between these times something happened. 1 is from the first
+ * time to the second, and so on.
+ */
+export const intervalIn = (time: AnyColumn, times: Date[]) => {
+  const list = times.map((at) => sql`${at.toISOString()}::timestamptz`);
+  return sql<number>`width_bucket(${time}, array[${sql.join(list, sql`, `)}])`;
+};

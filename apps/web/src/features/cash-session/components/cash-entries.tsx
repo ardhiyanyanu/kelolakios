@@ -12,7 +12,7 @@ export function CashEntries({
   return (
     <div className="grid max-w-4xl items-start gap-4 md:grid-cols-2">
       <CashEntryForm />
-      <section className="rounded-xl border p-4">
+      <section className="rounded-xl border bg-card p-4">
         <h2 className="mb-2 font-bold">Kas masuk dan keluar sesi ini</h2>
         {entries.length === 0 ? (
           <p className="text-muted-foreground">Belum ada.</p>

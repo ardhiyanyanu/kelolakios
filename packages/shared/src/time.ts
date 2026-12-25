@@ -46,3 +46,24 @@ export function daysOf({ from, to }: DayRange): string[] {
 }
 
 export const timeSchema = z.iso.datetime();
+
+/** Such as 2026-12. */
+export const monthSchema = z
+  .string()
+  .regex(/^20\d{2}-(0[1-9]|1[0-2])$/, 'Bulan tidak valid.');
+
+/** The first day of a month, moved by a number of months. */
+function firstDay(month: string, move: number): Date {
+  const [year, number] = month.split('-').map(Number);
+  return new Date(Date.UTC(year!, number! - 1 + move, 1));
+}
+
+/** The month that is `move` months later, or earlier when negative. */
+export const moveMonth = (month: string, move: number) =>
+  firstDay(month, move).toISOString().slice(0, 7);
+
+/** From the first day of one month to the last day of another. */
+export function daysOfMonths(first: string, last: string): DayRange {
+  const end = new Date(firstDay(last, 1).getTime() - 86_400_000);
+  return { from: `${first}-01`, to: end.toISOString().slice(0, 10) };
+}

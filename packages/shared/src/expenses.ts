@@ -7,19 +7,19 @@ import {
 } from './common.js';
 import { daySchema } from './time.js';
 
-export const saveCategorySchema = z.object({
+export const saveExpenseCategorySchema = z.object({
   name: nameSchema,
   retired: z.boolean(),
 });
-export type SaveCategory = z.infer<typeof saveCategorySchema>;
+export type SaveExpenseCategory = z.infer<typeof saveExpenseCategorySchema>;
 
-export const createCategorySchema = z.object({
+export const createExpenseCategorySchema = z.object({
   id: idSchema,
-  ...saveCategorySchema.shape,
+  ...saveExpenseCategorySchema.shape,
 });
-export type CreateCategory = z.infer<typeof createCategorySchema>;
+export type CreateExpenseCategory = z.infer<typeof createExpenseCategorySchema>;
 
-export interface ExpenseCategory extends CreateCategory {
+export interface ExpenseCategory extends CreateExpenseCategory {
   /** The one category of stock purchases. It is filled by receiving stock. */
   forPurchases: boolean;
 }
@@ -37,6 +37,8 @@ export const createExpenseSchema = z.object({
   /** The day it was paid. Always today when it is paid from the drawer. */
   day: daySchema,
   fromDrawer: z.boolean(),
+  /** The machine it was paid for, such as toner or a repair. */
+  machineId: idSchema.nullable().default(null),
 });
 export type CreateExpense = z.infer<typeof createExpenseSchema>;
 
@@ -49,6 +51,7 @@ export interface Expense {
   amount: number;
   day: string;
   fromDrawer: boolean;
+  machineId: string | null;
   /** The username. `null`: made before the app recorded it. */
   enteredBy: string | null;
   createdAt: string;

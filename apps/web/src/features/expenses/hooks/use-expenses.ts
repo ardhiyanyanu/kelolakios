@@ -1,4 +1,4 @@
-import type { CreateCategory, DayRange } from '@kelolakios/shared';
+import type { CreateExpenseCategory, DayRange } from '@kelolakios/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRefreshAll } from '@/lib/use-refresh-all';
 import {
@@ -37,7 +37,7 @@ export function useVoidExpense() {
 
 export function useSaveCategory(isNew: boolean) {
   return useMutation({
-    mutationFn: (category: CreateCategory) =>
+    mutationFn: (category: CreateExpenseCategory) =>
       isNew ? createCategory(category) : updateCategory(category),
     onSettled: useRefreshAll(),
   });

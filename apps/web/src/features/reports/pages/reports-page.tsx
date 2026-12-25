@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TabBar } from '@/components/tab-bar';
 import { DailySalesReport } from '../components/daily-sales-report';
+import { MachineReport } from '../components/machine-report';
 import { ProfitLossReport } from '../components/profit-loss-report';
 import { StockReport } from '../components/stock-report';
 import { UnfinishedJobsReport } from '../components/unfinished-jobs-report';
@@ -10,6 +11,7 @@ const TABS = [
   { id: 'daily-sales', label: 'Penjualan harian' },
   { id: 'design-jobs', label: 'Pesanan desain' },
   { id: 'stock', label: 'Stok' },
+  { id: 'machines', label: 'Mesin' },
 ] as const;
 
 export function ReportsPage() {
@@ -23,6 +25,7 @@ export function ReportsPage() {
       {tab === 'daily-sales' && <DailySalesReport />}
       {tab === 'design-jobs' && <UnfinishedJobsReport />}
       {tab === 'stock' && <StockReport />}
+      {tab === 'machines' && <MachineReport />}
     </div>
   );
 }

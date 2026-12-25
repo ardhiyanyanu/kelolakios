@@ -1,5 +1,9 @@
+import type { Counter } from '@kelolakios/shared';
+import { sql } from 'drizzle-orm';
 import {
+  check,
   date,
+  foreignKey,
   index,
   integer,
   pgTable,
@@ -12,8 +16,9 @@ import {
 import { createdAt, rupiah } from '../../db/columns.js';
 import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 import { cashSessions } from '../cash-session/cash-session.schema.js';
+import { ofMachineCounter } from '../machines/machines.schema.js';
 import { services } from '../price-list/price-list.schema.js';
-import { goods } from '../stock/stock.schema.js';
+import { goods, materials } from '../stock/stock.schema.js';
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -74,8 +79,51 @@ export const saleLines = pgTable(
     quantity: integer().notNull(),
     unitPrice: rupiah('unit_price').notNull(),
     total: rupiah('total').notNull(),
+    /** The machine that did the work. All four are empty when none did. */
+    machineId: uuid('machine_id'),
+    counter: text().$type<Counter>(),
+    /** For the whole line. */
+    clicks: integer(),
+    /** The total less this line's share of the Discount. */
+    revenue: rupiah('revenue'),
   },
-  (table) => [primaryKey({ columns: [table.saleId, table.position] })],
+  (table) => [
+    primaryKey({ columns: [table.saleId, table.position] }),
+    index('sale_lines_machine_idx').on(table.machineId),
+    ofMachineCounter(
+      'sale_lines_machine_fkey',
+      table.tenantId,
+      table.machineId,
+      table.counter,
+    ),
+    check(
+      'sale_lines_machine_complete',
+      sql`num_nonnulls(${table.machineId}, ${table.counter}, ${table.clicks}, ${table.revenue}) in (0, 4)`,
+    ),
+  ],
+);
+
+/** Material that the machine work of a line used. Stock has it by Sale only. */
+export const saleLineMaterials = pgTable(
+  'sale_line_materials',
+  {
+    saleId: uuid('sale_id').notNull(),
+    position: integer().notNull(),
+    materialId: uuid('material_id')
+      .notNull()
+      .references(() => materials.id),
+    tenantId: tenantId(),
+    /** For the whole line. */
+    quantity: integer().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.saleId, table.position, table.materialId] }),
+    foreignKey({
+      name: 'sale_line_materials_line_fkey',
+      columns: [table.saleId, table.position],
+      foreignColumns: [saleLines.saleId, saleLines.position],
+    }),
+  ],
 );
 
 export const saleVoids = pgTable(

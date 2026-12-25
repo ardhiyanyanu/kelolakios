@@ -31,7 +31,7 @@ export function ShopDetailsForm({ details }: { details: ShopDetails }) {
   });
 
   return (
-    <form onSubmit={submit} className="flex max-w-md flex-col gap-4">
+    <form onSubmit={submit} className="flex max-w-md flex-col gap-4 rounded-xl border bg-card p-4">
       <Field label="Nama toko">
         <Input {...text('name')} />
       </Field>

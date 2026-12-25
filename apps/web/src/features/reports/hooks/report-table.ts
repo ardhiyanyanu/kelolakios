@@ -5,8 +5,8 @@ type Value = string | number | null;
 
 export interface ReportColumn<Row> {
   label: string;
-  /** A day is written as YYYY-MM-DD. */
-  type: 'text' | 'number' | 'rupiah' | 'day';
+  /** A day is written as YYYY-MM-DD, and a percentage as a part of 1. */
+  type: 'text' | 'number' | 'rupiah' | 'day' | 'percent';
   value: (row: Row) => Value;
 }
 
@@ -46,9 +46,17 @@ export function toExcelSheet(table: AnyReportTable): ExcelSheet {
         (value, i): ExcelValue =>
           table.columns[i]?.type === 'day' && typeof value === 'string'
             ? new Date(value)
-            : value,
+            : toExcelNumber(value, table.columns[i]?.type),
       ),
     ),
-    total: table.total,
+    total: table.total?.map((value, i) =>
+      toExcelNumber(value, table.columns[i]?.type),
+    ),
   };
 }
+
+const toExcelNumber = (
+  value: Value,
+  type: ReportColumn<never>['type'] | undefined,
+): ExcelValue =>
+  type === 'percent' && typeof value === 'number' ? { percent: value } : value;

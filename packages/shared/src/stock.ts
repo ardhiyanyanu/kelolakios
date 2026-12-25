@@ -60,18 +60,24 @@ export const adjustStockSchema = z.object({
 });
 export type AdjustStock = z.infer<typeof adjustStockSchema>;
 
-/** Purchased stock that was received, and what was paid for all of it. */
+/** Purchased stock that was received. The amounts together are the Expense. */
 export const createPurchaseSchema = z.object({
   id: idSchema,
   lines: z
-    .array(z.object({ itemId: idSchema, quantity: quantitySchema }))
+    .array(
+      z.object({
+        itemId: idSchema,
+        quantity: quantitySchema,
+        /** What was paid for this line. Gives the cost of one sheet. */
+        amount: positiveRupiahSchema,
+      }),
+    )
     .min(1, 'Isi paling sedikit satu barang.')
     .max(50)
     .refine(
       (lines) => new Set(lines.map((l) => l.itemId)).size === lines.length,
       { message: 'Ada barang yang sama.' },
     ),
-  amount: positiveRupiahSchema,
   note: noteSchema,
   fromDrawer: z.boolean(),
 });
@@ -99,7 +105,9 @@ export type StockMovementKind =
   | 'purchase'
   | 'purchase-void'
   | 'sale'
-  | 'sale-void';
+  | 'sale-void'
+  | 'waste'
+  | 'waste-void';
 
 export interface StockMovement {
   id: string;

@@ -1,4 +1,4 @@
-# KelolaKios version 1 spec
+# KelolaKios spec
 
 KelolaKios runs the business side of one photocopy and creative design shop: sales, design work, stock and simple finance.
 
@@ -17,7 +17,7 @@ Capitalised terms are defined in [GLOSSARY.md](../GLOSSARY.md). Reasons for the 
 
 ## Build order
 
-Each step is usable before the next one starts. The shop can start using the app at the counter after step 2.
+Each step is usable before the next one starts. The shop can start using the app at the counter after step 2. Steps 1 to 5 are version 1.
 
 ### 1. Sign-in and price list
 
@@ -65,7 +65,7 @@ Each step is usable before the next one starts. The shop can start using the app
 - Each Service option states the Material it uses, for example one A4 sheet.
 - A Sale reduces stock of the Goods sold and the Material used. A Void puts it back.
 - A Sale may take stock below zero. The app warns, but does not refuse the Sale.
-- Receiving purchased stock raises the quantity and records the amount paid as an Expense on that day. A Void reverses both.
+- Receiving purchased stock raises the quantity and records the amount paid as an Expense on that day. Each line has its own amount, and the total is their sum. A Void reverses both.
 - The Owner corrects stock with an adjustment and a reason, for example for spoiled sheets or for Material used by a Design Job.
 - Each item has a low-stock level, and the app warns when stock reaches it.
 - The Owner enters starting stock by hand, once for each item. Until then the app gives no stock warnings for it.
@@ -94,6 +94,48 @@ Each step is usable before the next one starts. The shop can start using the app
 - Stock on hand with low-stock warnings.
 - Reports are shown on screen and can be exported to Excel.
 
+### 6. Machines
+
+Machines and Counters:
+
+- A Machine has a name, a usual Material, and either two Counters (black-and-white and colour) or one for the total. Its Counters cannot change after it is added. It is retired, never deleted.
+- A Meter Reading is entered weekly and on the last day of the month.
+- A reading lower than the one before is refused, unless it is marked as a Counter reset. No Waste is calculated up to a reset reading.
+- A wrong reading is corrected by a Void with a reason. That also undoes a stock change confirmed from it or from the reading after it.
+
+Which Machine did the work:
+
+- Each Service option names at most one Machine, its Counter, and the Clicks that one unit takes. The cashier chooses nothing extra.
+- A Sale keeps the Machine, Counter and Clicks used at the time. Sales from before this step have no Machine.
+- The whole price of a line counts for its Machine, also for a bundle such as print and bind. A Discount is shared across the lines by price.
+- Goods and manual work have no Machine.
+- A Design Job can list the Clicks it used on each Machine, in any status. The entry is optional, does not change stock, counts at the time it is entered, and is corrected by a Void.
+
+Waste:
+
+- Misprints and test pages are not recorded one by one.
+- Waste is the Clicks between two readings, minus the Clicks of Sales, minus the Clicks of Design Jobs. A voided Sale does not count as sold, so its Clicks are Waste.
+- Waste can be negative, when more was recorded than the Machine counted. The app then says to check the readings and the Clicks of the Services.
+- After a reading, the app suggests the wasted sheets of the usual Material, one sheet for each wasted Click. The Owner changes or confirms the number. Stock changes only on confirmation, and confirming again replaces the first number.
+
+Machine report:
+
+- For each Machine, for one month and for the 3 months that end with it: revenue, paper sold, paper wasted, Expenses of the Machine, and the result.
+- The cost of a sheet comes from the latest purchase on or before the day it was used. Purchases from before lines had amounts give no cost.
+- Paper with no known cost is shown as unknown, never as zero, and the result is then unknown too.
+- An Expense can name one Machine, and counts in full in its month. Electricity, staff and shop rent are not split between Machines.
+- Waste belongs to the month of the later reading. The report shows it in Clicks and as a share of all Clicks.
+- Design Job money is not Machine revenue, because one price covers design and printing. The report shows the Clicks of Design Jobs beside the result.
+- Voided records are left out.
+- The profit and loss does not change: purchases still count when paid.
+
+### 7. Categories
+
+- The Owner adds, renames and retires Categories. Each has a name, a colour and an icon, both from a fixed set.
+- A Service or Goods item has at most one Category. Without one, or with a retired one, it appears as Lainnya.
+- A Tenant starts with Fotokopi, Cetak, Jilid & Laminating and Barang.
+- A Category changes only how Kasir looks. Prices, Sales and reports do not use it.
+
 ## Access
 
 `write` includes `read`. The app hides what a user cannot use, and the API refuses it. The table is `packages/shared/src/access.ts`.
@@ -103,9 +145,11 @@ Each step is usable before the next one starts. The shop can start using the app
 | `sales` | Sales, receipts, Void | write | write |
 | `cash-session` | open, close, cash-in and cash-out, past sessions | write | write |
 | `design-jobs` | jobs, Payments, statuses | write | write |
-| `price-list` | Services, Goods, prices | write | read |
+| `price-list` | Services, Goods, prices, Categories | write | read |
 | `stock` | quantities, movements, low-stock warnings | write | read |
-| `expenses` | Expenses and categories | write | none |
+| `expenses` | Expenses and their categories | write | none |
+| `machines` | Machines, confirming Waste | write | read |
+| `meter-readings` | Meter Readings and their Voids | write | write |
 | `reports` | all reports and exports | write | none |
 | `shop` | shop details, Down Payment percentage | write | read |
 | `users` | user management | write | none |
@@ -127,7 +171,7 @@ The web app, API and PostgreSQL database run on Railway (Hobby plan), in the Sin
 - A restore is tested before the shop relies on the app.
 - The database is a single server with no automatic failover.
 
-## Not in version 1
+## Not included
 
 Offline use, pay-later, non-cash payments, more than one Outlet, a screen to manage Tenants, a screen to edit roles, subscriptions or public sign-up, file uploads, one-click printing, spreadsheet import, double-entry accounting and cost of goods sold.
 

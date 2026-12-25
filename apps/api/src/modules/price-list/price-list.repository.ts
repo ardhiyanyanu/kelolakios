@@ -1,21 +1,42 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, notInArray } from 'drizzle-orm';
+import { and, asc, eq, ne, notInArray } from 'drizzle-orm';
 import type { Database } from '../../db/database.js';
+import { isUnknownReference } from '../../db/foreign-key.js';
 import type { Transaction } from '../../db/transaction.js';
 import {
+  categories,
+  GOODS_CATEGORY_KEY,
   goodsPrices,
+  SERVICE_CATEGORY_KEY,
   servicePriceTiers,
   services,
   serviceVariantMaterials,
   serviceVariants,
+  VARIANT_MACHINE_KEY,
 } from './price-list.schema.js';
 
-type ServiceRow = Pick<typeof services.$inferSelect, 'id' | 'name' | 'retired'>;
+type ServiceRow = Pick<
+  typeof services.$inferSelect,
+  'id' | 'name' | 'retired' | 'categoryId'
+>;
+type Category = Omit<
+  typeof categories.$inferSelect,
+  'tenantId' | 'seq' | 'createdAt'
+>;
+type GoodsPrice = Pick<
+  typeof goodsPrices.$inferSelect,
+  'price' | 'categoryId'
+>;
 type Variant = Pick<
   typeof serviceVariants.$inferSelect,
   'id' | 'paperSize' | 'colour' | 'sides'
 > & {
+  machine: {
+    machineId: string;
+    counter: NonNullable<typeof serviceVariants.$inferSelect.counter>;
+    clicks: number;
+  } | null;
   materials: Pick<
     typeof serviceVariantMaterials.$inferSelect,
     'materialId' | 'quantity'
@@ -30,31 +51,100 @@ type Variant = Pick<
 export class PriceListRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
+  /** The oldest first. */
+  listCategories(
+    tenantId: string,
+    tx: Database | Transaction = this.db,
+  ): Promise<Category[]> {
+    return tx
+      .select({
+        id: categories.id,
+        name: categories.name,
+        colour: categories.colour,
+        icon: categories.icon,
+        retired: categories.retired,
+      })
+      .from(categories)
+      .where(eq(categories.tenantId, tenantId))
+      .orderBy(asc(categories.seq));
+  }
+
+  /** Leaves out those whose ID or name is taken. */
+  async insertCategories(
+    tenantId: string,
+    added: Category[],
+    tx: Database | Transaction = this.db,
+  ) {
+    await tx
+      .insert(categories)
+      .values(added.map((category) => ({ ...category, tenantId })))
+      .onConflictDoNothing();
+  }
+
+  async categoryNameIsTaken(
+    tenantId: string,
+    name: string,
+    byOtherThan: string,
+  ) {
+    const found = await this.db
+      .select({ id: categories.id })
+      .from(categories)
+      .where(
+        and(
+          eq(categories.tenantId, tenantId),
+          eq(categories.name, name),
+          ne(categories.id, byOtherThan),
+        ),
+      );
+    return found.length > 0;
+  }
+
+  /** `false`: this Tenant has no such Category. */
+  async updateCategory(tenantId: string, { id, ...changes }: Category) {
+    const updated = await this.db
+      .update(categories)
+      .set(changes)
+      .where(and(eq(categories.tenantId, tenantId), eq(categories.id, id)))
+      .returning({ id: categories.id });
+    return updated.length > 0;
+  }
+
   async goodsPrices(
     tenantId: string,
     tx: Database | Transaction = this.db,
-  ): Promise<Map<string, number>> {
+  ): Promise<Map<string, GoodsPrice>> {
     const rows = await tx
-      .select({ id: goodsPrices.goodsId, price: goodsPrices.price })
+      .select({
+        id: goodsPrices.goodsId,
+        price: goodsPrices.price,
+        categoryId: goodsPrices.categoryId,
+      })
       .from(goodsPrices)
       .where(eq(goodsPrices.tenantId, tenantId));
-    return new Map(rows.map((row) => [row.id, row.price]));
+    return new Map(rows.map(({ id, ...row }) => [id, row]));
   }
 
+  /** `false`: this Tenant has no such Category. */
   async saveGoodsPrice(
     tx: Transaction,
     tenantId: string,
     goodsId: string,
-    price: number,
+    { price, categoryId }: GoodsPrice,
   ) {
-    await tx
-      .insert(goodsPrices)
-      .values({ goodsId, tenantId, price })
-      .onConflictDoUpdate({
-        target: goodsPrices.goodsId,
-        set: { price },
-        setWhere: eq(goodsPrices.tenantId, tenantId),
-      });
+    try {
+      await tx
+        .insert(goodsPrices)
+        .values({ goodsId, tenantId, price, categoryId })
+        .onConflictDoUpdate({
+          target: goodsPrices.goodsId,
+          set: { price, categoryId },
+          setWhere: eq(goodsPrices.tenantId, tenantId),
+        });
+      return true;
+    } catch (error) {
+      if (isUnknownReference(error, GOODS_CATEGORY_KEY)) return false;
+      throw error;
+    }
   }
 
   async listServices(
@@ -67,12 +157,18 @@ export class PriceListRepository {
           id: services.id,
           name: services.name,
           retired: services.retired,
+          categoryId: services.categoryId,
         },
         variant: {
           id: serviceVariants.id,
           paperSize: serviceVariants.paperSize,
           colour: serviceVariants.colour,
           sides: serviceVariants.sides,
+        },
+        machine: {
+          machineId: serviceVariants.machineId,
+          counter: serviceVariants.counter,
+          clicks: serviceVariants.clicks,
         },
         tier: {
           minQuantity: servicePriceTiers.minQuantity,
@@ -105,7 +201,7 @@ export class PriceListRepository {
     const usesByVariant = Map.groupBy(uses, (use) => use.variantId);
 
     const found = new Map<string, ServiceRow & { variants: Variant[] }>();
-    for (const { service, variant, tier } of rows) {
+    for (const { service, variant, machine, tier } of rows) {
       let entry = found.get(service.id);
       if (!entry) {
         entry = { ...service, variants: [] };
@@ -116,6 +212,7 @@ export class PriceListRepository {
         const materials = usesByVariant.get(variant.id) ?? [];
         last = {
           ...variant,
+          machine: machine.machineId === null ? null : (machine as Variant['machine']),
           materials: materials.map(({ materialId, quantity }) => ({
             materialId,
             quantity,
@@ -129,40 +226,55 @@ export class PriceListRepository {
     return [...found.values()];
   }
 
-  /** `false`: the ID already exists. */
-  async insertService(tx: Transaction, tenantId: string, service: ServiceRow) {
-    const inserted = await tx
-      .insert(services)
-      .values({ ...service, tenantId })
-      .onConflictDoNothing()
-      .returning({ id: services.id });
-    return inserted.length > 0;
+  /** `no-category`: this Tenant has no such Category. */
+  async insertService(
+    tx: Transaction,
+    tenantId: string,
+    service: ServiceRow,
+  ): Promise<'saved' | 'id-exists' | 'no-category'> {
+    try {
+      const inserted = await tx
+        .insert(services)
+        .values({ ...service, tenantId })
+        .onConflictDoNothing()
+        .returning({ id: services.id });
+      return inserted.length > 0 ? 'saved' : 'id-exists';
+    } catch (error) {
+      if (isUnknownReference(error, SERVICE_CATEGORY_KEY)) return 'no-category';
+      throw error;
+    }
   }
 
-  /** `false`: this Tenant has no such Service. */
+  /** `no-category`: this Tenant has no such Category. */
   async updateService(
     tx: Transaction,
     tenantId: string,
-    { id, name, retired }: ServiceRow,
-  ) {
-    const updated = await tx
-      .update(services)
-      .set({ name, retired })
-      .where(and(eq(services.tenantId, tenantId), eq(services.id, id)))
-      .returning({ id: services.id });
-    return updated.length > 0;
+    { id, name, retired, categoryId }: ServiceRow,
+  ): Promise<'saved' | 'not-found' | 'no-category'> {
+    try {
+      const updated = await tx
+        .update(services)
+        .set({ name, retired, categoryId })
+        .where(and(eq(services.tenantId, tenantId), eq(services.id, id)))
+        .returning({ id: services.id });
+      return updated.length > 0 ? 'saved' : 'not-found';
+    } catch (error) {
+      if (isUnknownReference(error, SERVICE_CATEGORY_KEY)) return 'no-category';
+      throw error;
+    }
   }
 
   /**
    * Makes the variants exactly these. A variant that stays keeps its ID.
-   * `false`: a variant ID belongs to another Service.
+   * `id-taken`: a variant ID belongs to another Service. `no-machine`: this
+   * Tenant has no such machine, or the machine has no such counter.
    */
   async replaceVariants(
     tx: Transaction,
     tenantId: string,
     serviceId: string,
     variants: Variant[],
-  ) {
+  ): Promise<'saved' | 'id-taken' | 'no-machine'> {
     const ids = variants.map((variant) => variant.id);
     await tx
       .delete(serviceVariants)
@@ -176,22 +288,34 @@ export class PriceListRepository {
 
     for (const [
       position,
-      { id, tiers, materials, ...options },
+      { id, tiers, materials, machine, ...options },
     ] of variants.entries()) {
-      const saved = await tx
-        .insert(serviceVariants)
-        .values({ id, tenantId, serviceId, position, ...options })
-        .onConflictDoUpdate({
-          target: serviceVariants.id,
-          set: { position, ...options },
-          setWhere: and(
-            eq(serviceVariants.tenantId, tenantId),
-            eq(serviceVariants.serviceId, serviceId),
-          ),
-        })
-        .returning({ id: serviceVariants.id });
-      if (saved.length === 0) {
-        return false;
+      const columns = {
+        position,
+        ...options,
+        machineId: machine?.machineId ?? null,
+        counter: machine?.counter ?? null,
+        clicks: machine?.clicks ?? null,
+      };
+      try {
+        const saved = await tx
+          .insert(serviceVariants)
+          .values({ id, tenantId, serviceId, ...columns })
+          .onConflictDoUpdate({
+            target: serviceVariants.id,
+            set: columns,
+            setWhere: and(
+              eq(serviceVariants.tenantId, tenantId),
+              eq(serviceVariants.serviceId, serviceId),
+            ),
+          })
+          .returning({ id: serviceVariants.id });
+        if (saved.length === 0) {
+          return 'id-taken';
+        }
+      } catch (error) {
+        if (isUnknownReference(error, VARIANT_MACHINE_KEY)) return 'no-machine';
+        throw error;
       }
       await tx
         .delete(servicePriceTiers)
@@ -218,6 +342,6 @@ export class PriceListRepository {
           .values(materials.map((use) => ({ ...use, tenantId, variantId: id })));
       }
     }
-    return true;
+    return 'saved';
   }
 }

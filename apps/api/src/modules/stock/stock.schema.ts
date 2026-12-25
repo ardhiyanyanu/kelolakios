@@ -9,7 +9,7 @@ import {
   text,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { createdAt } from '../../db/columns.js';
+import { createdAt, rupiah } from '../../db/columns.js';
 import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 
 const tenantId = () =>
@@ -69,8 +69,10 @@ export const stockMovements = pgTable(
     /** Negative when stock goes down. */
     change: bigint({ mode: 'number' }).notNull(),
     reason: text().notNull(),
+    /** What a purchase cost. `null`: not known, or not a purchase. */
+    amount: rupiah('amount'),
     enteredBy: enteredBy(),
-    /** The Sale or the purchase that caused it. */
+    /** The Sale, the purchase or the waste that caused it. */
     sourceId: uuid('source_id'),
     createdAt: createdAt(),
   },

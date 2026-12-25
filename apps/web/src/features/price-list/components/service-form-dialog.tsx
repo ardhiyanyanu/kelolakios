@@ -1,4 +1,5 @@
 import {
+  type Category,
   createServiceSchema,
   optionsKey,
   type Service,
@@ -18,15 +19,19 @@ import {
   toServiceForm,
 } from '../hooks/service-form';
 import { useSaveService } from '../hooks/use-price-list';
+import { CategorySelect } from './category-select';
+import { MachineTable } from './machine-table';
 import { MaterialTable } from './material-table';
 import { describeOptions } from './option-labels';
 
 /** Without `service`, adds a new one. */
 export function ServiceFormDialog({
   service,
+  categories,
   onClose,
 }: {
   service?: Service;
+  categories: Category[];
   onClose: () => void;
 }) {
   // Made once, so that sending the form again does not add a second Service.
@@ -62,6 +67,12 @@ export function ServiceFormDialog({
             onChange={(event) => change({ name: event.currentTarget.value })}
           />
         </Field>
+
+        <CategorySelect
+          categories={categories}
+          value={form.categoryId}
+          onChange={(categoryId) => change({ categoryId })}
+        />
 
         <fieldset className="flex flex-col gap-1">
           <legend className="text-sm font-medium">
@@ -99,6 +110,7 @@ export function ServiceFormDialog({
 
         <PriceTable form={form} onChange={change} />
         <MaterialTable form={form} onChange={change} />
+        <MachineTable form={form} onChange={change} />
 
         <ErrorText error={invalid ?? save.error} />
         <Button type="submit" className="h-11" disabled={save.isPending}>

@@ -12,6 +12,7 @@ import { ErrorText } from '@/components/query-content';
 import { Select } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useMachines } from '@/features/machines';
 import { useCreateExpense } from '../hooks/use-expenses';
 
 const PAID_FROM = [
@@ -34,9 +35,11 @@ export function ExpenseForm({
     amount: null as number | null,
     day: shopToday(),
     fromDrawer: undefined as boolean | undefined,
+    machineId: null as string | null,
   }));
   const [invalid, setInvalid] = useState<string>();
   const create = useCreateExpense();
+  const machines = (useMachines().data ?? []).filter((m) => !m.retired);
   const change = (part: Partial<typeof expense>) =>
     setExpense({ ...expense, ...part });
 
@@ -95,6 +98,26 @@ export function ExpenseForm({
             onValueChange={(amount) => change({ amount })}
           />
         </Field>
+        {machines.length > 0 && (
+          <Field
+            label="Untuk mesin (boleh kosong)"
+            hint="Misalnya toner, perbaikan atau cicilan mesin."
+          >
+            <Select
+              value={expense.machineId ?? ''}
+              onChange={(event) =>
+                change({ machineId: event.currentTarget.value || null })
+              }
+            >
+              <option value="">Tidak untuk satu mesin</option>
+              {machines.map((machine) => (
+                <option key={machine.id} value={machine.id}>
+                  {machine.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <ChoiceGroup
           label="Dibayar dari"
           options={PAID_FROM}

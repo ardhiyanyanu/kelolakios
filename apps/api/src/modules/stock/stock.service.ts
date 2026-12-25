@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import type {
-  AdjustStock,
-  CreateMaterial,
-  CreatePurchase,
-  Expense,
-  StartStock,
-  StockItem,
-  StockMovementKind,
-  StockMovementPage,
-  VoidInput,
+import {
+  type AdjustStock,
+  type CreateMaterial,
+  type CreatePurchase,
+  type Expense,
+  SHOP_TIME_ZONE,
+  type StartStock,
+  type StockItem,
+  type StockMovementKind,
+  type StockMovementPage,
+  type VoidInput,
 } from '@kelolakios/shared';
 import {
   ConflictException,
@@ -190,7 +191,7 @@ export class StockService {
         enteredBy,
         description:
           description.join(', ') + (input.note ? ` (${input.note})` : ''),
-        amount: input.amount,
+        amount: input.lines.reduce((sum, line) => sum + line.amount, 0),
         fromDrawer: input.fromDrawer,
       });
       if (isNew) {
@@ -200,6 +201,7 @@ export class StockService {
           reason: input.note,
           enteredBy,
           changes: new Map(input.lines.map((l) => [l.itemId, l.quantity])),
+          amounts: new Map(input.lines.map((l) => [l.itemId, l.amount])),
         });
       }
       return this.expenses.get(tx, tenantId, input.id);
@@ -266,13 +268,58 @@ export class StockService {
     });
   }
 
+  /** Takes off the sheets that a machine wasted. */
+  async takeWaste(
+    tx: Transaction,
+    tenantId: string,
+    waste: {
+      sourceId: string;
+      materialId: string;
+      sheets: number;
+      enteredBy: string;
+    },
+  ) {
+    await this.moveAll(tx, tenantId, {
+      kind: 'waste',
+      sourceId: waste.sourceId,
+      reason: '',
+      enteredBy: waste.enteredBy,
+      changes: new Map([[waste.materialId, -waste.sheets]]),
+    });
+  }
+
+  /** Puts the sheets back when the number or a reading was wrong. */
+  async returnWaste(
+    tx: Transaction,
+    tenantId: string,
+    sourceId: string,
+    reason: string,
+    enteredBy: string,
+  ) {
+    await this.reverse(tx, tenantId, {
+      of: 'waste',
+      kind: 'waste-void',
+      sourceId,
+      reason,
+      enteredBy,
+    });
+  }
+
+  /** What Material cost, oldest first, up to and including a day. */
+  materialCosts(tenantId: string, until: string) {
+    return this.repository.materialCosts(tenantId, until, SHOP_TIME_ZONE);
+  }
+
   private async reverse(
     tx: Transaction,
     tenantId: string,
     {
       of,
       ...movement
-    }: Omit<Parameters<StockService['moveAll']>[2], 'changes'> & {
+    }: Omit<
+      Parameters<StockService['moveAll']>[2],
+      'changes' | 'amounts'
+    > & {
       of: StockMovementKind;
     },
   ) {
@@ -295,6 +342,7 @@ export class StockService {
     tenantId: string,
     {
       changes,
+      amounts,
       ...movement
     }: {
       kind: StockMovementKind;
@@ -302,6 +350,8 @@ export class StockService {
       reason: string;
       enteredBy: string;
       changes: Map<string, number>;
+      /** What was paid, for a purchase. */
+      amounts?: Map<string, number>;
     },
   ) {
     // Always in the same order, so that two requests never wait for each other.
@@ -311,6 +361,7 @@ export class StockService {
         ...movement,
         id: randomUUID(),
         change: changes.get(itemId)!,
+        amount: amounts?.get(itemId),
       });
     }
   }

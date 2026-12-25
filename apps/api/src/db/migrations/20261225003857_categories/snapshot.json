@@ -1,0 +1,428 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ea40ea5b-69b5-48f6-be1f-d394873b6042",
+  "prevIds": [
+    "873da0e8-99cd-45c2-82e6-2c28dc4f1f68"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "price_list_categories"
+      ],
+      "writes": [
+        "s|tbl|public.price_list_categories",
+        "n|tbl|public.price_list_categories",
+        "e|tbl|public.price_list_categories",
+        "n|rel|public.price_list_categories",
+        "n|type|public.price_list_categories",
+        "n|rel|public.price_list_categories_pkey",
+        "n|rel|public.price_list_categories_tenant_name_key",
+        "n|rel|public.price_list_categories_tenant_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "goods_prices",
+        "category_id"
+      ],
+      "writes": [
+        "s|col|public.goods_prices.category_id",
+        "n|col|public.goods_prices.category_id",
+        "e|col|public.goods_prices.category_id"
+      ],
+      "reads": [
+        "n|tbl|public.goods_prices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "services",
+        "category_id"
+      ],
+      "writes": [
+        "s|col|public.services.category_id",
+        "n|col|public.services.category_id",
+        "e|col|public.services.category_id"
+      ],
+      "reads": [
+        "n|tbl|public.services",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "price_list_categories"
+      ],
+      "writes": [
+        "s|fk|public.price_list_categories.price_list_categories_tenant_id_tenants_id_fkey",
+        "n|fk|public.price_list_categories.price_list_categories_tenant_id_tenants_id_fkey",
+        "e|fk|public.price_list_categories.price_list_categories_tenant_id_tenants_id_fkey",
+        "n|con|public.price_list_categories.price_list_categories_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.price_list_categories",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.price_list_categories.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "goods_prices"
+      ],
+      "writes": [
+        "s|fk|public.goods_prices.goods_prices_category_fkey",
+        "n|fk|public.goods_prices.goods_prices_category_fkey",
+        "e|fk|public.goods_prices.goods_prices_category_fkey",
+        "n|con|public.goods_prices.goods_prices_category_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.goods_prices",
+        "n|sch|public",
+        "n|tbl|public.price_list_categories",
+        "n|sch|public",
+        "n|col|public.goods_prices.tenant_id",
+        "n|col|public.goods_prices.category_id",
+        "n|col|public.price_list_categories.tenant_id",
+        "n|col|public.price_list_categories.id",
+        "e|uniqueness|public.price_list_categories.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "services"
+      ],
+      "writes": [
+        "s|fk|public.services.services_category_fkey",
+        "n|fk|public.services.services_category_fkey",
+        "e|fk|public.services.services_category_fkey",
+        "n|con|public.services.services_category_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.services",
+        "n|sch|public",
+        "n|tbl|public.price_list_categories",
+        "n|sch|public",
+        "n|col|public.services.tenant_id",
+        "n|col|public.services.category_id",
+        "n|col|public.price_list_categories.tenant_id",
+        "n|col|public.price_list_categories.id",
+        "e|uniqueness|public.price_list_categories.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "price_list_categories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "seq",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "price_list_categories_seq_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "colour",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "icon",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "retired",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goods_prices",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "services",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "price_list_categories_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goods_prices",
+        "name": "goods_prices_category_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "price_list_categories",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "services",
+        "name": "services_category_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "price_list_categories",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "price_list_categories_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "price_list_categories_tenant_name_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_list_categories",
+        "name": "price_list_categories_tenant_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

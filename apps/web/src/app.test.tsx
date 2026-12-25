@@ -11,6 +11,7 @@ const variant = (id: string, paperSize: string) => ({
   colour: null,
   sides: null,
   materials: [{ materialId: PAPER, quantity: 1 }],
+  machine: null,
   tiers: [
     { minQuantity: 1, unitPrice: 300 },
     { minQuantity: 100, unitPrice: 250 },
@@ -58,19 +59,24 @@ beforeEach(() => {
     'GET /stock': {
       body: [stockItem('pen', 'goods', 'Pulpen', 5), stockItem(PAPER, 'material', 'Kertas A4', 1_000)],
     },
+    'GET /machines': { body: [] },
     'GET /price-list': {
       body: {
+        categories: [
+          { id: 'copies', name: 'Salinan', colour: 'blue', icon: 'copy', retired: false },
+        ],
         services: [
           {
             id: 'copy',
             name: 'Fotokopi',
             retired: false,
+            categoryId: 'copies',
             variants: [variant('a4', 'A4'), variant('f4', 'F4')],
           },
         ],
         goods: [
-          { id: 'pen', name: 'Pulpen', retired: false, price: 3_000 },
-          { id: 'old', name: 'Barang lama', retired: true, price: 1 },
+          { id: 'pen', name: 'Pulpen', retired: false, categoryId: null, price: 3_000 },
+          { id: 'old', name: 'Barang lama', retired: true, categoryId: null, price: 1 },
         ],
       },
     },
@@ -175,6 +181,7 @@ describe('entering the app', () => {
       'Desain',
       'Stok',
       'Harga',
+      'Mesin',
       'Biaya',
       'Laporan',
       'Riwayat Kas',
@@ -260,6 +267,27 @@ describe('the counter', () => {
         },
       },
     ]);
+  });
+
+  it('shows only the items of a pressed Category, and searches all', async () => {
+    const user = renderApp();
+    const block = await screen.findByRole('button', { name: 'Salinan' });
+    const items = () =>
+      ['Fotokopi', 'Pulpen'].filter((name) =>
+        screen.queryByRole('button', { name }),
+      );
+
+    await user.click(block);
+    expect(items()).toEqual(['Fotokopi']);
+    await user.keyboard('/pul');
+    expect(items()).toEqual(['Pulpen']);
+    await user.keyboard('{Enter}');
+    expect(total()).toBe('Rp3.000');
+    expect(items()).toEqual(['Fotokopi']);
+    await user.click(block);
+    expect(items()).toEqual(['Fotokopi', 'Pulpen']);
+    await user.click(screen.getByRole('button', { name: 'Lainnya' }));
+    expect(items()).toEqual(['Pulpen']);
   });
 
   it('warns about too little stock, and still sells', async () => {
@@ -487,7 +515,7 @@ it('receives a purchase only when it says where the money came from', async () =
   const form = within(await screen.findByRole('dialog'));
   await user.selectOptions(form.getByRole('combobox'), 'Kertas A4');
   await user.type(form.getByLabelText('Jumlah, baris 1'), '500');
-  await user.type(form.getByLabelText('Total yang dibayar (Rp)'), '30000');
+  await user.type(form.getByLabelText('Dibayar (Rp), baris 1'), '30000');
 
   await user.click(form.getByRole('button', { name: 'Simpan' }));
   expect(form.getByRole('alert').textContent).toBe('Pilih uangnya dari mana.');
@@ -496,8 +524,7 @@ it('receives a purchase only when it says where the money came from', async () =
   await user.click(form.getByRole('button', { name: 'Simpan' }));
 
   expect(sent[0]!.body).toMatchObject({
-    lines: [{ itemId: PAPER, quantity: 500 }],
-    amount: 30_000,
+    lines: [{ itemId: PAPER, quantity: 500, amount: 30_000 }],
     fromDrawer: false,
   });
 });
@@ -531,6 +558,7 @@ describe('a Design Job', () => {
     payments: [
       { id: 'p1', amount: paid, createdAt: new Date().toISOString(), void: null },
     ],
+    clicks: [],
     refund: 0,
     finishedAt: null,
   });
@@ -567,6 +595,89 @@ describe('a Design Job', () => {
   });
 });
 
+describe('a machine', () => {
+  const reading = (id: string, change = {}) => ({
+    id,
+    createdAt: '2026-12-24T03:00:00.000Z',
+    enteredBy: 'siti',
+    isReset: false,
+    values: [{ counter: 'total', value: 1_000 }],
+    use: null,
+    wastedSheets: null,
+    void: null,
+    ...change,
+  });
+  beforeEach(() => {
+    answers['GET /machines'] = {
+      body: [
+        {
+          id: PAPER,
+          name: 'Canon',
+          counting: 'total',
+          materialId: PAPER,
+          retired: false,
+        },
+      ],
+    };
+  });
+
+  it('refuses a lower reading unless the counter was reset', async () => {
+    answers['GET /machines/' + PAPER + '/readings'] = { body: [reading('r1')] };
+    answers['POST /machines/' + PAPER + '/readings'] = {};
+    const user = renderApp('/mesin');
+    await user.click(await screen.findByRole('button', { name: /^Canon/ }));
+
+    await user.type(await screen.findByLabelText(/^Angka/), '10{Enter}');
+    expect(screen.getByRole('alert').textContent).toMatch(/lebih kecil/);
+    expect(sent).toEqual([]);
+    await user.click(screen.getByLabelText(/direset/));
+    await user.click(screen.getByRole('button', { name: 'Simpan angka' }));
+
+    expect(sent[0]!.body).toMatchObject({
+      isReset: true,
+      values: [{ counter: 'total', value: 10 }],
+    });
+  });
+
+  it('suggests the wasted sheets, which can be changed', async () => {
+    const use = { clicks: 105, sold: 100, jobs: 0, waste: 5, counters: [] };
+    answers['GET /machines/' + PAPER + '/readings'] = {
+      body: [reading('r2', { use }), reading('r1')],
+    };
+    answers['POST /machines/' + PAPER + '/readings/r2/waste'] = {};
+    const user = renderApp('/mesin');
+    await user.click(await screen.findByRole('button', { name: /^Canon/ }));
+    await user.click(await screen.findByRole('button', { name: /^Konfirmasi/ }));
+    const form = within(await screen.findByRole('dialog'));
+
+    const sheets = form.getByLabelText<HTMLInputElement>(/^Lembar terbuang/);
+    expect(sheets.value).toBe('5');
+    await user.clear(sheets);
+    await user.type(sheets, '3{Enter}');
+
+    expect(sent[0]!.body).toMatchObject({ sheets: 3 });
+  });
+
+  it('can be set on a Service, two clicks for two sides', async () => {
+    answers['POST /price-list/services'] = {};
+    const user = renderApp('/harga');
+    await user.click(
+      await screen.findByRole('button', { name: 'Tambah layanan' }),
+    );
+    const form = within(await screen.findByRole('dialog'));
+
+    await user.type(form.getByLabelText('Nama'), 'Print');
+    await user.click(form.getByLabelText('Jumlah sisi'));
+    await user.type(form.getByLabelText('Harga 2 sisi, tingkat 1'), '500');
+    await user.selectOptions(form.getByLabelText('Mesin untuk 2 sisi'), 'Canon');
+    await user.click(form.getByRole('button', { name: 'Simpan' }));
+
+    expect(sent[0]!.body).toMatchObject({
+      variants: [{ machine: { machineId: PAPER, counter: 'total', clicks: 2 } }],
+    });
+  });
+});
+
 describe('a Kasir', () => {
   beforeEach(() => {
     answers['GET /me'] = { body: { ...me, role: 'kasir' } };
@@ -579,12 +690,13 @@ describe('a Kasir', () => {
     expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
     expect(
       screen.getAllByRole('link').map((link) => link.textContent),
-    ).toEqual(['Kasir', 'Desain', 'Stok', 'Harga', 'Riwayat Kas', 'Data Toko']);
+    ).toEqual(['Kasir', 'Desain', 'Stok', 'Harga', 'Mesin', 'Riwayat Kas', 'Data Toko']);
   });
 
   it.each([
     ['/harga', 'Fotokopi', ['Tambah layanan', 'Ubah Fotokopi']],
     ['/stok', 'Pulpen', ['Terima barang', 'Tambah bahan', 'Ubah Pulpen']],
+    ['/mesin', 'Mesin', ['Tambah mesin']],
     ['/data-toko', undefined, ['Simpan']],
   ])('reads %s without buttons to change it', async (path, text, hidden) => {
     renderApp(path);

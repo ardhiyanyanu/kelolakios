@@ -12,16 +12,21 @@ import {
   lt,
   lte,
   type SQL,
+  sql,
 } from 'drizzle-orm';
-import { sumOf } from '../../db/columns.js';
+import { intervalIn, sumOf } from '../../db/columns.js';
 import type { Database } from '../../db/database.js';
+import { isUnknownReference } from '../../db/foreign-key.js';
 import type { Transaction } from '../../db/transaction.js';
 import {
+  designJobClicks,
+  designJobClickVoids,
   designJobPayments,
   designJobPaymentVoids,
   designJobRefunds,
   designJobs,
   designJobSettings,
+  JOB_MACHINE_KEY,
 } from './design-jobs.schema.js';
 
 type NewJob = Omit<typeof designJobs.$inferInsert, 'tenantId' | 'createdAt'>;
@@ -160,6 +165,65 @@ export class DesignJobsRepository {
     );
   }
 
+  /** `no-machine`: this Tenant has no such machine or counter. */
+  async insertClicks(
+    tx: Transaction,
+    tenantId: string,
+    clicks: New<typeof designJobClicks>,
+  ): Promise<'saved' | 'id-exists' | 'no-machine'> {
+    try {
+      const isNew = await inserted(
+        tx
+          .insert(designJobClicks)
+          .values({ ...clicks, tenantId })
+          .onConflictDoNothing()
+          .returning({ id: designJobClicks.id }),
+      );
+      return isNew ? 'saved' : 'id-exists';
+    } catch (error) {
+      if (isUnknownReference(error, JOB_MACHINE_KEY)) return 'no-machine';
+      throw error;
+    }
+  }
+
+  insertClicksVoid(
+    tx: Transaction,
+    tenantId: string,
+    clicksVoid: New<typeof designJobClickVoids>,
+  ) {
+    return inserted(
+      tx
+        .insert(designJobClickVoids)
+        .values({ ...clicksVoid, tenantId })
+        .onConflictDoNothing()
+        .returning({ id: designJobClickVoids.id }),
+    );
+  }
+
+  /** By the interval between these times. Without what was voided. */
+  clicksBetween(tenantId: string, machineId: string, times: Date[]) {
+    return this.db
+      .select({
+        interval: intervalIn(designJobClicks.createdAt, times),
+        counter: designJobClicks.counter,
+        clicks: sumOf(designJobClicks.clicks),
+      })
+      .from(designJobClicks)
+      .leftJoin(
+        designJobClickVoids,
+        eq(designJobClickVoids.clicksId, designJobClicks.id),
+      )
+      .where(
+        and(
+          eq(designJobClicks.tenantId, tenantId),
+          eq(designJobClicks.machineId, machineId),
+          gte(designJobClicks.createdAt, times[0]!),
+          isNull(designJobClickVoids.id),
+        ),
+      )
+      .groupBy(sql`1`, designJobClicks.counter);
+  }
+
   paymentsByDay(tenantId: string, range: Range) {
     const { day } = designJobPayments;
     return this.db
@@ -231,6 +295,7 @@ export class DesignJobsRepository {
       return [];
     }
 
+    const ids = rows.map((row) => row.job.id);
     const payments = await db
       .select({ payment: designJobPayments, void: designJobPaymentVoids })
       .from(designJobPayments)
@@ -241,14 +306,27 @@ export class DesignJobsRepository {
       .where(
         and(
           eq(designJobPayments.tenantId, tenantId),
-          inArray(
-            designJobPayments.jobId,
-            rows.map((row) => row.job.id),
-          ),
+          inArray(designJobPayments.jobId, ids),
         ),
       )
       .orderBy(asc(designJobPayments.createdAt));
     const paymentsByJob = Map.groupBy(payments, (p) => p.payment.jobId);
+
+    const clicks = await db
+      .select({ clicks: designJobClicks, void: designJobClickVoids })
+      .from(designJobClicks)
+      .leftJoin(
+        designJobClickVoids,
+        eq(designJobClickVoids.clicksId, designJobClicks.id),
+      )
+      .where(
+        and(
+          eq(designJobClicks.tenantId, tenantId),
+          inArray(designJobClicks.jobId, ids),
+        ),
+      )
+      .orderBy(asc(designJobClicks.createdAt));
+    const clicksByJob = Map.groupBy(clicks, (c) => c.clicks.jobId);
 
     return rows.map((row) => ({
       ...row.job,
@@ -257,6 +335,10 @@ export class DesignJobsRepository {
       payments: (paymentsByJob.get(row.job.id) ?? []).map((p) => ({
         ...p.payment,
         void: p.void,
+      })),
+      clicks: (clicksByJob.get(row.job.id) ?? []).map((c) => ({
+        ...c.clicks,
+        void: c.void,
       })),
     }));
   }

@@ -7,6 +7,7 @@ import {
 } from '@kelolakios/shared';
 import { type CSSProperties, useRef, useState } from 'react';
 import { ColumnDivider } from '@/components/column-divider';
+import { Notice } from '@/components/notice';
 import { TabBar } from '@/components/tab-bar';
 import { Button } from '@/components/ui/button';
 import { CashEntries, CloseSession } from '@/features/cash-session';
@@ -14,7 +15,7 @@ import { useStock } from '@/features/stock';
 import { formatRupiah } from '@/lib/format';
 import { useStoredState } from '@/lib/use-stored-state';
 import { cn } from '@/lib/utils';
-import { sellableItems, shortages } from '../hooks/order';
+import { sellableItems, shortages, usedCategories } from '../hooks/order';
 import { useOrder } from '../hooks/use-order';
 import { ItemChooser } from './item-chooser';
 import { OrderPanel } from './order-panel';
@@ -88,24 +89,29 @@ export function Counter({ priceList, session, entries, onClosed }: Props) {
       >
         <div className="flex min-w-0 flex-col gap-3">
           {shopDay(session.openedAt) !== shopToday() && (
-            <p role="alert" className="rounded-xl bg-amber-100 p-3">
+            <Notice role="alert">
               Sesi ini dibuka pada hari sebelumnya. Tutup dulu, lalu mulai sesi
               baru untuk hari ini.
-            </p>
+            </Notice>
           )}
           {/* Hidden, not removed, so that a half-chosen item stays. */}
           <div hidden={!isSelling}>
-            <ItemChooser items={items} searchRef={searchRef} onAdd={order.add} />
+            <ItemChooser
+              categories={usedCategories(priceList.categories, items)}
+              items={items}
+              searchRef={searchRef}
+              onAdd={order.add}
+            />
           </div>
           {tab === 'sales' && <SalesList />}
           {tab === 'entries' && <CashEntries entries={entries} />}
           {tab === 'close' && (
             <>
               {order.lines.length > 0 && (
-                <p role="alert" className="max-w-md rounded-xl bg-amber-100 p-3">
+                <Notice role="alert" className="max-w-md">
                   Masih ada pesanan yang belum dibayar. Pesanan itu hilang kalau
                   sesi ditutup.
-                </p>
+                </Notice>
               )}
               <CloseSession
                 key={session.id}

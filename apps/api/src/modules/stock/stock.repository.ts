@@ -1,6 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, lt, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  sql,
+} from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { dayIn } from '../../db/columns.js';
 import type { Database } from '../../db/database.js';
 import type { Transaction } from '../../db/transaction.js';
 import { goods, materials, stockMovements } from './stock.schema.js';
@@ -10,7 +22,7 @@ type Material = GoodsItem & { unit: string };
 type Movement = Pick<
   typeof stockMovements.$inferSelect,
   'id' | 'kind' | 'change' | 'reason' | 'enteredBy' | 'sourceId'
->;
+> & { amount?: number };
 
 export interface ItemRef {
   id: string;
@@ -172,7 +184,7 @@ export class StockRepository {
     return found.length > 0;
   }
 
-  /** What a Sale or a purchase did to the stock. */
+  /** What a Sale, a purchase or waste did to the stock. */
   listBySource(
     tx: Transaction,
     tenantId: string,
@@ -193,6 +205,42 @@ export class StockRepository {
           eq(stockMovements.kind, kind),
         ),
       );
+  }
+
+  /**
+   * What Material cost, oldest first, up to a day. Without purchases that are
+   * voided or whose lines have no amount.
+   */
+  materialCosts(tenantId: string, until: string, timeZone: string) {
+    const voids = alias(stockMovements, 'voids');
+    const day = dayIn(stockMovements.createdAt, timeZone);
+    return this.db
+      .select({
+        materialId: sql<string>`${stockMovements.materialId}`,
+        day,
+        quantity: stockMovements.change,
+        amount: sql<number>`${stockMovements.amount}`.mapWith(Number),
+      })
+      .from(stockMovements)
+      .leftJoin(
+        voids,
+        and(
+          eq(voids.sourceId, stockMovements.sourceId),
+          eq(voids.materialId, stockMovements.materialId),
+          eq(voids.kind, 'purchase-void'),
+        ),
+      )
+      .where(
+        and(
+          eq(stockMovements.tenantId, tenantId),
+          eq(stockMovements.kind, 'purchase'),
+          isNotNull(stockMovements.materialId),
+          isNotNull(stockMovements.amount),
+          isNull(voids.id),
+          lte(day, until),
+        ),
+      )
+      .orderBy(asc(stockMovements.seq));
   }
 
   /** Newest first. */

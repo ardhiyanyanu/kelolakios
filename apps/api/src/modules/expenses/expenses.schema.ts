@@ -12,6 +12,7 @@ import {
 import { createdAt, rupiah } from '../../db/columns.js';
 import { enteredBy, enteredByUser, tenants } from '../auth/auth.schema.js';
 import { cashSessions } from '../cash-session/cash-session.schema.js';
+import { ofMachine } from '../machines/machines.schema.js';
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -40,6 +41,8 @@ export const expenseCategories = pgTable(
   ],
 );
 
+export const EXPENSE_MACHINE_KEY = 'expenses_machine_fkey';
+
 /** Append-only. A wrong Expense gets a row in `expense_voids`. */
 export const expenses = pgTable(
   'expenses',
@@ -54,11 +57,14 @@ export const expenses = pgTable(
     day: date({ mode: 'string' }).notNull(),
     description: text().notNull(),
     amount: rupiah('amount').notNull(),
+    /** The machine it was paid for. */
+    machineId: uuid('machine_id'),
     enteredBy: enteredBy(),
     createdAt: createdAt(),
   },
   (table) => [
     enteredByUser(table.tenantId, table.enteredBy),
+    ofMachine(EXPENSE_MACHINE_KEY, table.tenantId, table.machineId),
     index('expenses_tenant_day_idx').on(table.tenantId, table.day),
   ],
 );

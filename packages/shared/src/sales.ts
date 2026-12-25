@@ -6,6 +6,7 @@ import {
   rupiahSchema,
   type VoidInfo,
 } from './common.js';
+import type { MachineClicks } from './machines.js';
 import type { ServiceOptions } from './price-list.js';
 
 const saleLineInputSchema = z.discriminatedUnion('kind', [
@@ -41,6 +42,8 @@ export interface SaleLine {
   quantity: number;
   unitPrice: number;
   total: number;
+  /** With the clicks of the whole line. `null`: no machine is known. */
+  machine: MachineClicks | null;
 }
 
 export interface Sale {
@@ -75,4 +78,23 @@ export function calculateSaleTotals(
   const subtotal = lineTotals.reduce((sum, total) => sum + total, 0);
   const total = subtotal - discount;
   return { subtotal, total, change: cashReceived - total };
+}
+
+/**
+ * What each line brings in after its share of the Discount, by price. Together
+ * they are exactly the total of the Sale.
+ */
+export function shareDiscount(lineTotals: number[], discount: number): number[] {
+  const subtotal = lineTotals.reduce((sum, total) => sum + total, 0);
+  if (subtotal === 0) return lineTotals;
+  let reached = 0n;
+  let given = 0n;
+  return lineTotals.map((total) => {
+    reached += BigInt(total);
+    // Rounding the running sum, not each share, loses no rupiah.
+    const upToHere = (reached * BigInt(discount)) / BigInt(subtotal);
+    const share = upToHere - given;
+    given = upToHere;
+    return total - Number(share);
+  });
 }

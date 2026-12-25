@@ -1,4 +1,8 @@
-import { type Service, saveServiceSchema } from '@kelolakios/shared';
+import {
+  type Service,
+  saveServiceSchema,
+  serviceVariantSchema,
+} from '@kelolakios/shared';
 import { expect, it } from 'vitest';
 import {
   combinations,
@@ -11,6 +15,7 @@ const service: Service = {
   id: crypto.randomUUID(),
   name: 'Fotokopi',
   retired: false,
+  categoryId: 'copies',
   variants: [
     {
       id: crypto.randomUUID(),
@@ -18,6 +23,7 @@ const service: Service = {
       colour: null,
       sides: 1,
       materials: [{ materialId: 'a4-paper', quantity: 1 }],
+      machine: { machineId: 'canon', counter: 'black-and-white', clicks: 1 },
       tiers: [
         { minQuantity: 1, unitPrice: 300 },
         { minQuantity: 100, unitPrice: 250 },
@@ -29,6 +35,7 @@ const service: Service = {
       colour: null,
       sides: 2,
       materials: [],
+      machine: null,
       tiers: [{ minQuantity: 1, unitPrice: 500 }],
     },
   ],
@@ -56,6 +63,18 @@ it('makes every combination of the options that apply', () => {
     'F4 black-and-white null',
     'F4 colour null',
   ]);
+});
+
+it('is refused when a machine has no clicks', () => {
+  const form = toServiceForm(service);
+  const [key] = Object.keys(form.machines);
+  form.machines[key!] = { ...form.machines[key!]!, clicks: null };
+
+  const [first] = fromServiceForm(form, service.variants).variants;
+
+  expect(serviceVariantSchema.shape.machine.safeParse(first!.machine).success).toBe(
+    false,
+  );
 });
 
 it('is refused when a price has no quantity', () => {
