@@ -1,6 +1,7 @@
 import type { AccessModule } from '@kelolakios/shared';
 import {
   ChartColumnIcon,
+  FileInputIcon,
   HistoryIcon,
   PackageIcon,
   PaletteIcon,
@@ -28,6 +29,12 @@ export const MENU: AppMenuGroup[] = [
         path: '/desain',
         icon: PaletteIcon,
         module: 'design-jobs',
+      },
+      {
+        label: 'Pesanan Cetak',
+        path: '/pesanan-cetak',
+        icon: FileInputIcon,
+        module: 'print-orders',
       },
     ],
   },

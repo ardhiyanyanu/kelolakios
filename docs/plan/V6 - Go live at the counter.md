@@ -1,5 +1,7 @@
 # V6 - Go live at the counter
 
+**Discarded for now (26 December 2026).** The app is deployed, but still in development. Do not do these steps unless this plan is taken up again.
+
 **Goal:** the shop records real sales in the app, with backups that are known to work.
 
 **You need:** V10 done, with its wildcard domain working.

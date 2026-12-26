@@ -1,7 +1,7 @@
 import { APP_NAME, type Me } from '@kelolakios/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { AppShell } from '@/components/app-shell';
 import { ErrorText } from '@/components/query-content';
 import { StatusScreen } from '@/components/status-screen';
@@ -21,6 +21,12 @@ import { DesignJobsPage } from '@/features/design-jobs';
 import { ExpensesPage } from '@/features/expenses';
 import { MachinesPage } from '@/features/machines';
 import { PriceListPage } from '@/features/price-list';
+import {
+  CustomerOrderPage,
+  ORDER_PATH,
+  PrintOrdersPage,
+  useWaitingPrintOrders,
+} from '@/features/print-orders';
 import { ReportsPage } from '@/features/reports';
 import { CounterPage, SalesPage } from '@/features/sales';
 import { LowStockNotice, StockPage } from '@/features/stock';
@@ -33,6 +39,7 @@ import { MENU } from './menu';
 const PAGES: Record<string, ReactNode> = {
   '/': <CounterPage />,
   '/desain': <DesignJobsPage />,
+  '/pesanan-cetak': <PrintOrdersPage />,
   '/stok': <StockPage />,
   '/harga': <PriceListPage />,
   '/mesin': <MachinesPage />,
@@ -45,9 +52,11 @@ const PAGES: Record<string, ReactNode> = {
 
 export function App() {
   const [client] = useState(() => createQueryClient());
+  const { pathname } = useLocation();
   return (
     <QueryClientProvider client={client}>
-      <Entrance />
+      {/* For customers, who do not sign in. */}
+      {pathname === ORDER_PATH ? <CustomerOrderPage /> : <Entrance />}
     </QueryClientProvider>
   );
 }
@@ -123,9 +132,16 @@ function SignedInApp({
   signOutButton: ReactNode;
 }) {
   const can = useAccess();
+  const waitingOrders = useWaitingPrintOrders(can('print-orders', 'read'));
   const menu = MENU.map((group) => ({
     ...group,
-    items: group.items.filter((item) => can(item.module, 'read')),
+    items: group.items
+      .filter((item) => can(item.module, 'read'))
+      .map((item) =>
+        item.module === 'print-orders'
+          ? { ...item, waiting: waitingOrders }
+          : item,
+      ),
   })).filter((group) => group.items.length > 0);
 
   return (

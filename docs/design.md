@@ -28,7 +28,7 @@ The menu is on the left on a PC, and behind a menu button on a phone. The first 
 
 The menu is light grey, and the chosen entry is a white card. At its top is a card with the shop name and the user's role.
 
-Menu, in order, each with an icon: Kasir and Desain, then the group Admin: Stok, Harga, Mesin, Biaya, Laporan, Riwayat Kas (closed Cash Sessions), Data Toko (the shop details on receipts) and Pengguna (users).
+Menu, in order, each with an icon: Kasir, Desain and Pesanan Cetak (with the number of waiting orders), then the group Admin: Stok, Harga, Mesin, Biaya, Laporan, Riwayat Kas (closed Cash Sessions), Data Toko (the shop details on receipts) and Pengguna (users).
 
 The menu shows only what the user may read. Buttons that change something are left out for a user who may only read, and the fields of a form are then disabled.
 
@@ -137,6 +137,20 @@ The whole Sale can be done with the keyboard.
 - A status that the payment rules do not allow yet is disabled, and a sentence says how much is missing.
 - After a Payment, its receipt opens.
 
+## Print Orders (Pesanan Cetak)
+
+- Two tabs: Pesanan and Poster QR.
+- Waiting orders come first and have **Ambil** and **Hapus**. They do not open. After Ambil, the order opens with its note, its files with their instructions, and **Unduh** for each file.
+- An open order has **Selesai** and **Kembalikan ke antrean**. Deleting asks once more.
+- The list and the count in the menu update by themselves. On a phone, the menu button shows the count too.
+
+## Page for customers (/pesan)
+
+- One narrow column, made for a phone. It has the shop name, and no menu or sign-in.
+- Each chosen file is a card with its own choices. During sending, a bar shows the progress. After a failure, **Coba kirim lagi** goes on where it stopped.
+- A sent order is a coloured card with its number in large type and what to do next: tell the operator the number, wait, or pay.
+- **Kirim pesanan lain** opens the form again.
+
 ## Expenses (Biaya)
 
 - Two tabs: Pengeluaran (by day, for a range of dates) and Kategori.
@@ -181,6 +195,8 @@ Use these for [Glossary](../GLOSSARY.md) terms.
 | Sale | Transaksi |
 | Cash Session | Sesi Kas |
 | Design Job | Pesanan Desain (menu: Desain) |
+| Print Order | Pesanan Cetak |
+| Waiting, Taken, Done (Print Order) | Menunggu, Diambil, Selesai |
 | Price list | Daftar Harga (menu: Harga) |
 | Service | Layanan |
 | Goods | Barang |

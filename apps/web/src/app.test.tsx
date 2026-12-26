@@ -179,6 +179,7 @@ describe('entering the app', () => {
     ).toEqual([
       'Kasir',
       'Desain',
+      'Pesanan Cetak',
       'Stok',
       'Harga',
       'Mesin',
@@ -690,7 +691,7 @@ describe('a Kasir', () => {
     expect(await screen.findByRole('heading', { name: 'Kasir' })).toBeDefined();
     expect(
       screen.getAllByRole('link').map((link) => link.textContent),
-    ).toEqual(['Kasir', 'Desain', 'Stok', 'Harga', 'Mesin', 'Riwayat Kas', 'Data Toko']);
+    ).toEqual(['Kasir', 'Desain', 'Pesanan Cetak', 'Stok', 'Harga', 'Mesin', 'Riwayat Kas', 'Data Toko']);
   });
 
   it.each([
@@ -737,4 +738,200 @@ it('adds a Kasir with a temporary password', async () => {
       },
     },
   ]);
+});
+
+describe('Print Orders', () => {
+  const uploads: { path: string; file: File }[] = [];
+  let uploadStatus: number;
+  beforeEach(() => {
+    uploads.length = 0;
+    uploadStatus = 204;
+    vi.stubGlobal(
+      'XMLHttpRequest',
+      class {
+        upload = {};
+        status = 0;
+        responseText = '';
+        path = '';
+        onload = () => {};
+        onloadend = () => {};
+        open(_: string, path: string) {
+          this.path = path;
+        }
+        setRequestHeader() {}
+        send(file: File) {
+          uploads.push({ path: this.path, file });
+          this.status = uploadStatus;
+          this.onload();
+          this.onloadend();
+        }
+      },
+    );
+    answers['GET /me'] = { status: 401 };
+    answers['GET /customer-orders/shop'] = {
+      body: { shopName: 'Toko Maju', open: true },
+    };
+    answers['POST /customer-orders'] = {};
+  });
+
+  const pdf = new File(['%PDF-'], 'tugas.pdf');
+  /** The API as it is after the order was sent. */
+  function acceptOrders() {
+    const original = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      const id = /customer-orders\/([^/]+)\/send$/.exec(url)?.[1];
+      if (id) {
+        const order = { id, number: 'A-07', status: 'waiting' };
+        answers[`GET /customer-orders/${id}`] = { body: order };
+        answers[`POST /customer-orders/${id}/send`] = { body: order };
+        answers[`POST /customer-orders/${id}/cancel`] = {};
+      }
+      return original(url, init);
+    });
+  }
+
+  it('lets a customer send files without signing in, and shows the order again', async () => {
+    acceptOrders();
+    const user = renderApp('/pesan');
+    await user.type(await screen.findByLabelText('Nama'), 'Budi');
+    await user.click(screen.getByRole('button', { name: 'Kirim pesanan' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/Pilih file/);
+    await user.upload(screen.getByLabelText(/^File/), [
+      pdf,
+      new File(['x'], 'foto.png'),
+    ]);
+    const card = within(screen.getByRole('listitem', { name: 'foto.png' }));
+    await user.click(card.getByRole('button', { name: 'Warna' }));
+    await user.click(card.getByRole('button', { name: 'Kertas foto' }));
+    uploadStatus = 500;
+    await user.click(screen.getByRole('button', { name: 'Kirim pesanan' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/server/);
+    uploadStatus = 204;
+    await user.click(screen.getByRole('button', { name: 'Coba kirim lagi' }));
+
+    expect((await screen.findByText(/Sebutkan nomor/)).textContent).toMatch(
+      'A-07',
+    );
+    const created = sent.filter((s) => s.route === 'POST /customer-orders');
+    expect(created[1]).toEqual(created[0]);
+    expect(created[0]!.body).toMatchObject({
+      customerName: 'Budi',
+      files: [
+        { name: 'tugas.pdf', size: 5, colour: 'black-and-white', copies: 1 },
+        { name: 'foto.png', colour: 'colour', paper: 'photo', sides: 1 },
+      ],
+    });
+    // The first one failed, and was sent again.
+    expect(uploads.map((upload) => upload.file.name)).toEqual([
+      'tugas.pdf',
+      'tugas.pdf',
+      'foto.png',
+    ]);
+
+    cleanup();
+    const again = renderApp('/pesan');
+    expect(await screen.findByText(/Sebutkan nomor/)).toBeDefined();
+    await again.click(screen.getByRole('button', { name: 'Batalkan pesanan' }));
+    await again.click(screen.getByRole('button', { name: 'Ya, batalkan' }));
+    expect(await screen.findByLabelText('Nama')).toBeDefined();
+  });
+
+  it('refuses a file that the shop cannot print', async () => {
+    renderApp('/pesan');
+    // Some phones ignore which kinds of file are asked for.
+    const user = userEvent.setup({ applyAccept: false });
+
+    await user.upload(await screen.findByLabelText(/^File/), [
+      new File(['x'], 'foto.heic'),
+      pdf,
+    ]);
+
+    expect(screen.getByRole('alert').textContent).toMatch(/^foto\.heic: /);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('says when the shop is closed, and when an order was deleted', async () => {
+    answers['GET /customer-orders/shop'] = {
+      body: { shopName: 'Toko Maju', open: false },
+    };
+    renderApp('/pesan');
+    expect(await screen.findByText(/Toko sedang tutup/)).toBeDefined();
+    expect(screen.queryByLabelText('Nama')).toBeNull();
+    cleanup();
+
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });
+    const own = [
+      { id: 'gone', day: day.format(new Date()) },
+      { id: 'yesterday', day: '2026-01-01' },
+    ];
+    localStorage.setItem('own-print-orders', JSON.stringify(own));
+    renderApp('/pesan');
+    expect(await screen.findAllByText(/sudah dihapus/)).toHaveLength(1);
+  });
+
+  it('are counted in the menu, and opened only after taking them', async () => {
+    answers['GET /me'] = { body: me };
+    const order = {
+      id: 'o1',
+      number: 'A-07',
+      customerName: 'Budi',
+      status: 'waiting',
+      takenBy: null as string | null,
+      sentAt: new Date().toISOString(),
+      fileCount: 1,
+    };
+    answers['GET /print-orders'] = async () => ({ body: [order] });
+    answers['GET /print-orders/o1'] = async () => ({
+      body: {
+        ...order,
+        phone: '',
+        note: 'Jilid',
+        files: [
+          {
+            id: 'f1',
+            name: 'tugas.pdf',
+            size: 5,
+            colour: 'colour',
+            paper: 'sticker',
+            paperSize: 'A3',
+            sides: 2,
+            copies: 3,
+          },
+        ],
+      },
+    });
+    answers['PUT /print-orders/o1/status'] = async () => {
+      Object.assign(order, sent.at(-1)!.body, { takenBy: 'siti' });
+      return {};
+    };
+    const user = renderApp();
+    await user.click(
+      await screen.findByRole('link', { name: /^Pesanan Cetak.*1 menunggu$/ }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Ambil A-07' }));
+
+    const link = await screen.findByRole('link', { name: 'Unduh tugas.pdf' });
+    expect(link.getAttribute('href')).toBe('/api/print-orders/o1/files/f1');
+    expect(link.closest('li')!.textContent).toMatch(
+      /3 rangkap · Warna · Kertas stiker · A3 · Bolak-balik/,
+    );
+    expect(screen.getByText('Jilid')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Pesanan Cetak' })).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: 'Selesai' }));
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Selesai' })).toBeNull(),
+    );
+  });
+
+  it('have a poster with the address of this shop', async () => {
+    answers['GET /me'] = { body: me };
+    const user = renderApp('/pesanan-cetak');
+
+    await user.click(await screen.findByRole('tab', { name: 'Poster QR' }));
+
+    expect(
+      (await screen.findAllByText(`${window.location.origin}/pesan`)).length,
+    ).toBeGreaterThan(0);
+  });
 });

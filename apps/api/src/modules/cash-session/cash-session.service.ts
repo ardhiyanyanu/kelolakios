@@ -55,6 +55,10 @@ export class CashSessionService {
     };
   }
 
+  async isOpen(tenantId: string): Promise<boolean> {
+    return (await this.repository.findOpen(tenantId)) !== undefined;
+  }
+
   async listClosed(tenantId: string, before?: string): Promise<CashSessionPage> {
     const rows = await this.repository.listClosed(
       tenantId,

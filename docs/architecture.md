@@ -71,6 +71,7 @@ Calculations that the web app also needs, such as price calculation, go in `pack
 | `price-list` | Services, selling prices, Material and Clicks used, Categories | `stock` |
 | `sales` | Sales, Voids, Discounts | `price-list`, `stock`, `cash-session` |
 | `design-jobs` | Design Jobs, Down Payments, statuses, Clicks used | `cash-session` |
+| `print-orders` | Print Orders and their files in the storage bucket | `auth`, `cash-session` |
 | `machines` | Machines, Meter Readings, confirmed Waste | `stock`, `sales`, `design-jobs` |
 | `reports` | no tables | `sales`, `design-jobs`, `expenses`, `stock`, `cash-session`, `machines` |
 | `health` | no tables | none |
@@ -80,6 +81,10 @@ No module that `machines` uses may use it. `price-list`, `sales`, `expenses` and
 A new module or dependency between modules is added to this table, and to `.dependency-cruiser.mjs`, in the same change.
 
 The `auth` guards are registered for the whole app, so controllers do not import them. They read the Tenant ID through a decorator in `common`.
+
+Routes for customers, who do not sign in, are marked `@Public()` and are only in `customer-orders.controller.ts`. They take the Tenant from the address, through `AuthService`.
+
+Only `file-storage.service.ts` uses the storage bucket.
 
 Every route states what it needs with `@Access('<module>', 'read' | 'write')` from `common/access.ts`. A route that states nothing is refused. The rights of each role are in `packages/shared/src/access.ts`; no other code looks at the name of a role to decide access. In the web app, `useAccess()` from `lib/access.tsx` asks the same file what to hide.
 

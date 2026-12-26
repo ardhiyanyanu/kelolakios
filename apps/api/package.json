@@ -15,6 +15,7 @@
     "owner:reset": "nest build && node --env-file-if-exists=../../.env dist/reset-owner-password.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@kelolakios/shared": "workspace:*",
     "@nestjs/authentication": "^1.1.0",
     "@nestjs/authorization": "^1.0.0",

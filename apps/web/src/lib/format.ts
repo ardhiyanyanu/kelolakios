@@ -9,6 +9,15 @@ export const formatNumber = (value: number) => number.format(value);
 export const formatRupiah = (value: number) =>
   `${value < 0 ? '-' : ''}Rp${number.format(Math.abs(value))}`;
 
+/** In kB or MB, such as 1,5 MB. */
+export function formatFileSize(bytes: number): string {
+  const kilobytes = bytes / 1024;
+  return kilobytes < 1000
+    ? `${number.format(Math.ceil(kilobytes))} kB`
+    : `${decimal.format(kilobytes / 1024)} MB`;
+}
+const decimal = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+
 const dayFormat = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'UTC',
   weekday: 'long',

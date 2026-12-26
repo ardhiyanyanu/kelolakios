@@ -9,6 +9,7 @@ import { ExpensesModule } from './modules/expenses/expenses.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MachinesModule } from './modules/machines/machines.module.js';
 import { PriceListModule } from './modules/price-list/price-list.module.js';
+import { PrintOrdersModule } from './modules/print-orders/print-orders.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { SalesModule } from './modules/sales/sales.module.js';
 import { StockModule } from './modules/stock/stock.module.js';
@@ -24,6 +25,7 @@ import { StockModule } from './modules/stock/stock.module.js';
     PriceListModule,
     SalesModule,
     DesignJobsModule,
+    PrintOrdersModule,
     MachinesModule,
     ReportsModule,
   ],
